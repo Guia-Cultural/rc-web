@@ -1,0 +1,20 @@
+/* ============================================================
+   VARIÁVEIS — ModalRelatoBlog
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-fff:#fff;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-1p6rem:1.6rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalRelatoBlog
+   ============================================================ */
+.paginaBlog .rbox{background:var(--cor-fff);border:3px solid var(--cor-000);border-radius:30px;max-width:560px;width:100%;max-height:88vh;overflow:auto;position:relative;padding:1.6rem 1.8rem 1.8rem;box-shadow:6px 6px 0 var(--yellow);animation:pop .35s var(--ease)}
+.paginaBlog .rbox h3{font-size:var(--tamanho-texto-1p6rem);margin:0 2.6rem 1rem 0}
+.paginaBlog .rbox .hm__fechar{right:16px;top:16px}
+.paginaBlog #rmodal{z-index:96}

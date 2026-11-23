@@ -1,0 +1,9 @@
+/* ============================================================
+   VARIÁVEIS — BarraProgressoRoteiros
+   ============================================================ */
+
+/* ============================================================
+   ESTRUTURA — BarraProgressoRoteiros
+   ============================================================ */
+.paginaRoteiros .pbar{position:fixed;left:0;top:0;height:4px;width:0;background:var(--tx);z-index:80;transition:width .15s}
+.paginaRoteiros .pbar{display:none}

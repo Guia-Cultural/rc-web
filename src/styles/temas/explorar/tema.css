@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DA PÁGINA — explorar
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ */
+.temaExplorar{--fundo-tema:url('@/assets/image/explorar/fundo.jpg')}

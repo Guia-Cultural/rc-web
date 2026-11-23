@@ -1,0 +1,47 @@
+/* ============================================================
+   VARIÁVEIS — SecaoChamadaHome
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoChamadaHome
+   ============================================================ */
+.paginaHome .ang{background:var(--cor-fff);overflow:hidden;padding-bottom:5rem}
+.paginaHome .ag{display:grid;grid-template-columns:1fr 1.15fr;gap:3rem;align-items:center}
+.paginaHome .tiles{position:relative;display:flex;gap:1rem;justify-content:center;align-items:center}
+.paginaHome .tiles::before{content:"";position:absolute;inset:-10% 8% -6% 22%;background:var(--soft);border-radius:60% 40% 55% 45%/50% 55% 45% 50%;z-index:0;animation:morph 14s ease-in-out infinite}
+.paginaHome .tiles img{position:relative;z-index:1;flex:1;min-width:0;height:300px;object-fit:cover;border-radius:24px;border:5px solid var(--cor-fff);box-shadow:var(--shadow);rotate:var(--r);animation:float 6s ease-in-out infinite;animation-delay:var(--d)}
+.paginaHome .tiles img:nth-child(2){height:340px}
+.paginaHome .tiles .pl2{position:absolute;right:-4%;top:-14%;width:34%;z-index:2;overflow:visible}
+.paginaHome .tiles .pl2 path{animation:dash 2.4s linear infinite}
+.paginaHome .vid{position:relative;display:block;width:100%;border:0;padding:0;margin-top:3.4rem;border-radius:40px;overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:21/6}
+.paginaHome .vid img{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--ease)}
+.paginaHome .vid:hover img{scale:1.06}
+.paginaHome .vid .pb{position:absolute;left:50%;top:50%;translate:-50% -50%;width:84px;height:84px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;animation:ring 1.8s ease-out infinite;transition:scale .3s}
+.paginaHome .vid:hover .pb{scale:1.15}
+.paginaHome .vid .pb .i{width:36px;height:36px;fill:var(--navy);margin-left:5px}
+.paginaHome .plan h2 .br,.paginaHome .ang .title .br{background:none;color:var(--blue2)}
+.paginaHome .tiles{display:block;aspect-ratio:600/470;max-width:600px;width:100%;margin-inline:auto;position:relative}
+.paginaHome .tiles::before{display:none}
+.paginaHome .tiles .blobs{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.paginaHome .tiles img{position:absolute;z-index:1;flex:none;min-width:0;border:0;border-radius:22px;object-fit:cover;box-shadow:var(--shadow);height:auto!important}
+.paginaHome .tiles img.t1{left:1%;top:21%;width:24.5%;aspect-ratio:150/172}
+.paginaHome .tiles img.t2{left:27.5%;top:6%;width:26%;aspect-ratio:155/215}
+.paginaHome .tiles img.t3{left:56%;top:17%;width:22%;aspect-ratio:127/178}
+.paginaHome .tiles img.t4{left:79.5%;top:25%;width:20.5%;aspect-ratio:147/172}
+.paginaHome .tiles .pl2{right:-2%;top:-12%;width:36%}
+.paginaHome .tiles img.t1{top:37%}
+.paginaHome .tiles img.t2{top:22%}
+.paginaHome .tiles img.t3{top:33%}
+.paginaHome .tiles img.t4{top:42%}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoChamadaHome
+   ============================================================ */
+@media (max-width:640px){
+  .paginaHome .tiles img{height:190px!important}
+  .paginaHome .vid{aspect-ratio:16/9;border-radius:26px}
+}

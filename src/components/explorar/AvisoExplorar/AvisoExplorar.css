@@ -1,0 +1,18 @@
+/* ============================================================
+   VARIÁVEIS — AvisoExplorar
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-101b3b:#101B3B;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+
+/* ============================================================
+   ESTRUTURA — AvisoExplorar
+   ============================================================ */
+.paginaExplorar .gtoast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 20px;background:var(--cor-101b3b);color:var(--cor-fff);padding:.7rem 1.3rem;border-radius:999px;font-weight:var(--espessura-texto-700);opacity:0;pointer-events:none;transition:opacity .3s,translate .3s;z-index:70;max-width:92vw;text-align:center;font-family:var(--fonte-principal)}
+.paginaExplorar .gtoast.show{opacity:1;translate:-50% 0}

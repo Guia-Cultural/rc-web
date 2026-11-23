@@ -1,0 +1,30 @@
+/* ============================================================
+   VARIÁVEIS — SecaoLocalizacaoLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-rgba-0-0-0-p3:rgba(0,0,0,.3);
+  --cor-rgba-255-255-255-p85:rgba(255,255,255,.85);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p78rem:.78rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoLocalizacaoLocal
+   ============================================================ */
+.paginaLocal .maps{display:grid;grid-template-columns:1fr 1.25fr;gap:2rem;align-items:stretch}
+.paginaLocal .mapc{position:relative;border-radius:var(--r);overflow:hidden;min-height:320px;box-shadow:var(--shadow);background:var(--ts)}
+.paginaLocal .mapc svg.map{position:absolute;inset:0;width:100%;height:100%}
+.paginaLocal .mapc .pinm{position:absolute;left:52%;top:46%;translate:-50% -100%;color:var(--navy);filter:drop-shadow(0 8px 8px var(--cor-rgba-0-0-0-p3));animation:float 2.4s ease-in-out infinite}
+.paginaLocal .mapc .pinm .i{width:54px;height:54px;fill:var(--t);stroke:var(--navy)}
+.paginaLocal .mapc small{position:absolute;right:.8rem;bottom:.6rem;background:var(--cor-rgba-255-255-255-p85);padding:.15rem .7rem;border-radius:999px;font-weight:var(--espessura-texto-700);font-size:var(--tamanho-texto-p78rem)}
+.paginaLocal .addr{display:grid;gap:1rem;align-content:start}
+.paginaLocal .addr .btn{justify-self:start}
+.paginaLocal .addr p{font-weight:var(--espessura-texto-700);display:flex;gap:.6rem}
+.paginaLocal .addr .i{color:var(--td);margin-top:.2rem}

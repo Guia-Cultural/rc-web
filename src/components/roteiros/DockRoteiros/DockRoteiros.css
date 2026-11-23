@@ -1,0 +1,38 @@
+/* ============================================================
+   VARIÁVEIS — DockRoteiros
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p3:rgba(0,0,0,.3);
+  --cor-rgba-16-27-59-p94:rgba(16,27,59,.94);
+  --cor-rgba-255-255-255-p2:rgba(255,255,255,.2);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p92rem:.92rem;
+}
+
+/* ============================================================
+   ESTRUTURA — DockRoteiros
+   ============================================================ */
+.paginaRoteiros .btn.sm{padding:.4rem 1.1rem;font-size:var(--tamanho-texto-p92rem)}
+.paginaRoteiros .rdock{position:fixed;left:50%;bottom:18px;z-index:40;translate:-50% 160%;display:flex;align-items:center;gap:1rem;background:var(--cor-rgba-16-27-59-p94);color:var(--cor-fff);border-radius:999px;padding:.5rem .6rem .5rem 1.3rem;box-shadow:0 14px 34px var(--cor-rgba-0-0-0-p3);backdrop-filter:blur(8px);transition:translate .5s var(--ease);max-width:calc(100% - 1.5rem)}
+.paginaRoteiros .rdock.show{translate:-50% 0}
+.paginaRoteiros .rdock .dk{display:grid;line-height:1.2;min-width:0}
+.paginaRoteiros .rdock b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.paginaRoteiros .rdock small{opacity:.8;font-weight:var(--espessura-texto-700)}
+.paginaRoteiros .dkp{width:70px;height:8px;border-radius:9px;background:var(--cor-rgba-255-255-255-p2);overflow:hidden;flex:none}
+.paginaRoteiros .dkp i{display:block;height:100%;width:0;background:var(--t);border-radius:inherit;transition:width .5s var(--ease)}
+.paginaRoteiros #dock{display:none!important}
+
+/* ============================================================
+   RESPONSIVIDADE — DockRoteiros
+   ============================================================ */
+@media(max-width:900px){
+  .paginaRoteiros .dkp{display:none}
+}

@@ -1,0 +1,78 @@
+/* ============================================================
+   VARIÁVEIS — SecaoAvaliacoesLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-0f172a:#0F172A;
+  --cor-101b3b:#101B3B;
+  --cor-e3d79b:#E3D79B;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-1p3rem:1.3rem;
+  --tamanho-texto-p85rem:.85rem;
+  --tamanho-texto-p92rem:.92rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoAvaliacoesLocal
+   ============================================================ */
+.paginaLocal .sr{position:absolute;left:-9999px}
+.paginaLocal .h-ic{display:flex;align-items:center;gap:.5rem}
+.paginaLocal .h-ic .i{color:var(--orange)}
+.paginaLocal #app .btn.ghost{background:var(--cor-fff);border-color:color-mix(in srgb,var(--t) 50%,var(--cor-fff));color:var(--navy)}
+.paginaLocal .sr{position:absolute;left:-9999px}
+.paginaLocal .ldlg label,.paginaLocal .lform label{display:grid;gap:.3rem;font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p92rem);margin-bottom:.8rem}
+.paginaLocal .ldlg input,.paginaLocal .ldlg select,.paginaLocal .ldlg textarea,.paginaLocal .lform input,.paginaLocal .lform textarea,.paginaLocal .lform select{font:inherit;padding:.7rem 1rem;border:1.5px solid color-mix(in srgb,var(--t) 60%,var(--cor-fff));border-radius:var(--r-sm);background:var(--cor-fff);color:var(--navy);width:100%}
+.paginaLocal .ldlg textarea,.paginaLocal .lform textarea{min-height:110px;resize:vertical}
+.paginaLocal .ldlg input:focus,.paginaLocal .ldlg select:focus,.paginaLocal .ldlg textarea:focus,.paginaLocal .lform input:focus,.paginaLocal .lform textarea:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--t) 40%,transparent);border-color:var(--t)}
+.paginaLocal .sum{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center}
+.paginaLocal .avg{font:400 5rem/1 var(--brush);color:var(--td);text-align:center}
+.paginaLocal .avg .stars-s{font-size:var(--tamanho-texto-1p3rem);display:flex;justify-content:center;margin-top:.3rem}
+.paginaLocal .avg small{display:block;font:700 .9rem var(--body);color:var(--muted)}
+.paginaLocal .bars{display:grid;gap:.45rem}
+.paginaLocal .revs{list-style:none;padding:0;display:grid;gap:1rem;margin-top:1.4rem}
+.paginaLocal .fld{display:grid;gap:.3rem;margin-bottom:.8rem}
+.paginaLocal .fld .lbl{font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p92rem)}
+.paginaLocal .rate{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;gap:.15rem;position:relative}
+.paginaLocal .rate input{position:absolute;opacity:0;width:1px;height:1px}
+.paginaLocal .rate label{margin:0;cursor:pointer;color:var(--td);display:block}
+.paginaLocal .rate label .i{width:2rem;height:2rem;fill:none;transition:fill .15s,scale .15s}
+.paginaLocal .rate input:checked~label .i,.paginaLocal .rate label:hover .i,.paginaLocal .rate label:hover~label .i{fill:var(--t)}
+.paginaLocal .rate label:hover .i{scale:1.2}
+.paginaLocal .rate input:focus-visible+label{outline:3px solid var(--navy);border-radius:8px}
+.paginaLocal .lock{display:flex;gap:.8rem;align-items:center;background:var(--ts);border-radius:var(--r-sm);padding:1rem 1.2rem;font-weight:var(--espessura-texto-700)}
+.paginaLocal .lock .i{color:var(--td);width:1.5rem;height:1.5rem}
+.paginaLocal .lock a{text-decoration:underline;font-weight:var(--espessura-texto-900)}
+.paginaLocal .err{color:var(--red);font-size:var(--tamanho-texto-p85rem);min-height:1.1em;font-weight:var(--espessura-texto-700)}
+.paginaLocal .act-hide[hidden]{display:none!important}
+.paginaLocal .linkbtn{border:0;background:none;font:inherit;font-weight:var(--espessura-texto-900);color:var(--navy);text-decoration:underline;cursor:pointer;padding:0}
+.paginaLocal .hbody .lform{margin-top:.4rem}
+.paginaLocal .revbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.2rem 0 0;flex-wrap:wrap}
+.paginaLocal .revbar label{display:flex;align-items:center;gap:.5rem;font-weight:var(--espessura-texto-800)}
+.paginaLocal .revbar select{font:inherit;font-weight:var(--espessura-texto-700);padding:.4rem .9rem;border:1.5px solid color-mix(in srgb,var(--t) 55%,var(--cor-fff));border-radius:999px;background:var(--cor-fff);color:var(--navy)}
+.paginaLocal .avg{font:900 4.4rem/1 var(--body)!important;letter-spacing:-2px;color:var(--cor-000)!important}
+.paginaLocal .plc .btn.ghost{margin-top:.4rem;background:var(--cor-fff);border:2px solid var(--cor-000);color:var(--cor-000);justify-content:center;width:100%}
+.paginaLocal .plc .btn.ghost:hover{background:var(--cor-000);color:var(--cor-fff)}
+.paginaLocal .pv .btn.ghost{background:var(--cor-fff);border-color:var(--cor-0f172a);color:var(--cor-000)}
+.paginaLocal .pv .btn.ghost:hover{background:var(--cor-0f172a);color:var(--cor-fff)}
+.paginaLocal .rcdlg .btn.ghost{background:var(--cor-fff);border-color:var(--cor-e3d79b);color:var(--cor-101b3b)}
+.paginaLocal .linkbtn{border:0;background:none;font:inherit;font-weight:var(--espessura-texto-900);color:var(--cor-101b3b);text-decoration:underline;cursor:pointer;padding:0}
+.paginaLocal .rcdlg .btn.ghost{background:var(--cor-fff)}
+.paginaLocal .bars{display:flex;align-items:flex-end;gap:.5rem;height:190px;padding-top:1.4rem}
+.paginaLocal .err{color:var(--red);font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p85rem);min-height:1.1em}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoAvaliacoesLocal
+   ============================================================ */
+@media(max-width:900px){
+  .paginaLocal .sum{grid-template-columns:1fr}
+}

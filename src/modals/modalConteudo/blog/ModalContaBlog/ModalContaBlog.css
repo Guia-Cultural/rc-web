@@ -1,0 +1,30 @@
+/* ============================================================
+   VARIÁVEIS — ModalContaBlog
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-1fa055:#1FA055;
+  --cor-7ed58b:#7ED58B;
+  --cor-e3f5e4:#E3F5E4;
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p45:rgba(0,0,0,.45);
+  --cor-rgba-15-23-42-p66:rgba(15,23,42,.66);
+}
+
+/* ============================================================
+   ESTRUTURA — ModalContaBlog
+   ============================================================ */
+.paginaBlog .conta{position:fixed;inset:0;z-index:95;background:var(--cor-rgba-15-23-42-p66);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;animation:fadeIn .25s}
+.paginaBlog .conta[hidden]{display:none}
+.paginaBlog .conta__box{--t:var(--cor-1fa055);--on:var(--cor-fff);--band:var(--cor-7ed58b);--soft:var(--cor-e3f5e4);width:min(1040px,100%);height:min(640px,92vh);display:grid;grid-template-columns:290px 1fr;background:var(--cor-fff);border-radius:36px;overflow:hidden;box-shadow:0 30px 80px var(--cor-rgba-0-0-0-p45);animation:pop .4s var(--ease)}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalContaBlog
+   ============================================================ */
+@media (max-width:1000px){
+  .paginaBlog .conta__box{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:min(720px,94vh)}
+}
+@media (max-width:680px){
+  .paginaBlog .conta{padding:0}
+  .paginaBlog .conta__box{border-radius:0;height:100vh}
+}

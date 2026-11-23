@@ -1,0 +1,64 @@
+/* ============================================================
+   VARIÁVEIS — ModalDestinoExplorar
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-3a4561:#3a4561;
+  --cor-fff:#fff;
+  --cor-fff3c4:#FFF3C4;
+  --cor-rgba-0-0-0-p2:rgba(0,0,0,.2);
+  --cor-rgba-0-0-0-p25:rgba(0,0,0,.25);
+  --cor-rgba-0-0-0-p4:rgba(0,0,0,.4);
+  --cor-rgba-0-0-0-p55:rgba(0,0,0,.55);
+  --cor-rgba-14-26-61-p7:rgba(14,26,61,.7);
+  --cor-rgba-255-255-255-p6:rgba(255,255,255,.6);
+  --cor-rgba-255-255-255-p92:rgba(255,255,255,.92);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p8rem:.8rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalDestinoExplorar
+   ============================================================ */
+.paginaExplorar .xm{border:2px solid var(--navy);border-radius:var(--r);padding:0;width:min(1040px,94vw);max-height:92vh;overflow:hidden;box-shadow:10px 10px 0 var(--navy);color:var(--navy);font-family:var(--body);background:var(--cor-fff);margin:auto}
+.paginaExplorar .xm[open]{display:flex;animation:spring .35s cubic-bezier(.22,1,.36,1) both}
+.paginaExplorar .xm::backdrop{background:var(--cor-rgba-14-26-61-p7);backdrop-filter:blur(4px)}
+.paginaExplorar .xm .ph{position:relative;flex:1 1 50%;background:var(--navy);border-right:2px solid var(--navy);min-height:420px}
+.paginaExplorar .xm .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.paginaExplorar .xm .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--cor-rgba-0-0-0-p55),transparent 45%,var(--cor-rgba-0-0-0-p2));pointer-events:none}
+.paginaExplorar .xm .pr{left:1rem;right:auto;top:1rem;z-index:2;box-shadow:0 4px 12px var(--cor-rgba-0-0-0-p25)}
+.paginaExplorar .xm .gc{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.paginaExplorar .xm .gc button{width:38px;height:38px;border-radius:50%;border:0;background:var(--cor-rgba-255-255-255-p92);color:var(--navy);display:grid;place-items:center}
+.paginaExplorar .xm .gd{display:flex;gap:.35rem;background:var(--cor-rgba-0-0-0-p4);padding:.4rem .7rem;border-radius:999px}
+.paginaExplorar .xm .gd i{height:8px;width:8px;border-radius:8px;background:var(--cor-rgba-255-255-255-p6);transition:width .25s,background .25s}
+.paginaExplorar .xm .gd i.on{width:20px;background:var(--yellow)}
+.paginaExplorar .xm .info{flex:1 1 50%;overflow-y:auto;padding:1.8rem;display:grid;gap:1rem;align-content:start}
+.paginaExplorar .xm .x{position:absolute;right:1rem;top:1rem;z-index:4;width:38px;height:38px;border-radius:50%;border:2px solid var(--navy);background:var(--cor-fff);display:grid;place-items:center;transition:rotate .25s}
+.paginaExplorar .xm .x:hover{rotate:90deg}
+.paginaExplorar .xm .mt{display:flex;gap:.5rem;flex-wrap:wrap;padding-right:3rem}
+.paginaExplorar .xm .mt .tg{position:static;background:var(--cb)}
+.paginaExplorar .xm .rt{display:inline-flex;gap:.3rem;align-items:center;background:var(--cor-fff3c4);border-radius:999px;padding:.3rem .8rem;font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-p8rem)}
+.paginaExplorar .xm h2{font:900 clamp(1.7rem,3vw,2.3rem)/1.1 var(--body);letter-spacing:-1px}
+.paginaExplorar .xm .loc{font-weight:var(--espessura-texto-800);color:var(--orange);display:flex;gap:.35rem;align-items:center}
+.paginaExplorar .xm .ds{font-weight:var(--espessura-texto-600);color:var(--cor-3a4561)}
+.paginaExplorar .xm .ac{display:grid;gap:.6rem}
+.paginaExplorar .xm .sg{border-top:1px solid var(--line);padding-top:1rem}
+.paginaExplorar .xm .sg h4{font:900 1.05rem var(--body);margin-bottom:.5rem}
+.paginaExplorar .xm .sg li{list-style:none;display:flex;gap:.55rem;font-weight:var(--espessura-texto-600);margin-bottom:.45rem}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalDestinoExplorar
+   ============================================================ */
+@media(max-width:760px){
+  .paginaExplorar .xm[open]{flex-direction:column;overflow-y:auto}
+  .paginaExplorar .xm .ph{flex:none;min-height:240px;height:240px;border-right:0;border-bottom:2px solid var(--navy)}
+  .paginaExplorar .xm .info{overflow:visible}
+}

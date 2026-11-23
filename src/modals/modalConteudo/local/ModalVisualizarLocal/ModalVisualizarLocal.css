@@ -1,0 +1,53 @@
+/* ============================================================
+   VARIÁVEIS — ModalVisualizarLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-0f172a:#0F172A;
+  --cor-12b76a:#12B76A;
+  --cor-1f6b3a:#1F6B3A;
+  --cor-33405c:#33405c;
+  --cor-7bd389:#7BD389;
+  --cor-e3f6e7:#E3F6E7;
+  --cor-ff7a1a:#FF7A1A;
+  --cor-ffc107:#FFC107;
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p5:rgba(0,0,0,.5);
+  --cor-rgba-16-27-59-p6:rgba(16,27,59,.6);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p8rem:.8rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalVisualizarLocal
+   ============================================================ */
+.paginaLocal dialog.pv{padding:0;width:min(920px,95vw);max-height:92vh;border:0;border-radius:28px;overflow:hidden;box-shadow:0 30px 90px var(--cor-rgba-0-0-0-p5);margin:auto;color:var(--navy);--pvt:var(--cor-7bd389);--pvs:var(--cor-e3f6e7);--pvd:var(--cor-1f6b3a);--c:var(--cor-ffc107)}
+.paginaLocal dialog.pv::backdrop{background:var(--cor-rgba-16-27-59-p6);backdrop-filter:blur(4px)}
+.paginaLocal dialog.pv[open]{animation:popin .35s var(--ease)}
+.paginaLocal .pv .pd{display:grid;grid-template-columns:1fr 1fr;min-height:480px;max-height:92vh}
+.paginaLocal .pv .pdi{position:relative;min-height:320px}
+.paginaLocal .pv .pdi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.paginaLocal .pv .pr{position:absolute;left:14px;top:14px;color:var(--cor-fff);background:var(--cor-12b76a);font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-p8rem);padding:5px 12px;border-radius:999px}
+.paginaLocal .pv .pr.p{background:var(--cor-ff7a1a)}
+.paginaLocal .pv .pdb{padding:2rem 2rem 1.6rem;display:flex;flex-direction:column;gap:.7rem;overflow:auto}
+.paginaLocal .pv .ct{display:inline-flex;gap:.4rem;align-items:center;font-size:var(--tamanho-texto-p8rem);font-weight:var(--espessura-texto-900);background:var(--c);padding:4px 12px;border-radius:999px;align-self:flex-start;color:var(--cor-0f172a)}
+.paginaLocal .pv h2{font:900 clamp(1.6rem,3vw,2.1rem)/1.1 var(--body);color:var(--cor-000);margin:.2rem 0}
+.paginaLocal .pv .lc{display:flex;gap:6px;align-items:center;color:var(--cor-ff7a1a);font-weight:var(--espessura-texto-800);margin:0}
+.paginaLocal .pv .pdd{color:var(--cor-33405c);font-weight:var(--espessura-texto-600)}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalVisualizarLocal
+   ============================================================ */
+@media(max-width:760px){
+  .paginaLocal .pv .pd{grid-template-columns:1fr}
+  .paginaLocal .pv .pdi{min-height:220px}
+}

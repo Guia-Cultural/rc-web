@@ -1,0 +1,26 @@
+/* ============================================================
+   VARIÁVEIS — NavegacaoInternaLocal
+   ============================================================ */
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-800:800;
+}
+
+/* ============================================================
+   ESTRUTURA — NavegacaoInternaLocal
+   ============================================================ */
+.paginaLocal .lnav{position:sticky;top:76px;z-index:15;background:color-mix(in srgb,var(--tb) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--ts)}
+.paginaLocal .lnav ul{display:flex;gap:.4rem;list-style:none;padding:.6rem 0;overflow-x:auto;scrollbar-width:none}
+.paginaLocal .lnav ul::-webkit-scrollbar{display:none}
+.paginaLocal .lnav a{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:999px;font-weight:var(--espessura-texto-800);text-decoration:none;white-space:nowrap;transition:background .25s}
+.paginaLocal .lnav a:hover,.paginaLocal .lnav a.on{background:var(--t)}
+.paginaLocal .lnav .i{color:var(--td)}
+.paginaLocal .lnav a.on .i,.paginaLocal .lnav a:hover .i{color:var(--navy)}
+.paginaLocal .lprog{position:absolute;left:0;bottom:-2px;height:4px;width:0;background:var(--tx);border-radius:0 4px 4px 0;transition:background .9s}
+
+/* ============================================================
+   RESPONSIVIDADE — NavegacaoInternaLocal
+   ============================================================ */
+@media(max-width:900px){
+  .paginaLocal .lnav{top:76px}
+}

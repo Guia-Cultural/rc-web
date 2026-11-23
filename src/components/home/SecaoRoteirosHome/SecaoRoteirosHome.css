@@ -1,0 +1,18 @@
+/* ============================================================
+   VARIÁVEIS — SecaoRoteirosHome
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoRoteirosHome
+   ============================================================ */
+.paginaHome .rt{background:var(--cor-fff)}
+.paginaHome .rt-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2.4rem}
+.paginaHome .rt{position:relative;overflow:hidden;background:var(--cor-fff)}
+.paginaHome .rt .wrap{position:relative;z-index:1}
+.paginaHome .trail{position:relative;max-width:920px;margin:3.4rem auto 0;padding:.5rem 0 1rem}
+.paginaHome .rt-hd{display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap}
+.paginaHome .rt-hd .script{margin-left:auto;text-align:right}

@@ -1,0 +1,43 @@
+/* ============================================================
+   VARIÁVEIS — SecaoHorariosLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-2fae5e:#2FAE5E;
+  --cor-e8222b:#E8222B;
+  --cor-fff:#fff;
+  --cor-rgba-16-27-59-p07:rgba(16,27,59,.07);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoHorariosLocal
+   ============================================================ */
+.paginaLocal .hrs{width:100%;border-collapse:collapse}
+.paginaLocal .hrs td{padding:.75rem 1rem;font-weight:var(--espessura-texto-700);border-bottom:1px solid var(--cor-rgba-16-27-59-p07)}
+.paginaLocal .hrs td:last-child{text-align:right}
+.paginaLocal .hrs tr.today td{background:color-mix(in srgb,var(--t) 38%,var(--cor-fff));font-weight:var(--espessura-texto-900)}
+.paginaLocal .hrs tr.today td:first-child{border-radius:12px 0 0 12px}
+.paginaLocal .hrs tr.today td:last-child{border-radius:0 12px 12px 0}
+.paginaLocal .hrs .closed{color:var(--muted)}
+.paginaLocal .price-big{font:400 3rem/1 var(--brush);color:var(--td)}
+.paginaLocal .price-big{font:900 2.6rem/1 var(--body)!important;color:var(--cor-000)!important}
+.paginaLocal .live{display:flex;align-items:center;gap:1.1rem;background:var(--cor-fff);border-radius:20px;padding:1rem 1.3rem;margin-bottom:.8rem;box-shadow:var(--shadow);flex-wrap:wrap}
+.paginaLocal .live .dotp{width:16px;height:16px;border-radius:50%;background:var(--cor-2fae5e);animation:pulse 1.6s infinite;flex:none}
+.paginaLocal .live.no .dotp{background:var(--cor-e8222b);animation-name:pulseR}
+.paginaLocal .live small{display:block;font-weight:var(--espessura-texto-800);color:var(--muted)}
+.paginaLocal .live #lvT{display:block;font:900 clamp(1.8rem,3.4vw,2.5rem)/1.05 var(--body);font-variant-numeric:tabular-nums;color:var(--cor-000);letter-spacing:-1px}
+.paginaLocal .tl{margin:.4rem 0 1.2rem}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoHorariosLocal
+   ============================================================ */
+@media(prefers-reduced-motion:reduce){
+  .paginaLocal .live .dotp{animation:none}
+}

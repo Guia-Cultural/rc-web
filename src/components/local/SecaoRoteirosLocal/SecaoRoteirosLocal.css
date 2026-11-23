@@ -1,0 +1,8 @@
+/* ============================================================
+   VARIÁVEIS — SecaoRoteirosLocal
+   ============================================================ */
+
+/* ============================================================
+   ESTRUTURA — SecaoRoteirosLocal
+   ============================================================ */
+.paginaLocal .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.4rem}

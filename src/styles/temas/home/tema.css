@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DA PÁGINA — home
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ */
+.temaHome{--fundo-tema:url('@/assets/image/home/fundo.jpg')}

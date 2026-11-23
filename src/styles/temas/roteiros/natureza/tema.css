@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — natureza
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-natureza{--fundo-tema:url('@/assets/image/roteiros/fundo_natureza.jpg')}

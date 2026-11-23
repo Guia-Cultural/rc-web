@@ -1,0 +1,73 @@
+/* ============================================================
+   VARIÁVEIS — SecaoBlogComunidadeHome
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-111:#111;
+  --cor-1240b5:#1240B5;
+  --cor-1455f1:#1455F1;
+  --cor-ff5ca8:#FF5CA8;
+  --cor-fff:#fff;
+  --cor-rgba-14-26-61-p15:rgba(14,26,61,.15);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p88rem:.88rem;
+  --tamanho-texto-p9rem:.9rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoBlogComunidadeHome
+   ============================================================ */
+.paginaHome .bt{background:var(--cream)}
+.paginaHome .bt-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:3.5rem;align-items:center}
+.paginaHome .bt-perks{list-style:none;padding:0;margin:1.6rem 0;display:grid;gap:.8rem}
+.paginaHome .bt-perks li{display:flex;gap:.8rem;align-items:center;font-weight:var(--espessura-texto-800)}
+.paginaHome .bt-perks .i{width:2.5rem;height:2.5rem;padding:.6rem;border-radius:50%;background:var(--c);flex:none;transition:rotate .3s,scale .3s}
+.paginaHome .bt-perks li:hover .i{rotate:-12deg;scale:1.12}
+.paginaHome .bt-ctas{display:flex;gap:.8rem;flex-wrap:wrap}
+.paginaHome .bt-live{display:inline-flex;gap:.65rem;align-items:center;margin:1.5rem 0 0;background:var(--cor-fff);border:1.5px solid var(--line);border-radius:999px;padding:.45rem 1.1rem;font-weight:var(--espessura-texto-700);font-size:var(--tamanho-texto-p9rem)}
+.paginaHome .bt-live .dot{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pg 1.6s ease-out infinite;flex:none}
+.paginaHome #btLive{transition:opacity .35s}
+.paginaHome .bt-feed{position:relative}
+.paginaHome .bt-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.paginaHome .bt-chips button{border:2px solid var(--line);background:var(--cor-fff);border-radius:999px;padding:.4rem .95rem;font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p88rem);transition:.2s}
+.paginaHome .bt-chips button:hover{border-color:var(--yellow);translate:0 -2px}
+.paginaHome .bt-chips [aria-pressed=true]{background:var(--yellow);border-color:var(--navy)}
+.paginaHome .bt-stack{display:grid;gap:1rem;padding-bottom:1rem}
+.paginaHome .bt-lock{position:absolute;left:0;right:0;bottom:-.6rem;height:9.5rem;display:grid;place-items:center;z-index:3;pointer-events:none}
+.paginaHome .bt-lock .bx{pointer-events:auto;background:var(--navy);color:var(--cor-fff);border-radius:24px;padding:1.1rem 1.5rem;text-align:center;box-shadow:var(--shadow-lg);display:grid;gap:.3rem;justify-items:center;animation:float 5s ease-in-out infinite}
+.paginaHome .bt-lock .bx .i{width:1.6rem;height:1.6rem;color:var(--yellow)}
+.paginaHome .bt-lock .bx span{opacity:.85;font-size:var(--tamanho-texto-p9rem);font-weight:var(--espessura-texto-600)}
+.paginaHome .bt-lock .btn{margin-top:.4rem}
+.paginaHome .bt{background:var(--cor-fff);overflow:hidden}
+.paginaHome .bt::before{content:"";position:absolute;right:-12%;top:-10%;width:52%;aspect-ratio:1;background:var(--blue);border-radius:50%}
+.paginaHome .bt::after{content:"";position:absolute;left:-14%;bottom:-24%;width:36%;aspect-ratio:1;background:var(--blue);border-radius:50%}
+.paginaHome .bt .title .y{color:var(--yellow);text-shadow:0 2px 0 var(--cor-rgba-14-26-61-p15)}
+.paginaHome .bt-lock .bx{background:var(--blue)}
+.paginaHome .bt::before,.paginaHome .bt::after{background:var(--cor-1455f1)}
+.paginaHome .bt-lock .bx{background:var(--cor-1455f1)}
+.paginaHome .bt-live{background:var(--cor-fff);border:2px solid var(--cor-000);box-shadow:4px 4px 0 var(--yellow);padding:.4rem 1.1rem .4rem .45rem;gap:.7rem}
+.paginaHome .bt-live .lv{width:30px;height:30px;border-radius:50%;background:var(--yellow);border:2px solid var(--cor-000);display:grid;place-items:center;animation:wig 2.6s ease-in-out infinite}
+.paginaHome .bt-live .lv .i{width:16px;height:16px;color:var(--cor-000)}
+.paginaHome .bt{position:relative;overflow:hidden;background:var(--cor-1240b5);color:var(--cor-fff)}
+.paginaHome .bt::before{content:"";position:absolute;left:-7%;top:-16%;right:auto;bottom:auto;width:28%;aspect-ratio:1;border-radius:50%;background:var(--yellow);opacity:1}
+.paginaHome .bt::after{content:"";position:absolute;right:-6%;left:auto;top:auto;bottom:-18%;width:30%;aspect-ratio:1;border-radius:50%;background:var(--cor-ff5ca8);opacity:1}
+.paginaHome .bt .wrap{position:relative;z-index:1}
+.paginaHome .bt .title,.paginaHome .bt .lead,.paginaHome .bt-perks li{color:var(--cor-fff)}
+.paginaHome .bt .title .y{background:var(--yellow);color:var(--navy);border-radius:14px;padding:0 .22em;text-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.paginaHome .bt-perks .i{color:var(--ic,var(--cor-fff))}
+.paginaHome .bt-chips{display:none}
+.paginaHome .bt .btn.ghost{background:transparent;color:var(--cor-fff);border-color:var(--cor-fff)}
+.paginaHome .bt-lock .bx{background:var(--cor-fff);color:var(--navy);border:3px solid var(--yellow);box-shadow:8px 8px 0 var(--yellow)}
+.paginaHome .bt-lock .bx .i{color:var(--blue)}
+.paginaHome .bt-lock .bx{animation:float 5s ease-in-out infinite}
+.paginaHome .bt-live{color:var(--cor-111)}
+.paginaHome .bt-live span{color:var(--cor-111)}

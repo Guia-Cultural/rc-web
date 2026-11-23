@@ -1,0 +1,41 @@
+/* ============================================================
+   VARIÁVEIS — BlocoAppAreaAdmin
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+  --cor-rgba-16-27-59-p06:rgba(16,27,59,.06);
+  --cor-rgba-255-255-255-p4:rgba(255,255,255,.4);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-800:800;
+}
+
+/* ============================================================
+   ESTRUTURA — BlocoAppAreaAdmin
+   ============================================================ */
+.paginaAreaAdmin .i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
+.paginaAreaAdmin .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+.paginaAreaAdmin .brand{font:800 1.7rem var(--body);letter-spacing:-.5px;padding:.2rem .6rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.paginaAreaAdmin .brand b{background:none;color:var(--yellow);font-weight:var(--espessura-texto-800);padding:0}
+.paginaAreaAdmin .brand::after{content:"Área do administrador";flex-basis:100%;width:max-content;margin-top:.5rem;font:900 .66rem var(--body);letter-spacing:.8px;text-transform:uppercase;color:var(--navy);background:var(--yellow);border-radius:99px;padding:.18rem .75rem}
+.paginaAreaAdmin .side-f{margin-top:auto;display:grid;gap:.6rem}
+.paginaAreaAdmin .back{display:flex;gap:.5rem;align-items:center;color:var(--cor-fff);font-weight:var(--espessura-texto-800);text-decoration:none;padding:.65rem 1rem;border:2px solid var(--cor-rgba-255-255-255-p4);border-radius:999px;transition:background .2s,color .2s}
+.paginaAreaAdmin .back:hover{background:var(--cor-fff);color:var(--navy)}
+.paginaAreaAdmin .top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.8rem}
+.paginaAreaAdmin .ttl{display:grid;justify-items:start;gap:.6rem}
+.paginaAreaAdmin .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--yellow);color:var(--navy);font:900 .78rem var(--body);letter-spacing:.6px;text-transform:uppercase;padding:.4rem 1.1rem .4rem .9rem;border-radius:999px}
+.paginaAreaAdmin .top h1{font:400 clamp(2.4rem,4.4vw,3.4rem)/1.05 var(--brush);color:var(--navy);padding:0 .12em;background:linear-gradient(var(--yellow),var(--yellow)) 0 88%/100% .26em no-repeat}
+.paginaAreaAdmin .chip{display:flex;gap:.6rem;align-items:center;background:var(--cor-fff);border:1px solid var(--cor-rgba-16-27-59-p06);border-radius:99px;padding:.35rem 1.1rem .35rem .35rem;box-shadow:var(--shadow);font-weight:var(--espessura-texto-800)}
+.paginaAreaAdmin .av{width:36px;height:36px;border-radius:50%;background:var(--yellow);color:var(--navy);display:grid;place-items:center;font:400 1.35rem/1 var(--brush);flex:none}
+.paginaAreaAdmin .kpi .ic .i{width:1.4rem;height:1.4rem}
+
+/* ============================================================
+   RESPONSIVIDADE — BlocoAppAreaAdmin
+   ============================================================ */
+@media(max-width:820px){
+  .paginaAreaAdmin .app{grid-template-columns:1fr}
+  .paginaAreaAdmin .side-f{margin:0;width:100%;grid-template-columns:1fr auto}
+  .paginaAreaAdmin .brand::after{display:none}
+}

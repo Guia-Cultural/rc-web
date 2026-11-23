@@ -1,0 +1,123 @@
+/* ============================================================
+   VARIÁVEIS — ResultadoRoteiros
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-0e1a3d:#0E1A3D;
+  --cor-0f172a:#0F172A;
+  --cor-10204a:#10204A;
+  --cor-111:#111;
+  --cor-33405c:#33405c;
+  --cor-ffc107:#FFC107;
+  --cor-ffd21f:#FFD21F;
+  --cor-ffe4ec:#FFE4EC;
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p3:rgba(0,0,0,.3);
+  --cor-rgba-0-0-0-p5:rgba(0,0,0,.5);
+  --cor-rgba-0-0-0-p6:rgba(0,0,0,.6);
+  --cor-rgba-255-255-255-p18:rgba(255,255,255,.18);
+  --cor-rgba-255-255-255-p4:rgba(255,255,255,.4);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-1p25rem:1.25rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ResultadoRoteiros
+   ============================================================ */
+.paginaRoteiros .js .rv{opacity:0;translate:0 46px;transition:opacity .9s var(--ease),translate .9s var(--ease);transition-delay:var(--d,0s)}
+.paginaRoteiros .js .rv.in{opacity:1;translate:0 0}
+.paginaRoteiros .sh{margin-bottom:2.6rem}
+.paginaRoteiros .sh.split{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem 2rem;flex-wrap:wrap}
+.paginaRoteiros .sh.split>div:first-child{flex:1 1 420px;max-width:760px}
+.paginaRoteiros .sh .title{font:900 clamp(2.3rem,4.6vw,3.5rem)/1.1 var(--body);letter-spacing:-1.5px;margin:.9rem 0 .7rem;color:var(--navy)}
+.paginaRoteiros .sh .lead{font:600 1.15rem/1.6 var(--body);color:var(--muted);max-width:56ch}
+.paginaRoteiros .sh .lead b{color:var(--navy)}
+.paginaRoteiros .lh1{font:900 clamp(2.6rem,6.4vw,5.2rem)/1.02 var(--body);letter-spacing:-2px;text-shadow:0 4px 22px var(--cor-rgba-0-0-0-p5);max-width:16ch}
+.paginaRoteiros .lh1 em{font:400 1.25em/.9 var(--brush);letter-spacing:0;color:var(--t);position:relative;display:inline-block;padding-right:.1em}
+.paginaRoteiros .lh1 em::after{content:"";position:absolute;left:0;right:0;bottom:-.04em;height:.1em;background:var(--t);border-radius:50%;transform-origin:left;animation:draw .9s var(--ease) .5s both}
+.paginaRoteiros .ltag{font-size:var(--tamanho-texto-1p25rem);font-weight:var(--espessura-texto-600);max-width:46ch;text-shadow:0 2px 12px var(--cor-rgba-0-0-0-p6)}
+.paginaRoteiros .kick{display:flex;align-items:center;gap:.7rem;font-weight:var(--espessura-texto-700)}
+.paginaRoteiros .kick::before{content:"";width:28px;height:3px;background:var(--t)}
+.paginaRoteiros .kick b{color:var(--t)}
+.paginaRoteiros .lmeta,.paginaRoteiros .lact{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.paginaRoteiros .lnav{position:sticky;top:76px;z-index:15;background:color-mix(in srgb,var(--tb) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--ts)}
+.paginaRoteiros .lnav ul{display:flex;gap:.4rem;list-style:none;padding:.6rem 0;overflow-x:auto;scrollbar-width:none}
+.paginaRoteiros .lnav ul::-webkit-scrollbar{display:none}
+.paginaRoteiros .lnav a{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:999px;font-weight:var(--espessura-texto-800);text-decoration:none;white-space:nowrap;transition:background .25s}
+.paginaRoteiros .lnav a:hover,.paginaRoteiros .lnav a.on{background:var(--t)}
+.paginaRoteiros .lnav .i{color:var(--td)}
+.paginaRoteiros .lnav a.on .i,.paginaRoteiros .lnav a:hover .i{color:var(--navy)}
+.paginaRoteiros .lsec{position:relative;padding:clamp(4rem,7vw,6rem) 0;background:var(--bgc,var(--tb));transition:background-color .9s;scroll-margin-top:130px}
+.paginaRoteiros .lsec.w{--bgc:var(--cor-fff)}
+.paginaRoteiros .lsec.s{--bgc:var(--ts)}
+.paginaRoteiros .lsec::before{content:"";position:absolute;left:0;right:0;top:1px;height:64px;transform:translateY(-100%);background:var(--bgc,var(--tb));-webkit-mask:var(--div) center bottom/100% 100% no-repeat;mask:var(--div) center bottom/100% 100% no-repeat;transition:background-color .9s;pointer-events:none}
+.paginaRoteiros .lsec .wrap{z-index:1}
+.paginaRoteiros .lsec.w .lcard.t{background:var(--ts);box-shadow:none;border-color:transparent}
+.paginaRoteiros #app .title,.paginaRoteiros #app .sh .title{font:900 clamp(2.2rem,4.4vw,3.4rem)/1.16 var(--body);letter-spacing:-1.2px;color:var(--cor-000)}
+.paginaRoteiros .lh1 em{font:inherit;color:var(--cor-fff);background:var(--tx);padding:.02em .22em;border-radius:16px;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:inline;position:static;letter-spacing:inherit}
+.paginaRoteiros .lh1 em::after{content:none}
+.paginaRoteiros .sh .lead{color:var(--cor-33405c)}
+.paginaRoteiros .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.paginaRoteiros .tipbox{margin-top:1.6rem;background:var(--ts);border-left:8px solid var(--tx);border-radius:18px;padding:1.1rem 1.4rem;font-weight:var(--espessura-texto-700);display:flex;gap:.8rem;align-items:flex-start}
+.paginaRoteiros .tipbox .i{color:var(--tx);margin-top:.15rem;flex:none;width:1.4rem;height:1.4rem}
+.paginaRoteiros .rh-in{display:grid;grid-template-columns:1.05fr .95fr;gap:2.5rem;align-items:center;min-height:440px}
+.paginaRoteiros .rh-tx{display:grid;gap:1rem;justify-items:start}
+.paginaRoteiros .rhero .lh1{max-width:14ch}
+.paginaRoteiros .rh-col{position:relative;height:440px}
+.paginaRoteiros .pht{position:absolute;margin:0;background:var(--cor-fff);padding:7px;border-radius:26px;box-shadow:0 20px 40px var(--cor-rgba-0-0-0-p3);animation:float 6s ease-in-out infinite}
+.paginaRoteiros .pht img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block}
+.paginaRoteiros .pht figcaption{position:absolute;left:50%;bottom:-16px;translate:-50% 0;white-space:nowrap;background:var(--cor-fff);color:var(--tx);border:3px solid var(--t);border-radius:999px;padding:.25rem 1rem;font:900 .95rem var(--body)}
+.paginaRoteiros .p1{width:56%;height:62%;left:0;top:4%;rotate:-5deg;border:4px solid var(--t)}
+.paginaRoteiros .p2{width:46%;height:48%;right:0;top:0;rotate:5deg;animation-delay:-2s;border:4px solid var(--tc)}
+.paginaRoteiros .p3{width:50%;height:44%;right:6%;bottom:2%;rotate:-3deg;animation-delay:-4s;border:4px solid var(--cor-fff)}
+.paginaRoteiros .pln{position:absolute;left:0;top:70%;width:46px;height:46px;color:var(--cor-fff);fill:var(--cor-fff);stroke:none;animation:fly2 9s linear infinite;rotate:70deg;opacity:.9}
+.paginaRoteiros .rhero .kick b{color:var(--tc)}
+.paginaRoteiros .rhero .lh1 em{background:var(--tc);color:var(--tm,var(--cor-111))}
+.paginaRoteiros #app .lsec{background-image:var(--pat,none)}
+.paginaRoteiros .sh .mas{position:relative;width:110px;height:110px;color:var(--tx);flex:none}
+.paginaRoteiros .sh:has(.mas){display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.paginaRoteiros .res .rh-in{min-height:380px}
+.paginaRoteiros .lmeta{display:flex;flex-wrap:wrap;gap:.5rem}
+.paginaRoteiros .lmeta span{display:inline-flex;align-items:center;gap:.4rem;background:var(--cor-rgba-255-255-255-p18);border:1px solid var(--cor-rgba-255-255-255-p4);border-radius:999px;padding:.3rem .9rem;font-weight:var(--espessura-texto-800)}
+.paginaRoteiros .rhero .kick b{color:var(--hi,var(--cor-ffc107))}
+.paginaRoteiros .rhero .lh1 em{background:var(--hi,var(--cor-ffc107));color:var(--hit,var(--cor-0e1a3d));padding:0 .25em;border-radius:14px}
+.paginaRoteiros .rhero .lh1{margin:.2rem 0 .8rem}
+.paginaRoteiros .rh-tx{gap:1.3rem}
+.paginaRoteiros .lsec.solid{background:var(--cor-ffe4ec)!important;background-image:none!important}
+.paginaRoteiros .lsec.solid::before,.paginaRoteiros .lsec.solid .deco{display:none}
+.paginaRoteiros .lsec.solid .cost{background:var(--cor-fff)}
+.paginaRoteiros .dtabs{display:flex;gap:.5rem;overflow-x:auto;padding:.3rem .2rem 1rem;margin-top:1rem}
+.paginaRoteiros .dtabs button{flex:none;border:3px solid var(--cor-0f172a);background:var(--cor-fff);border-radius:999px;padding:.5rem 1.3rem;font-weight:var(--espessura-texto-900);transition:background .25s,translate .25s}
+.paginaRoteiros .dtabs button:hover{translate:0 -3px}
+.paginaRoteiros .dtabs [aria-selected=true]{background:var(--t);box-shadow:4px 4px 0 var(--cor-0f172a)}
+.paginaRoteiros .res .scene{height:min(28vh,220px)}
+.paginaRoteiros .mtool .dtabs{padding-bottom:.6rem;margin-top:0}
+.paginaRoteiros .res .scene{height:auto!important}
+.paginaRoteiros .rhero .lh1 em{background:var(--cor-ffd21f)!important;color:var(--cor-10204a)!important}
+
+/* ============================================================
+   RESPONSIVIDADE — ResultadoRoteiros
+   ============================================================ */
+@media(max-width:900px){
+  .paginaRoteiros .lnav{top:76px}
+  .paginaRoteiros .stats4{grid-template-columns:repeat(2,1fr)}
+  .paginaRoteiros .rh-in,.paginaRoteiros .rmap,.paginaRoteiros .hl2{grid-template-columns:1fr}
+  .paginaRoteiros .rh-col{height:360px}
+  .paginaRoteiros .rhero .lh1{max-width:none}
+}
+@media(max-width:560px){
+  .paginaRoteiros .stats4{grid-template-columns:1fr}
+}
+@media print{
+  .paginaRoteiros .top,.paginaRoteiros .ft,.paginaRoteiros .lnav,.paginaRoteiros .scene,.paginaRoteiros .rdock,.paginaRoteiros .rtoast,.paginaRoteiros .lact{display:none!important}
+}

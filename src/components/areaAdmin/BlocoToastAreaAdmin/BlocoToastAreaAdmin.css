@@ -1,0 +1,17 @@
+/* ============================================================
+   VARIÁVEIS — BlocoToastAreaAdmin
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-800:800;
+}
+
+/* ============================================================
+   ESTRUTURA — BlocoToastAreaAdmin
+   ============================================================ */
+.paginaAreaAdmin #toast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 30px;background:var(--navy);color:var(--cor-fff);border-left:6px solid var(--yellow);padding:.7rem 1.3rem;border-radius:99px;font-weight:var(--espessura-texto-800);opacity:0;transition:.3s var(--ease);z-index:50;pointer-events:none}
+.paginaAreaAdmin #toast.on{opacity:1;translate:-50% 0}

@@ -1,0 +1,18 @@
+/* ============================================================
+   VARIÁVEIS — FaixaRotativaExplorar
+   ============================================================ */
+
+/* ============================================================
+   ESTRUTURA — FaixaRotativaExplorar
+   ============================================================ */
+.paginaExplorar .mq{background:var(--yellow);color:var(--navy);overflow:hidden;border-block:3px solid var(--navy);rotate:-1.2deg;margin:-3.6rem -3% 0;position:relative;z-index:3}
+.paginaExplorar .mq div{display:flex;width:max-content;animation:mq 120s linear infinite;padding:.85rem 0}
+.paginaExplorar .mq span{display:inline-flex;align-items:center;gap:.7rem;font:900 1.2rem var(--body);padding:0 1.6rem;white-space:nowrap}
+
+/* ============================================================
+   RESPONSIVIDADE — FaixaRotativaExplorar
+   ============================================================ */
+@media(prefers-reduced-motion:reduce){
+  .paginaExplorar .mq div,.paginaExplorar .tr{animation-duration:120s!important;animation-iteration-count:infinite!important}
+  .paginaExplorar .mq div{animation-name:mq!important}
+}

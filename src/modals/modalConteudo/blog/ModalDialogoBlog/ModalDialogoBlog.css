@@ -1,0 +1,41 @@
+/* ============================================================
+   VARIÁVEIS — ModalDialogoBlog
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-3b4660:#3b4660;
+  --cor-e7e2d2:#E7E2D2;
+  --cor-fff:#fff;
+  --cor-rgba-16-27-59-p45:rgba(16,27,59,.45);
+  --cor-rgba-16-27-59-p6:rgba(16,27,59,.6);
+  --cor-rgba-255-193-7-p3:rgba(255,193,7,.3);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p9rem:.9rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalDialogoBlog
+   ============================================================ */
+.paginaBlog .dlg{border:0;border-radius:28px;padding:0;width:min(470px,92vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px var(--cor-rgba-16-27-59-p45);color:var(--navy);background:var(--cor-fff);animation:pop .4s var(--ease)}
+.paginaBlog .dlg::backdrop{background:var(--cor-rgba-16-27-59-p6);backdrop-filter:blur(4px)}
+.paginaBlog .dbody{padding:2rem 2rem 1.8rem}
+.paginaBlog .dlg h2{font:900 1.7rem/1.1 var(--body);letter-spacing:-.5px}
+.paginaBlog .dlg label{display:block;font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p9rem);margin-bottom:.7rem}
+.paginaBlog .dlg input,.paginaBlog .dlg textarea{width:100%;margin-top:.3rem;padding:.75rem 1rem;border:2px solid var(--cor-e7e2d2);border-radius:14px;font:600 1rem var(--body);background:var(--cor-fff);color:var(--navy)}
+.paginaBlog .dlg input:focus,.paginaBlog .dlg textarea:focus{outline:0;border-color:var(--yellow);box-shadow:0 0 0 4px var(--cor-rgba-255-193-7-p3)}
+.paginaBlog .dlg details{border:2px solid var(--line);border-radius:16px;padding:.7rem 1rem;margin-bottom:.6rem}
+.paginaBlog .dlg summary{font-weight:var(--espessura-texto-900);cursor:pointer}
+.paginaBlog .dlg details p{margin-top:.4rem;font-weight:var(--espessura-texto-600);color:var(--cor-3b4660)}
+.paginaBlog .dlg .ok2{text-align:center;padding:1.2rem 0}
+.paginaBlog .dlg h2{margin:0}
+.paginaBlog .dlg details{border:2px solid var(--line);border-radius:16px;padding:10px 16px;margin-bottom:8px}
+.paginaBlog .dlg summary{font-weight:var(--espessura-texto-900);cursor:pointer}
+.paginaBlog .dlg details p{margin:6px 0 0;font-weight:var(--espessura-texto-600);color:var(--cor-3b4660)}

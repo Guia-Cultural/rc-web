@@ -1,0 +1,40 @@
+/* ============================================================
+   VARIÁVEIS — SecaoCardsExplorar
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-4ade80:#4ADE80;
+  --cor-ff7a1a:#FF7A1A;
+  --cor-fff:#fff;
+  --cor-rgba-255-255-255-p8:rgba(255,255,255,.8);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-clamp-2rem-4vw-3rem:clamp(2rem,4vw,3rem);
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoCardsExplorar
+   ============================================================ */
+.paginaExplorar .sh{margin-bottom:2.6rem}
+.paginaExplorar .sh .title{font:900 clamp(2.3rem,4.6vw,3.5rem)/1.1 var(--body);letter-spacing:-1.5px;margin:.9rem 0 .7rem;color:var(--navy)}
+.paginaExplorar .sh .lead{font:600 1.15rem/1.6 var(--body);color:var(--muted);max-width:56ch}
+.paginaExplorar .sh .lead b{color:var(--navy)}
+.paginaExplorar .xs2{padding:3.4rem 0 7rem;position:relative;overflow:hidden}
+.paginaExplorar .xs2::before{content:"";position:absolute;right:-110px;top:-110px;width:340px;height:340px;border-radius:50%;background:var(--soft)}
+.paginaExplorar .xs2 .wrap{width:min(1380px,100% - 4.4rem);z-index:1}
+.paginaExplorar .xs2 .sh{margin-bottom:1.8rem}
+.paginaExplorar .xs2 .sh .title{font-size:var(--tamanho-texto-clamp-2rem-4vw-3rem)}
+.paginaExplorar .xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1.6rem}
+.paginaExplorar .more{display:flex;justify-content:center;margin-top:2.4rem}
+.paginaExplorar .cta{background:var(--navy);color:var(--cor-fff);border-radius:var(--r);padding:2.4rem clamp(1.4rem,4vw,3rem);margin-top:3.4rem;display:flex;flex-wrap:wrap;gap:1.4rem 2rem;align-items:center;justify-content:space-between}
+.paginaExplorar .cta h3{font:900 clamp(1.5rem,3vw,2.2rem)/1.15 var(--body)}
+.paginaExplorar .cta p{color:var(--cor-rgba-255-255-255-p8);font-weight:var(--espessura-texto-600);margin-top:.3rem}
+.paginaExplorar h1,.paginaExplorar h2,.paginaExplorar h3,.paginaExplorar h4,.paginaExplorar .title,.paginaExplorar .lead,.paginaExplorar .badge,.paginaExplorar .btn{font-family:var(--body)}
+.paginaExplorar .bx{font:inherit;display:inline-block;color:var(--navy);background:var(--yellow);padding:0 .2em;border-radius:.18em;rotate:-1.5deg}
+.paginaExplorar .bx.b2{background:var(--cor-4ade80);rotate:1.2deg}
+.paginaExplorar .bx.b3{background:var(--cor-ff7a1a);color:var(--cor-fff);rotate:-1deg}

@@ -1,0 +1,91 @@
+/* ============================================================
+   VARIÁVEIS — SecaoInformacoesLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-0f172a:#0F172A;
+  --cor-33405c:#33405c;
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p12:rgba(0,0,0,.12);
+  --cor-rgba-16-27-59-p06:rgba(16,27,59,.06);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-1p15rem:1.15rem;
+  --tamanho-texto-p85rem:.85rem;
+  --tamanho-texto-p8rem:.8rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoInformacoesLocal
+   ============================================================ */
+.paginaLocal .js .rv{opacity:0;translate:0 46px;transition:opacity .9s var(--ease),translate .9s var(--ease);transition-delay:var(--d,0s)}
+.paginaLocal .js .rv.in{opacity:1;translate:0 0}
+.paginaLocal .sh{margin-bottom:2.6rem}
+.paginaLocal .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--yellow);color:var(--navy);font:900 .8rem var(--body);letter-spacing:.6px;text-transform:uppercase;padding:.45rem 1.1rem .45rem .9rem;border-radius:999px}
+.paginaLocal .badge .i{width:1.25em;height:1.25em}
+.paginaLocal .sh .title{font:900 clamp(2.3rem,4.6vw,3.5rem)/1.1 var(--body);letter-spacing:-1.5px;margin:.9rem 0 .7rem;color:var(--navy)}
+.paginaLocal .hl{font:400 1.3em/1 var(--brush);letter-spacing:0;color:var(--navy);padding:0 .1em;background:linear-gradient(var(--yellow),var(--yellow)) 0 88%/100% .26em no-repeat;transition:background-size .9s var(--ease) .35s}
+.paginaLocal .js .hl{background-size:0 .26em}
+.paginaLocal .js .in .hl{background-size:100% .26em}
+.paginaLocal #app .badge{background:var(--t)}
+.paginaLocal #app .hl{background-image:linear-gradient(var(--t),var(--t))}
+.paginaLocal .lsec{position:relative;padding:clamp(4rem,7vw,6rem) 0;background:var(--bgc,var(--tb));transition:background-color .9s;scroll-margin-top:130px}
+.paginaLocal .lsec.w{--bgc:var(--cor-fff)}
+.paginaLocal .lsec::before{content:"";position:absolute;left:0;right:0;top:1px;height:64px;transform:translateY(-100%);background:var(--bgc,var(--tb));-webkit-mask:var(--div) center bottom/100% 100% no-repeat;mask:var(--div) center bottom/100% 100% no-repeat;transition:background-color .9s;pointer-events:none}
+.paginaLocal .lsec::before{-webkit-mask-size:112% 100%;mask-size:112% 100%;transform-origin:50% 100%;animation:divsway 6s ease-in-out infinite alternate,divpulse 4s ease-in-out infinite}
+.paginaLocal .lsec .wrap{z-index:1}
+.paginaLocal .lcard{background:var(--cor-fff);border:1px solid var(--cor-rgba-16-27-59-p06);border-radius:var(--r);box-shadow:var(--shadow);padding:1.5rem}
+.paginaLocal .lsec.w .lcard.t{background:var(--ts);box-shadow:none;border-color:transparent}
+.paginaLocal .l2{display:grid;grid-template-columns:1.35fr 1fr;gap:2rem;align-items:start}
+.paginaLocal .desc{font-size:var(--tamanho-texto-1p15rem);font-weight:var(--espessura-texto-600);color:var(--cor-33405c);line-height:1.7}
+.paginaLocal .ficha h3{font:900 1.2rem var(--body);margin-bottom:.8rem}
+.paginaLocal .ficha dl{display:grid;gap:.9rem}
+.paginaLocal .ficha div{display:flex;gap:.8rem;align-items:flex-start}
+.paginaLocal .ficha .ib{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ts);color:var(--td)}
+.paginaLocal .ficha dt{font-size:var(--tamanho-texto-p8rem);font-weight:var(--espessura-texto-800);text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.paginaLocal .ficha dd{font-weight:var(--espessura-texto-700)}
+.paginaLocal .demo-note{margin-top:1.2rem;font-size:var(--tamanho-texto-p85rem);color:var(--muted);font-weight:var(--espessura-texto-600)}
+.paginaLocal #app .title,.paginaLocal #app .sh .title{font:900 clamp(2.2rem,4.4vw,3.4rem)/1.16 var(--body);letter-spacing:-1.2px;color:var(--cor-000)}
+.paginaLocal #app .hl,.paginaLocal #app .title .hl{font:inherit;font-style:normal;letter-spacing:inherit;color:var(--cor-fff);padding:.02em .28em;margin:0;border-radius:14px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--tx),var(--tx)) 0 0/100% 100% no-repeat}
+.paginaLocal .js #app .hl{background-size:0% 100%;color:var(--cor-000);transition:background-size .7s var(--ease) .25s,color .2s ease .55s}
+.paginaLocal .js #app .in .hl,.paginaLocal .js #app .hl.in{background-size:100% 100%;color:var(--cor-fff)}
+.paginaLocal #app .badge{background:var(--tx);color:var(--cor-fff);border-radius:8px;box-shadow:4px 4px 0 var(--tc);padding:.5rem 1.1rem;font:900 .8rem var(--body);letter-spacing:.6px;text-transform:uppercase}
+.paginaLocal #app .badge .i{color:var(--cor-fff)}
+.paginaLocal .rib{margin:4.5rem -4% 0;rotate:-1.6deg;background:var(--tc);color:var(--cor-fff);overflow:hidden;white-space:nowrap;padding:.7rem 0;border-block:3px solid var(--cor-0f172a);position:relative;z-index:3;box-shadow:0 10px 24px var(--cor-rgba-0-0-0-p12);transition:background .9s}
+.paginaLocal .rib .trk{display:inline-flex;width:max-content;animation:mq 36s linear infinite}
+.paginaLocal .rib:hover .trk{animation-play-state:paused}
+.paginaLocal .rib span{font:400 clamp(1.5rem,2.8vw,2.1rem)/1.3 var(--brush);padding:0 1.2rem;display:inline-flex;align-items:center;gap:2.4rem;letter-spacing:.3px}
+.paginaLocal .rib span::after{content:"✦";font:900 1rem var(--body)}
+.paginaLocal .icards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.4rem;margin-top:1.8rem}
+.paginaLocal .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.paginaLocal .l2b{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1.6rem}
+.paginaLocal .js .an:not(.in) .meter i b{width:0}
+.paginaLocal .js .an:not(.in) .chipsl span,.paginaLocal .js .an:not(.in) .check li{opacity:0;translate:0 14px}
+.paginaLocal .tipbox{margin-top:1.6rem;background:var(--ts);border-left:8px solid var(--tx);border-radius:18px;padding:1.1rem 1.4rem;font-weight:var(--espessura-texto-700);display:flex;gap:.8rem;align-items:flex-start}
+.paginaLocal .tipbox .i{color:var(--tx);margin-top:.15rem;flex:none;width:1.4rem;height:1.4rem}
+.paginaLocal .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--yellow);color:var(--navy);font:900 .78rem var(--body);letter-spacing:.6px;text-transform:uppercase;padding:.4rem 1.1rem .4rem .9rem;border-radius:999px}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoInformacoesLocal
+   ============================================================ */
+@media(prefers-reduced-motion:reduce){
+  .paginaLocal .lsec::before{animation:none}
+  .paginaLocal .rib .trk{animation:none}
+}
+@media(max-width:900px){
+  .paginaLocal .l2,.paginaLocal .maps{grid-template-columns:1fr}
+  .paginaLocal .stats4{grid-template-columns:repeat(2,1fr)}
+  .paginaLocal .l2b{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .paginaLocal .rib{margin-top:3rem}
+  .paginaLocal .stats4{grid-template-columns:1fr}
+}

@@ -1,0 +1,43 @@
+/* ============================================================
+   VARIÁVEIS — ModalCadastrarLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+  --cor-rgba-16-27-59-p8:rgba(16,27,59,.8);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700important:700!important;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p82rem:.82rem;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalCadastrarLocal
+   ============================================================ */
+.paginaLocal .pgrid{align-items:start}
+.paginaLocal .pgrid label{align-content:start}
+.paginaLocal .btn.xs{padding:.3rem .8rem;font-size:var(--tamanho-texto-p82rem)}
+.paginaLocal .bigdlg{width:min(860px,96vw);max-height:92vh;overflow:auto}
+.paginaLocal .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1rem;margin-bottom:1rem}
+.paginaLocal .pgrid .full{grid-column:1/-1}
+.paginaLocal .pgrid h4{font:900 1.05rem var(--body);margin-top:.6rem;grid-column:1/-1}
+.paginaLocal .pgrid label{margin:0!important}
+.paginaLocal .days{display:grid;gap:.4rem}
+.paginaLocal .ldlg .ckl,.paginaLocal .lform .ckl{display:flex!important;flex-direction:row;gap:.5rem;align-items:center;font-weight:var(--espessura-texto-700important);margin:0}
+.paginaLocal .ckl input{width:auto!important;accent-color:var(--navy)}
+.paginaLocal .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin-top:.6rem}
+.paginaLocal .phs figure{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--ts)}
+.paginaLocal .phs img{width:100%;height:100%;object-fit:cover}
+.paginaLocal .phs button{position:absolute;right:.3rem;top:.3rem;background:var(--cor-rgba-16-27-59-p8);color:var(--cor-fff);border:0;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalCadastrarLocal
+   ============================================================ */
+@media(max-width:560px){
+  .paginaLocal .pgrid,.paginaLocal .hbody .row2{grid-template-columns:1fr}
+  .paginaLocal .day .ckl{grid-column:1/-1}
+}

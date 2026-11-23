@@ -1,0 +1,92 @@
+/* ============================================================
+   VARIÁVEIS — SecaoDestinosHome
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-fff:#fff;
+  --cor-fff8da:#FFF8DA;
+  --cor-rgba-255-193-7-p35:rgba(255,193,7,.35);
+  --cor-rgba-255-193-7-p45:rgba(255,193,7,.45);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-clamp-1p6rem-3vw-2p2rem:clamp(1.6rem,3vw,2.2rem);
+  --tamanho-texto-clamp-2rem-4p6vw-3p6rem:clamp(2rem,4.6vw,3.6rem);
+  --tamanho-texto-p8rem:.8rem;
+  --tamanho-texto-p9rem:.9rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoDestinosHome
+   ============================================================ */
+.paginaHome .badge{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:var(--navy);padding:8px 16px;border-radius:999px;font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-p8rem);letter-spacing:.4px;text-transform:uppercase}
+.paginaHome .btn.dark{background:var(--navy);border-color:var(--navy);color:var(--cor-fff)}
+.paginaHome .title{font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-clamp-2rem-4p6vw-3p6rem);line-height:1.05;letter-spacing:-1.5px;margin:.7rem 0}
+.paginaHome .sub-h{font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-clamp-1p6rem-3vw-2p2rem);letter-spacing:-.5px;margin:5rem 0 0}
+.paginaHome .script{font:400 clamp(1.5rem,2.6vw,2.1rem)/1.05 var(--brush);rotate:-4deg;display:inline-block}
+.paginaHome .script::after{content:"";display:block;width:70%;height:5px;background:var(--yellow);border-radius:50%;margin:.3rem auto 0}
+.paginaHome .pad{padding:6rem 0}
+.paginaHome .exp{background:var(--cor-fff)}
+.paginaHome .exp .sh{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.paginaHome .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;margin-top:2.6rem;padding:1.4rem 0 .6rem}
+.paginaHome .tool{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:3rem;scroll-margin-top:100px}
+.paginaHome .tool .sr{position:relative;flex:1;min-width:230px}
+.paginaHome .tool .sr .i{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--muted)}
+.paginaHome .fi{width:100%;border:2px solid var(--navy);border-radius:999px;padding:.7rem 1.1rem;font:700 .95rem var(--body);background:var(--cor-fff);color:var(--navy)}
+.paginaHome .sr .fi{padding-left:44px}
+.paginaHome .fi:focus{outline:0;box-shadow:0 0 0 4px var(--cor-rgba-255-193-7-p45)}
+.paginaHome select.fi{width:auto;appearance:none;padding-right:2.4rem;background:var(--cor-fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230E1A3D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.paginaHome .seg{display:flex;border:2px solid var(--navy);border-radius:999px;overflow:hidden;background:var(--cor-fff)}
+.paginaHome .seg button{border:0;background:none;padding:.65rem 1.1rem;font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-p9rem);transition:background .2s}
+.paginaHome .seg [aria-pressed=true]{background:var(--navy);color:var(--cor-fff)}
+.paginaHome .tool .clr{border:0;background:none;font-weight:var(--espessura-texto-900);text-decoration:underline}
+.paginaHome .pcount{font-weight:var(--espessura-texto-700);color:var(--muted);margin:1.2rem 0 1rem}
+.paginaHome .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.paginaHome .pmore{text-align:center;margin-top:2rem}
+.paginaHome .aud .badge{background:var(--cor-fff)}
+.paginaHome .exp .title .br{background:none;color:var(--orange)}
+.paginaHome .tool{background:var(--cor-fff);border:3px solid var(--cor-000);border-radius:30px;padding:.75rem;gap:.7rem;box-shadow:7px 7px 0 var(--yellow);align-items:center}
+.paginaHome .tool .sr .fi{background:var(--cor-fff8da);border:2px solid transparent;border-radius:999px;padding:.8rem 1.1rem .8rem 46px}
+.paginaHome .tool select.fi{background-color:var(--cor-fff8da);border:2px solid transparent;border-radius:999px;padding:.8rem 2.6rem .8rem 1.2rem;font-weight:var(--espessura-texto-800)}
+.paginaHome .tool .fi:focus{border-color:var(--yellow);box-shadow:0 0 0 4px var(--cor-rgba-255-193-7-p35)}
+.paginaHome .seg{border:2px solid var(--cor-000);border-radius:999px;padding:3px;gap:3px;background:var(--cor-fff);overflow:visible}
+.paginaHome .seg button{border-radius:999px;padding:.6rem 1.2rem;transition:background .2s,color .2s,translate .2s}
+.paginaHome .seg button:hover{translate:0 -2px}
+.paginaHome .seg [data-v=all][aria-pressed=true]{background:var(--cor-000);color:var(--cor-fff)}
+.paginaHome .seg [data-v=free][aria-pressed=true]{background:var(--green);color:var(--cor-fff)}
+.paginaHome .seg [data-v=paid][aria-pressed=true]{background:var(--orange);color:var(--cor-fff)}
+.paginaHome .tool .clr{display:inline-flex;gap:6px;align-items:center;background:var(--cor-000);color:var(--cor-fff);border-radius:999px;padding:.7rem 1.2rem;text-decoration:none;font-weight:var(--espessura-texto-900);transition:translate .2s,background .2s}
+.paginaHome .tool .clr:hover{translate:0 -2px;background:var(--red)}
+.paginaHome .pgrid.vj-g3{grid-template-columns:repeat(3,1fr)}
+.paginaHome .dst .title{color:var(--cor-fff);margin:.4rem 0 0}
+.paginaHome .dst .title span{background:var(--yellow);color:var(--navy);border-radius:12px;padding:0 .2em}
+.paginaHome .pgrid.vj-g3{grid-template-columns:repeat(3,1fr)}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoDestinosHome
+   ============================================================ */
+@media (max-width:1000px){
+  .paginaHome .cats{grid-template-columns:repeat(2,1fr)}
+  .paginaHome .pgrid{grid-template-columns:repeat(2,1fr)}
+  .paginaHome .tool{border-radius:24px}
+}
+@media (max-width:640px){
+  .paginaHome .pad{padding:4rem 0}
+  .paginaHome .cats{grid-template-columns:1fr 1fr;gap:1rem}
+  .paginaHome .pgrid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .paginaHome .pgrid.vj-g3{grid-template-columns:repeat(2,1fr)}
+  .paginaHome .pgrid.vj-g3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .paginaHome .pgrid.vj-g3{grid-template-columns:1fr}
+  .paginaHome .pgrid.vj-g3{grid-template-columns:1fr}
+}

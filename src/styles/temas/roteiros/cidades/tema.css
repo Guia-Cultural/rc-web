@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — cidades
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-cidades{--fundo-tema:url('@/assets/image/roteiros/fundo_cidades.jpg')}

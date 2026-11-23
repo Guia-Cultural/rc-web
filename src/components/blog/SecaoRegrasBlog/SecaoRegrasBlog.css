@@ -1,0 +1,47 @@
+/* ============================================================
+   VARIÁVEIS — SecaoRegrasBlog
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p98rem:.98rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoRegrasBlog
+   ============================================================ */
+.paginaBlog .pad{padding:6rem 0}
+.paginaBlog .pad{padding:5.5rem 0}
+.paginaBlog .regras{background:var(--cor-fff);overflow:hidden}
+.paginaBlog .regras__grade{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;margin-top:2.6rem}
+.paginaBlog .regra{background:var(--c);color:var(--ct,var(--cor-000));border:3px solid var(--cor-000);border-radius:30px;padding:1.6rem 1.4rem 1.8rem;box-shadow:8px 8px 0 var(--cor-000);position:relative;
+ opacity:0;translate:var(--dx,0) 50px;scale:.9;transition:opacity .6s var(--ease) var(--d,0s),translate .7s var(--ease) var(--d,0s),scale .7s var(--ease) var(--d,0s)}
+.paginaBlog .regra.in{opacity:1;translate:0 0;scale:1}
+.paginaBlog .regra:hover{translate:0 -6px}
+.paginaBlog .regra__num{position:absolute;right:16px;top:8px;font:400 3.2rem/1 var(--brush);opacity:.25}
+.paginaBlog .regra__icone{width:56px;height:56px;border-radius:50%;background:var(--cor-fff);color:var(--cor-000);border:3px solid var(--cor-000);display:grid;place-items:center;margin-bottom:1rem}
+.paginaBlog .regra__icone .i{width:1.6rem;height:1.6rem}
+.paginaBlog .regra h3{font:400 1.9rem/1 var(--brush);letter-spacing:0;color:inherit;margin:0 0 .5rem}
+.paginaBlog .regra p{margin:0;font-weight:var(--espessura-texto-700);font-size:var(--tamanho-texto-p98rem);line-height:1.45}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoRegrasBlog
+   ============================================================ */
+@media (max-width:1000px){
+  .paginaBlog .regras__grade{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .paginaBlog .pad{padding:4rem 0}
+  .paginaBlog .regras__grade{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .paginaBlog .regra{opacity:1;translate:none;scale:1}
+}

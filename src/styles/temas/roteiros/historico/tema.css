@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — historico
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-historico{--fundo-tema:url('@/assets/image/roteiros/fundo_historico.jpg')}

@@ -1,0 +1,27 @@
+/* ============================================================
+   VARIÁVEIS — ModalAjudaLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-33405c:#33405c;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+  --espessura-texto-800:800;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalAjudaLocal
+   ============================================================ */
+.paginaLocal .htabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.paginaLocal .htabs button{border:2px solid color-mix(in srgb,var(--t) 45%,var(--cor-fff));background:var(--cor-fff);border-radius:999px;padding:.45rem 1rem;font:800 .9rem var(--body);cursor:pointer;color:var(--navy)}
+.paginaLocal .htabs button[aria-selected="true"]{background:var(--t);border-color:var(--t)}
+.paginaLocal .hbody details{background:var(--tb);border-radius:var(--r-sm);padding:.1rem 1rem;margin-bottom:.6rem}
+.paginaLocal .hbody summary{cursor:pointer;font-weight:var(--espessura-texto-800);padding:.8rem 0}
+.paginaLocal .hbody details p{padding:0 0 .8rem;color:var(--cor-33405c);font-weight:var(--espessura-texto-600)}
+.paginaLocal .hbody h4{font:900 1.05rem var(--body);margin:1rem 0 .3rem}
+.paginaLocal .hbody p,.paginaLocal .hbody li{font-weight:var(--espessura-texto-600);color:var(--cor-33405c);line-height:1.7}
+.paginaLocal .hbody ul,.paginaLocal .hbody ol{padding-left:1.2rem}
+.paginaLocal .hbody .row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}

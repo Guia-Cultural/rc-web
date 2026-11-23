@@ -1,0 +1,12 @@
+/* ============================================================
+   VARIÁVEIS GLOBAIS — usadas por navbar, rodapé e janelas do layout
+   ============================================================ */
+:root{
+  --yellow:#FFC107;--navy:#0E1A3D;--nv2:#1E2847;--cream:#FFF6D6;--soft:#FFF0B8;--line:#F5DC84;--muted:#55627F;--orange:#FF6B00;--green:#12B76A;--blue:#0B5BFF;--sky:#00B8D9;--mag:#E91E8C;--pur:#5B21B6;--red:#E8222B;--shadow:0 14px 34px -18px rgba(14,26,61,.45);--shadow-lg:0 26px 56px -22px rgba(14,26,61,.5);--ease:cubic-bezier(.2,.8,.2,1);--r:28px;--body:'Nunito',system-ui,sans-serif;--brush:'Caveat Brush','Segoe Script',cursive;color-scheme:light
+  --navy:#0F172A;--blue2:#0066CC;--blue3:#1455F1
+  --yellow:#FFC107;--soft:#FFEFB5;--cream:#FFFBEA;--navy:#101B3B;--orange:#FF7A1A;--red:#E8222B;--blue:#1F5FD9;--green:#2FAE5E;--muted:#5B6478;
+ --brush:'Caveat Brush','Segoe Print',cursive;--cond:'Anton','Impact',sans-serif;--body:'Nunito',system-ui,sans-serif;--lil:'Lilita One','Nunito',sans-serif;
+ --shadow:0 14px 34px rgba(16,27,59,.14);--ease:cubic-bezier(.2,.75,.2,1)
+  --r:24px;--r-sm:16px;--shadow:0 12px 32px rgba(16,27,59,.10);--shadow-lg:0 22px 46px rgba(16,27,59,.16);--line:#F0E7C2
+  --t:#7BD389;--td:#2A7D3F;--ts:#E3F6E7;--tb:#F3FBF4;transition:--t .9s,--td .9s,--ts .9s,--tb .9s
+}

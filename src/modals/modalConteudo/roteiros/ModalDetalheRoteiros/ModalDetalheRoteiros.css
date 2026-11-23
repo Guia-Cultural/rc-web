@@ -1,0 +1,22 @@
+/* ============================================================
+   VARIÁVEIS — ModalDetalheRoteiros
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-0f172a:#0F172A;
+  --cor-fff:#fff;
+  --cor-rgba-14-26-61-p6:rgba(14,26,61,.6);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-900:900;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalDetalheRoteiros
+   ============================================================ */
+.paginaRoteiros .rmd{width:min(780px,94vw);max-height:92vh;border:3px solid var(--cor-0f172a);border-radius:30px;padding:0;overflow:auto;color:var(--navy);background:var(--cor-fff);box-shadow:12px 12px 0 var(--t)}
+.paginaRoteiros .rmd::backdrop{background:var(--cor-rgba-14-26-61-p6);backdrop-filter:blur(3px)}
+.paginaRoteiros .rmd[open]{animation:pop .35s var(--ease)}
+.paginaRoteiros .rmx{position:absolute;right:14px;top:14px;z-index:5;width:42px;height:42px;border-radius:50%;border:3px solid var(--cor-0f172a);background:var(--cor-fff);font-weight:var(--espessura-texto-900)}
+.paginaRoteiros .rmd{width:min(940px,95vw);overflow:auto}

@@ -1,0 +1,13 @@
+/* ============================================================
+   RESET — normalização base do projeto
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--fonte-principal);line-height:1.5;-webkit-font-smoothing:antialiased}
+img,svg,video{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4,h5,h6,p,figure{margin:0}
+dialog{padding:0;border:0;color:inherit}

@@ -1,0 +1,24 @@
+/* ============================================================
+   VARIÁVEIS — BlocoDRejAreaAdmin
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-fff:#fff;
+  --cor-rgba-232-34-43-p3:rgba(232,34,43,.3);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-800:800;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p85rem:.85rem;
+}
+
+/* ============================================================
+   ESTRUTURA — BlocoDRejAreaAdmin
+   ============================================================ */
+.paginaAreaAdmin .btn.line{background:var(--cor-fff);color:var(--navy)}
+.paginaAreaAdmin .btn.red{background:var(--cor-fff);border-color:var(--red);color:var(--red)}
+.paginaAreaAdmin .btn.red:hover{background:var(--red);color:var(--cor-fff);box-shadow:0 8px 20px var(--cor-rgba-232-34-43-p3)}
+.paginaAreaAdmin .err{color:var(--red);font-weight:var(--espessura-texto-800);font-size:var(--tamanho-texto-p85rem);min-height:1.1em}

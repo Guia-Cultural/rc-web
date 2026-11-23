@@ -1,0 +1,15 @@
+/* ============================================================
+   VARIÁVEIS — AreaSaidaBlog
+   ============================================================ */
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+
+/* ============================================================
+   ESTRUTURA — AreaSaidaBlog
+   ============================================================ */
+.paginaBlog #out{position:fixed;inset:0;background:var(--soft);display:none;place-items:center;z-index:100;text-align:center;padding:24px}
+.paginaBlog #out.show{display:grid}
+.paginaBlog #out h2{margin:0 0 .5rem}
+.paginaBlog #out p{color:var(--muted);font-weight:var(--espessura-texto-700);margin:0 0 1.2rem}

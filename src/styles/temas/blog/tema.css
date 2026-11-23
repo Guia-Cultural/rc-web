@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DA PÁGINA — blog
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ */
+.temaBlog{--fundo-tema:url('@/assets/image/blog/fundo.jpg')}

@@ -1,0 +1,32 @@
+/* ============================================================
+   VARIÁVEIS — ModalAjudaExplorar
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-101b3b:#101B3B;
+  --cor-5b6478:#5B6478;
+  --cor-e3d79b:#E3D79B;
+  --cor-fff:#fff;
+  --cor-rgba-0-0-0-p4:rgba(0,0,0,.4);
+  --cor-rgba-16-27-59-p6:rgba(16,27,59,.6);
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-600:600;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalAjudaExplorar
+   ============================================================ */
+.paginaExplorar .xm .ac .btn.ghost{background:var(--cor-fff);color:var(--navy);border-color:var(--navy)}
+.paginaExplorar .rcdlg{border:0;border-radius:24px;padding:1.6rem;width:min(520px,92vw);box-shadow:0 30px 80px var(--cor-rgba-0-0-0-p4);color:var(--cor-101b3b);font-family:var(--fonte-principal)}
+.paginaExplorar .rcdlg::backdrop{background:var(--cor-rgba-16-27-59-p6);backdrop-filter:blur(4px)}
+.paginaExplorar .rcdlg h3{font:900 1.4rem 'Nunito',sans-serif;margin-bottom:.6rem;display:flex;gap:.5rem;align-items:center}
+.paginaExplorar .rcdlg p{color:var(--cor-5b6478);font-weight:var(--espessura-texto-600);margin-bottom:1rem}
+.paginaExplorar .rcrow{display:flex;gap:.6rem;flex-wrap:wrap}
+.paginaExplorar .rcdlg .btn.ghost{background:var(--cor-fff);border-color:var(--cor-e3d79b);color:var(--cor-101b3b)}
+.paginaExplorar .rcdlg.auth{width:min(560px,94vw);max-height:92vh;overflow:auto;position:relative}
+.paginaExplorar .rcf[hidden],.paginaExplorar .rcdlg [hidden]{display:none!important}
+.paginaExplorar .rcdlg .btn{justify-content:center}
+.paginaExplorar .rcdlg .btn.ghost{background:var(--cor-fff)}
+.paginaExplorar dialog.rcdlg{margin:auto}

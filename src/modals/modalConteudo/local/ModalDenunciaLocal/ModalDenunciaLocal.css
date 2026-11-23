@@ -1,0 +1,25 @@
+/* ============================================================
+   VARIÁVEIS — ModalDenunciaLocal
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-ddd:#ddd;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-700:700;
+}
+
+/* ============================================================
+   ESTRUTURA — ModalDenunciaLocal
+   ============================================================ */
+.paginaLocal .ldlg .row{display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap}
+.paginaLocal .ldlg .btn{background:var(--navy);border-color:var(--navy);color:var(--cor-fff)}
+.paginaLocal .ldlg .btn.ghost{background:var(--cor-fff);color:var(--navy);border-color:var(--cor-ddd)}
+.paginaLocal .admin .row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.paginaLocal .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.9rem .5rem;border-bottom:2px dashed var(--line);transition:background .2s}
+.paginaLocal .row:hover{background:var(--cream)}
+.paginaLocal .row:last-child{border:0}
+.paginaLocal .row b{display:block}
+.paginaLocal .row small{color:var(--muted);font-weight:var(--espessura-texto-700)}

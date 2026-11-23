@@ -1,0 +1,43 @@
+/* ============================================================
+   VARIÁVEIS — SecaoFeedBlog
+   ============================================================ */
+/* ---- Cores ---- */
+:root{
+  --cor-000:#000;
+  --cor-fff:#fff;
+}
+/* ---- Espessura do texto ---- */
+:root{
+  --espessura-texto-800:800;
+  --espessura-texto-900:900;
+}
+/* ---- Tamanho do texto ---- */
+:root{
+  --tamanho-texto-p9rem:.9rem;
+}
+
+/* ============================================================
+   ESTRUTURA — SecaoFeedBlog
+   ============================================================ */
+.paginaBlog .tool{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;background:var(--cor-fff);border:3px solid var(--cor-000);border-radius:30px;padding:.75rem;box-shadow:7px 7px 0 var(--yellow);margin-top:1.6rem}
+.paginaBlog .sr{position:relative;flex:1;min-width:220px}
+.paginaBlog .sr .i{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--muted)}
+.paginaBlog .sr .fi{padding-left:46px;border-radius:999px}
+.paginaBlog .tg{display:inline-flex;gap:7px;align-items:center;border:2px solid var(--cor-000);background:var(--cor-fff);border-radius:999px;padding:.7rem 1.2rem;font-weight:var(--espessura-texto-900);font-size:var(--tamanho-texto-p9rem);transition:background .2s,color .2s,translate .2s}
+.paginaBlog .tg:hover{translate:0 -2px}
+.paginaBlog .tg[aria-pressed=true]{background:var(--cor-000);color:var(--cor-fff)}
+.paginaBlog .chips{display:flex;gap:.55rem;flex-wrap:wrap;margin:1.5rem 0 .4rem}
+.paginaBlog .cnt{color:var(--muted);font-weight:var(--espessura-texto-800);margin:1rem 0 1.6rem}
+.paginaBlog .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem 1.8rem}
+.paginaBlog .more{text-align:center;margin-top:3rem}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoFeedBlog
+   ============================================================ */
+@media (max-width:1000px){
+  .paginaBlog .grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .paginaBlog .grid,.paginaBlog .row2,.paginaBlog .continue__lista{grid-template-columns:1fr}
+  .paginaBlog .tool{border-radius:24px}
+}

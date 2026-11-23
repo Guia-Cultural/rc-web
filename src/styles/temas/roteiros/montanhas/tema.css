@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — montanhas
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-montanhas{--fundo-tema:url('@/assets/image/roteiros/fundo_montanhas.jpg')}

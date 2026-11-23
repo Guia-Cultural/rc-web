@@ -1,0 +1,7 @@
+/* ============================================================
+   TRANSIÇÃO ENTRE PÁGINAS (Suspense + rotas)
+   ============================================================ */
+@keyframes entradaPagina{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.transicaoPagina{animation:entradaPagina .35s ease both}
+.carregandoPagina{min-height:60vh;display:grid;place-items:center;font-family:var(--fonte-destaque);font-size:1.6rem;opacity:.7}
+@media (prefers-reduced-motion:reduce){.transicaoPagina{animation:none}}
