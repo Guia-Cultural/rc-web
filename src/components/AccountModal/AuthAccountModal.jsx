@@ -6,19 +6,25 @@ import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
+import { fetchAddressByCep } from "../../utils/viacep";
+import ImageFilePreviews from "../common/ImageFilePreviews";
 import "./AuthAccountModal.css";
 
 const INSTITUTIONAL_CONTENT = {
   contato: {
-    title: "Fale com o Rota Cultural",
-    subtitle: "Canal direto para sugestões, correções de locais ou parcerias culturais.",
-    body: "Envie uma mensagem abaixo ou entre em contato com a equipe do projeto pelo repositório oficial Guia-Cultural.",
+    title: "Fale conosco",
+    subtitle: "Conte como podemos ajudar com sugestões, correções de locais ou parcerias culturais.",
     isContact: true,
   },
   faq: {
-    title: "Perguntas Frequentes",
-    subtitle: "Dúvidas comuns sobre contas, locais culturais e roteiros.",
+    title: "Perguntas frequentes",
+    subtitle: "As dúvidas mais comuns sobre o Rota Cultural.",
+    showContactSwitch: true,
     items: [
+      {
+        q: "O Rota Cultural é gratuito?",
+        a: "Sim. Explorar destinos, filtrar locais e criar sua conta não custam nada. Locais com entrada paga aparecem com a indicação da faixa de preço.",
+      },
       {
         q: "Como funciona o perfil Nativo?",
         a: "Qualquer pessoa pode solicitar o perfil Nativo no cadastro. Por segurança, a conta inicia como Usuário e um administrador aprova o acesso para submissão de locais.",
@@ -34,30 +40,43 @@ const INSTITUTIONAL_CONTENT = {
     ],
   },
   ajuda: {
-    title: "Central de Ajuda",
-    subtitle: "Orientações rápidas para aproveitar a plataforma.",
+    title: "Central de ajuda",
+    subtitle: "Encontre respostas rápidas ou fale com a gente.",
+    showContactSwitch: true,
     items: [
       {
         q: "Explorar locais",
-        a: "Use a página Explorar para filtrar atrações culturais aprovadas por cidade, categoria e faixa de preço.",
+        a: "Use a página Explorar para filtrar atrações culturais aprovadas por cidade, estado, categoria e faixa de preço.",
+        open: true,
       },
       {
         q: "Criar roteiro personalizado",
-        a: "Entre com sua conta, acesse Roteiros, escolha destino, datas, orçamento e atrações para salvar seu itinerário.",
+        a: "Entre com sua conta, acesse Roteiros, escolha destino, datas, orçamento e atrações para salvar seu itinerário no banco.",
+        open: true,
+      },
+      {
+        q: "Os preços e horários estão atualizados?",
+        a: "Os valores são referenciais. Confirme sempre no canal oficial da atração antes de ir.",
       },
     ],
   },
   termos: {
-    title: "Termos de Uso",
-    subtitle: "Diretrizes de utilização do Rota Cultural.",
+    title: "Termos de uso",
+    subtitle: "Resumo das regras e diretrizes para usar o Rota Cultural.",
     items: [
       {
-        q: "Autenticidade das informações",
-        a: "Os colaboradores comprometem-se a cadastrar informações verdadeiras de endereço, horários e faixas de preço.",
+        q: "Uso da plataforma e veracidade",
+        a: "Os colaboradores comprometem-se a cadastrar informações verdadeiras de endereço, horários e faixas de preço. Confirme sempre no canal oficial de cada local.",
+        open: true,
+      },
+      {
+        q: "Comunidade",
+        a: "Seja gentil, fale de experiências reais e não divulgue dados pessoais. Avaliações e locais fora dos critérios podem ser moderados pela equipe administrativa.",
+        open: true,
       },
       {
         q: "Privacidade e segurança",
-        a: "Senhas são armazenadas com hash BCrypt e cada usuário só acessa e gerencia seus próprios dados, viagens e favoritos.",
+        a: "Senhas são armazenadas com hash BCrypt, a sessão usa JWT e cada usuário acessa e gerencia apenas seus próprios dados, viagens e favoritos.",
       },
     ],
   },
@@ -127,6 +146,8 @@ function AuthAccountModalContent({
   // New place quick form for NATIVO/ADMIN
   const [showPlaceForm, setShowPlaceForm] = useState(false);
   const [pendingPlaceId, setPendingPlaceId] = useState(null);
+  const [placeCep, setPlaceCep] = useState("");
+  const [cepBusy, setCepBusy] = useState(false);
   const [newPlace, setNewPlace] = useState({
     name: "",
     description: "",
@@ -145,8 +166,9 @@ function AuthAccountModalContent({
   });
   const [placeFiles, setPlaceFiles] = useState([]);
 
-  // Contact form
+  // Contact form (demonstrativo sem endpoint backend)
   const [contactSent, setContactSent] = useState(false);
+  const [contactErrors, setContactErrors] = useState({});
 
   useEffect(() => {
     if (modalAberto !== "conta" || !user) return undefined;
@@ -301,6 +323,7 @@ function AuthAccountModalContent({
       setMyPlaces(Array.isArray(updatedList) ? updatedList : []);
       setPendingPlaceId(null);
       setShowPlaceForm(false);
+      setPlaceCep("");
       setPlaceFiles([]);
       setNewPlace((prev) => ({
         ...prev,
@@ -325,6 +348,25 @@ function AuthAccountModalContent({
       setError(err.message || "Erro ao cadastrar local.");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleLookupPlaceCep = async () => {
+    setError("");
+    setCepBusy(true);
+    try {
+      const addr = await fetchAddressByCep(placeCep);
+      setPlaceCep(addr.cep);
+      setNewPlace((prev) => ({
+        ...prev,
+        address: addr.address || prev.address,
+        city: addr.city || prev.city,
+        state: addr.state || prev.state,
+      }));
+    } catch (err) {
+      setError(err.message || "Não foi possível consultar o CEP.");
+    } finally {
+      setCepBusy(false);
     }
   };
 
@@ -771,15 +813,37 @@ function AuthAccountModalContent({
                         onChange={(e) => setNewPlace((p) => ({ ...p, description: e.target.value }))}
                       />
                     </label>
-                    <label className="rc-modal__field">
-                      Endereço
-                      <input
-                        required
-                        maxLength={150}
-                        value={newPlace.address}
-                        onChange={(e) => setNewPlace((p) => ({ ...p, address: e.target.value }))}
-                      />
-                    </label>
+                    <div className="rc-modal__row">
+                      <label className="rc-modal__field">
+                        CEP (preenchimento automático opcional)
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <input
+                            type="text"
+                            maxLength={9}
+                            placeholder="01310-100"
+                            value={placeCep}
+                            onChange={(e) => setPlaceCep(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="rc-modal__btn rc-modal__btn--ghost rc-modal__btn--sm"
+                            onClick={handleLookupPlaceCep}
+                            disabled={cepBusy}
+                          >
+                            {cepBusy ? "Buscando..." : "Buscar CEP"}
+                          </button>
+                        </div>
+                      </label>
+                      <label className="rc-modal__field">
+                        Endereço
+                        <input
+                          required
+                          maxLength={150}
+                          value={newPlace.address}
+                          onChange={(e) => setNewPlace((p) => ({ ...p, address: e.target.value }))}
+                        />
+                      </label>
+                    </div>
                     <div className="rc-modal__row">
                       <label className="rc-modal__field">
                         Cidade
@@ -887,6 +951,12 @@ function AuthAccountModalContent({
                         onChange={(e) => setPlaceFiles(Array.from(e.target.files || []))}
                       />
                     </label>
+                    <ImageFilePreviews
+                      files={placeFiles}
+                      disabled={busy}
+                      buttonClassName="rc-modal__btn rc-modal__btn--ghost rc-modal__btn--sm"
+                      onRemove={(index) => setPlaceFiles((prev) => prev.filter((_, i) => i !== index))}
+                    />
                     <div>
                       <button type="submit" className="rc-modal__btn" disabled={busy}>
                         {busy ? "Enviando..." : pendingPlaceId ? "Reenviar fotos" : "Submeter local"}
@@ -939,27 +1009,44 @@ function AuthAccountModalContent({
             {institutional.isContact ? (
               contactSent ? (
                 <div className="rc-modal__alert rc-modal__alert--success">
-                  Mensagem registrada! Nossa equipe retornará em breve.
+                  Mensagem registrada localmente na sessão (formulário institucional demonstrativo — o backend atual não possui envio automático de e-mail).
                 </div>
               ) : (
                 <form
                   className="rc-modal__form"
+                  noValidate
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setContactSent(true);
+                    const fd = new FormData(e.currentTarget);
+                    const errs = {};
+                    if (!String(fd.get("name") || "").trim()) errs.name = "Informe seu nome.";
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(fd.get("email") || "").trim())) {
+                      errs.email = "Informe um e-mail válido.";
+                    }
+                    if (String(fd.get("message") || "").trim().length < 5) {
+                      errs.message = "Escreva sua mensagem (mínimo 5 caracteres).";
+                    }
+                    setContactErrors(errs);
+                    if (Object.keys(errs).length === 0) setContactSent(true);
                   }}
                 >
+                  <div className="rc-modal__alert rc-modal__alert--info" style={{ marginBottom: 4 }}>
+                    Atendimento demonstrativo: para contato técnico oficial, utilize o repositório Guia-Cultural.
+                  </div>
                   <label className="rc-modal__field">
                     Seu nome
-                    <input type="text" required defaultValue={user?.name || ""} />
+                    <input name="name" type="text" defaultValue={user?.name || ""} />
+                    {contactErrors.name && <span className="rc-modal__field-error">{contactErrors.name}</span>}
                   </label>
                   <label className="rc-modal__field">
                     E-mail
-                    <input type="email" required defaultValue={user?.email || ""} />
+                    <input name="email" type="email" defaultValue={user?.email || ""} />
+                    {contactErrors.email && <span className="rc-modal__field-error">{contactErrors.email}</span>}
                   </label>
                   <label className="rc-modal__field">
                     Mensagem
-                    <textarea rows={3} required placeholder="Como podemos ajudar?" />
+                    <textarea name="message" rows={3} placeholder="Como podemos ajudar?" />
+                    {contactErrors.message && <span className="rc-modal__field-error">{contactErrors.message}</span>}
                   </label>
                   <button type="submit" className="rc-modal__btn">
                     Enviar mensagem
@@ -967,14 +1054,28 @@ function AuthAccountModalContent({
                 </form>
               )
             ) : (
-              <div className="rc-account__list">
-                {institutional.items.map((item) => (
-                  <div className="rc-account__card" key={item.q} style={{ display: "block" }}>
-                    <h4>{item.q}</h4>
-                    <p>{item.a}</p>
-                  </div>
-                ))}
-              </div>
+              <>
+                <div className="rc-modal__accordion">
+                  {institutional.items.map((item) => (
+                    <details className="rc-modal__details" key={item.q} open={Boolean(item.open)}>
+                      <summary>{item.q}</summary>
+                      <p>{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+                {institutional.showContactSwitch && (
+                  <p className="rc-modal__subtitle" style={{ marginTop: 14, marginBottom: 0 }}>
+                    Não achou o que procurava?{" "}
+                    <button
+                      type="button"
+                      className="rc-modal__inline-link"
+                      onClick={() => openModal("contato")}
+                    >
+                      Fale conosco
+                    </button>
+                  </p>
+                )}
+              </>
             )}
           </>
         )}

@@ -332,6 +332,50 @@
   color: #b91c1c;
 }
 
+.rc-modal__accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rc-modal__details {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.rc-modal__details summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #0e1a3d;
+  font-size: 0.96rem;
+}
+
+.rc-modal__details p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.rc-modal__inline-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #1455f1;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rc-modal__field-error {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
 @media (max-width: 640px) {
   .rc-modal {
     padding: 20px 16px;
