@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/frontend-utils.test.mjs",
+    "test:e2e": "node scripts/e2e-verify.mjs",
+    "screenshots:capture": "node scripts/capture-screenshots.mjs",
+    "verify:preview": "node scripts/check-preview.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

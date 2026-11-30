@@ -22,7 +22,6 @@
   background: var(--adm-cream);
   color: var(--adm-navy);
   font: 600 1rem/1.55 var(--adm-body);
-  overflow-x: clip;
 }
 
 .admin-page *,
@@ -55,8 +54,12 @@
   top: 76px;
   height: calc(100vh - 76px);
   overflow-y: auto;
-  overflow-x: hidden;
-  background: var(--adm-navy);
+  background-color: var(--adm-navy);
+  background-image: radial-gradient(
+    circle 120px at calc(100% - 30px) 30px,
+    rgba(255, 193, 7, 0.12) 99%,
+    transparent 100%
+  );
   color: #ffffff;
   padding: 1.5rem 1rem;
   display: flex;
@@ -64,21 +67,9 @@
   gap: 1.15rem;
 }
 
-.admin-sidebar::before {
-  content: "";
-  position: absolute;
-  right: -90px;
-  top: -90px;
-  width: 240px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--adm-yellow);
-  opacity: 0.12;
-  pointer-events: none;
-}
-
 .admin-sidebar > * {
   position: relative;
+  min-width: 0;
 }
 
 .admin-brand {
@@ -169,26 +160,19 @@
 
 .admin-main {
   position: relative;
-  overflow: hidden;
   padding: 1.8rem clamp(1rem, 3vw, 2.4rem) 3.4rem;
   min-width: 0;
+  background-image: radial-gradient(
+    circle 170px at calc(100% - 60px) 60px,
+    var(--adm-soft) 99%,
+    transparent 100%
+  );
   animation: admRise 0.35s ease;
-}
-
-.admin-main::before {
-  content: "";
-  position: absolute;
-  right: -110px;
-  top: -110px;
-  width: 340px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--adm-soft);
-  pointer-events: none;
 }
 
 .admin-main > * {
   position: relative;
+  min-width: 0;
 }
 
 .admin-topbar {
@@ -198,6 +182,11 @@
   align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.admin-topbar > div {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .admin-topbar__badge {
@@ -242,6 +231,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: #ffffff;
   border: 1px solid var(--adm-line);
   border-radius: 999px;
@@ -294,7 +286,7 @@
 
 .adm-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
   gap: 1rem;
   margin-bottom: 1.4rem;
 }
@@ -364,19 +356,21 @@
 
 .adm-two {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
   gap: 1.1rem;
   margin-bottom: 1.4rem;
 }
 
 .adm-three {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1.1rem;
   margin-bottom: 1.4rem;
 }
 
 .adm-card {
+  min-width: 0;
+  max-width: 100%;
   background: #ffffff;
   border: 1px solid var(--adm-line);
   border-radius: 22px;
@@ -409,6 +403,11 @@
   gap: 1.2rem;
 }
 
+.adm-donut svg {
+  max-width: 100%;
+  height: auto;
+}
+
 .adm-donut__slice {
   transition: stroke-dasharray 0.7s ease;
 }
@@ -419,7 +418,9 @@
   padding: 0;
   display: grid;
   gap: 0.45rem;
-  flex: 1;
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .adm-legend li {
@@ -445,14 +446,15 @@
 .adm-timeline {
   display: flex;
   align-items: flex-end;
-  gap: 0.55rem;
+  gap: clamp(0.2rem, 1.2vw, 0.55rem);
   height: 185px;
+  max-width: 100%;
   padding-top: 1.2rem;
 }
 
 .adm-timeline__col {
-  flex: 1;
-  min-width: 28px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -464,14 +466,14 @@
 .adm-timeline__bars {
   display: flex;
   align-items: flex-end;
-  gap: 4px;
+  gap: clamp(2px, 0.8vw, 4px);
   height: 100%;
   width: 100%;
   justify-content: center;
 }
 
 .adm-timeline__bar {
-  width: 12px;
+  width: clamp(6px, 2vw, 12px);
   border-radius: 6px 6px 2px 2px;
   transition: height 0.5s ease;
 }
@@ -485,7 +487,7 @@
 }
 
 .adm-timeline__col small {
-  font-size: 0.72rem;
+  font-size: clamp(0.62rem, 1.7vw, 0.72rem);
   font-weight: 800;
   color: var(--adm-muted);
 }
@@ -553,6 +555,8 @@
 
 .adm-input,
 .adm-select {
+  min-width: 0;
+  max-width: 100%;
   padding: 0.55rem 0.85rem;
   border-radius: 12px;
   border: 1.5px solid #e3d79b;
@@ -561,12 +565,24 @@
   font: 700 0.9rem var(--adm-body);
 }
 
+.adm-input--search {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.adm-input--search-right {
+  margin-left: auto;
+}
+
 .adm-list {
   display: grid;
   gap: 0.9rem;
 }
 
 .adm-item {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -579,7 +595,21 @@
 }
 
 .adm-item__info {
-  flex: 1 1 360px;
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.adm-item__user-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.adm-item__user-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .adm-item__info h3 {
@@ -599,6 +629,8 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .adm-btn {
@@ -693,6 +725,7 @@
   box-shadow: 10px 10px 0 var(--adm-yellow);
 }
 
+.adm-gate h1,
 .adm-gate h2 {
   margin: 0 0 0.5rem;
   font-family: var(--adm-brush);
@@ -704,6 +737,7 @@
   position: fixed;
   right: 1.4rem;
   bottom: 1.4rem;
+  max-width: calc(100vw - 2rem);
   z-index: 1200;
   background: var(--adm-navy);
   color: #ffffff;
@@ -791,10 +825,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .admin-sidebar {
-    position: static;
+    position: relative;
+    top: auto;
     height: auto;
     width: 100%;
     min-width: 0;
+    overflow-y: visible;
     padding: 0.9rem;
   }
   .admin-nav {
@@ -807,6 +843,7 @@
   .admin-nav__btn {
     flex: none;
     white-space: nowrap;
+    max-width: 100%;
   }
   .admin-sidebar__footer {
     display: flex;
@@ -820,6 +857,22 @@
   .adm-donut {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .adm-card {
+    padding: 1rem;
+  }
+  .adm-input--search,
+  .adm-input--search-right {
+    width: 100%;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .admin-nav__btn {
+    font-size: 0.86rem;
+    padding: 0.55rem 0.8rem;
   }
 }
 

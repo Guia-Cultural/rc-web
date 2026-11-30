@@ -145,3 +145,51 @@ Todas as fases visuais e funcionais da Etapa 2 foram implementadas na branch `in
 - `node --test tests/frontend-utils.test.mjs`: **7/7 testes aprovados** (incluindo `localHours.js`, `brazilMapData.js` e `computeActivityTimeline`).
 - `capture-etapa2.mjs` (`etapa2-after/`): `20` screenshots capturados com `consoleErrors: []` e `failedRequests: []`.
 - `e2e-15-flows.mjs`: todos os cenários executados contra `127.0.0.1:4173` + `localhost:8081` com status **PASS** e `unexpectedErrors: []`.
+
+---
+
+## 4. Auditoria de Overflow do Admin, Scripts Reproduzíveis, Limitações e Preview Vercel (`30/11/2026` — Pós-Auditoria)
+
+### 4.1 Causa Raiz e Correção Real do Overflow no `/admin` (`768px` e `390px`)
+- **Diagnóstico real no DOM/CSS (`AdminPage.css`)**:
+  - No breakpoint `@media (max-width: 860px)`, `.admin-sidebar` alterava `position: sticky` para `position: static`. Ao deixar de ser *containing block*, `.admin-sidebar::before` (`position: absolute; right: -90px; top: -90px; width: 240px`) passava a se posicionar em relação ao bloco inicial (`<html>`), projetando `90px` para fora da borda direita (`scrollWidth = 843` no tablet `768px`, `innerWidth = 481` no mobile `390px`).
+  - Riscos secundários identificados: `.admin-page` usava `overflow-x: clip` (camuflagem parcial), `.adm-item__info` tinha `flex: 1 1 360px` sem `min-width: 0`, inputs `.adm-input` carregavam `minWidth: 220/240` inline em `AdminPage.jsx`, e `.adm-timeline` (`min-width: 28px` por coluna) podia estourar cards estreitos em `390px`.
+- **Correção estrutural aplicada (`AdminPage.css` e `AdminPage.jsx`)**:
+  - Removido `overflow-x: clip` de `.admin-page` (sem mascarar layout quebrado).
+  - Substituídos `.admin-sidebar::before` e `.admin-main::before` (offsets negativos) por `background-image: radial-gradient(...)` contidos nos próprios blocos; mantido `.admin-sidebar` com `position: relative` em `<= 860px`.
+  - Aplicado `min-width: 0; max-width: 100%; overflow-wrap: anywhere` em `.adm-card`, `.adm-item`, `.adm-item__info`, `.adm-topbar > div`, `.adm-legend` e `.adm-item__user-row`; colunas responsivas em `.adm-kpis`, `.adm-two`, `.adm-three` (`minmax(min(..., 100%), 1fr)`) e `.adm-timeline` (`clamp(...)`).
+  - Removidos estilos inline `minWidth` em `AdminPage.jsx`, substituídos por `.adm-input--search` (`width: 100%` em `<= 640px`), além de `<main>` e `<h1>` semânticos nos estados de gate e `aria-label` nos campos.
+  - Adicionado `<main>` semântico também como elemento raiz de `Explorar.jsx`, `Location.jsx` e `Roteiros.jsx` após a auditoria de acessibilidade apontar ausência de `<main>` em `/explorar`.
+- **Métricas reais medidas após a correção (todas as 7 abas do Admin em headless Edge/CDP)**:
+
+| Viewport | `innerWidth` | `clientWidth` | `scrollWidth` | `visualViewport.width` | Elementos com `getBoundingClientRect` fora | Resultado |
+|---|---:|---:|---:|---:|---:|---|
+| Desktop (`1440×900`) — 7/7 abas | `1440` | `1425` | `1425` | `1425` | `0` | **PASS** |
+| Tablet (`768×1024`) — 7/7 abas | `768` | `753` | `753` *(antes `843`)* | `753` | `0` | **PASS** |
+| Mobile (`390×844`) — 7/7 abas | `390` *(antes `481`)* | `390` | `390` | `390` | `0` | **PASS** |
+
+### 4.2 Scripts Versionados e Comandos Reproduzíveis (Sem Credenciais)
+- Versionados em `scripts/`: `cdp-browser.mjs`, `e2e-verify.mjs`, `capture-screenshots.mjs`, `check-preview.mjs` + `.env.e2e.example` e guia completo em [TESTING_AND_QA.md](./TESTING_AND_QA.md).
+- Comandos em `package.json`: `npm test`, `npm run test:e2e`, `npm run screenshots:capture`, `npm run verify:preview`.
+- **Resultados atuais após o último build**:
+  - `npm run lint`: **0 erros e 0 warnings**;
+  - `npm run build`: **aprovado** (`7.08s`);
+  - `npm test`: **7/7** testes unitários aprovados;
+  - `npm run test:e2e`: **12/12** fluxos aprovados + **21/21** checagens de abas/viewports no `/admin` + acessibilidade (`unlabeledControls: 0`, `missingImgAlts: 0`, `unexpectedErrors: []`);
+  - `npm run screenshots:capture -- --mirror-after`: **26** capturas atualizadas em `docs/screenshots/etapa2-after/` (espelhadas em `docs/screenshots/after/`), com `overflowFailureCount: 0`, `brokenImageRoutes: 0`, `consoleErrors: []`, `failedRequests: []`.
+- **Recomparação visual (`etapa2-after/` vs `refatoracao-fiel/`)**:
+  - **Admin**: layout e hierarquia visual preservados (KPIs `Caveat Brush`, 3 donuts, círculos radiais decorativos, 7 abas com ícones), eliminando tanto o vazamento global de `aside`/ícones da `refatoracaoFiel` quanto os overflows em `768px` e `390px`.
+  - **Home / Explorar / Local / Roteiros**: paridade visual preservada (faixa `.rib` amarela inclinada, trilhos vs grade, modal 2 colunas, `#styleP`, divisores `--div`, mapa SVG `#brmap` e relógio `.adial`), sem regressões visuais após conversão para `<main>`.
+
+### 4.3 Ordenação Parcial do Catálogo e Funcionalidades Demonstrativas
+- Documentado formalmente em [TESTING_AND_QA.md](./TESTING_AND_QA.md#4-limita%C3%A7%C3%B5es-conhecidas-e-recursos-demonstrativos):
+  - **Ordenação parcial em `/explorar`**: `GET /places/paged` não possui parâmetro `sort` no backend; a ordenação cliente atua somente na página atual (sinalizada na UI como `"Página: ..."` quando `totalPages > 1`).
+  - **Recursos demonstrativos sem backend**: `/comunidade` (feed e compositor locais com banner `"Área demonstrativa"`), aba `Denúncias` no `/admin` (aviso explícito sem endpoints no `rc-service`), seção `#rguia` ilustrativa em `/roteiros`, e blocos editoriais estáticos da `Home` (`Momentos`/`SobreNos`/`Blog`).
+
+### 4.4 Validação Somente Leitura da Preview Vercel (API, CORS e Imagens)
+- Executado `npm run verify:preview` (com `VERCEL_OIDC_TOKEN` temporário via `vercel env run`, sem alterações em produção nem gravação de dados) contra `https://rota-cultural-kvk8ogmwy-rhu4ns-projects.vercel.app` e validado HTTP `200` no alias `https://rota-cultural-git-integration-mvp-visual-32d381-rhu4ns-projects.vercel.app`:
+  - **SPA & Roteamento (`vercel.json`)**: `/`, `/explorar`, `/local/1`, `/roteiros`, `/admin` e `/comunidade` retornaram **HTTP `200`**, `overflow: false` (`1425px` desktop, `390px` mobile) e tratamento explícito de erro na UI sem quebrar a página.
+  - **Imagens estáticas/bundle**: `brokenImgs: []` nas 6 rotas (`32/35` imagens *eager* na Home desktop, `25/52` no Explorar desktop, `19/19` em Roteiros, `4/4` em Local/Admin/Comunidade).
+  - **Bloqueio aberto de API / CORS (Azure Container App)**: **TODAS** as chamadas `fetch()` da Preview para `https://rc-service-api.agreeableflower-26a5f1b0.chilecentral.azurecontainerapps.io` (`/places`, `/categories`, `/places/paged`, `/places/1`, `/feedbacks/place/1`) falharam no navegador com `net::ERR_FAILED` e erro de CORS (`HTTP 403 Invalid CORS request` também observado via `curl` para a URL de preview, o alias da branch e `https://rota-cultural.vercel.app`).
+  - **Impacto nas fotos da API**: embora a leitura direta do asset `/uploads/places/3/f8dceaa0-8bd1-433c-a450-557a5352679c.jpg` na API/Blob retorne `HTTP 200 (image/jpeg)`, as páginas públicas da Preview não recebem as URLs das fotos dos locais porque os endpoints JSON da API são rejeitados pelo CORS antes de chegar ao frontend.
+  - **Pendência para autorizar fora deste PR**: atualizar `CORS_ALLOWED_ORIGINS` no Container App do Azure (e avaliar `setAllowedOriginPatterns` em `SecurityConfig.java` no `rc-service` para URLs dinâmicas `https://rota-cultural-*.vercel.app`).

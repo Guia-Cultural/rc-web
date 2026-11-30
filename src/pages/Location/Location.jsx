@@ -86,18 +86,18 @@ export default function Location() {
 
   if (page.loading) {
     return (
-      <div className="location-page js">
+      <main className="location-page js">
         <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
           <h1>Carregando local cultural...</h1>
           <p>Buscando informações, imagens e avaliações reais no servidor.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (page.error || !page.place) {
     return (
-      <div className="location-page js">
+      <main className="location-page js">
         <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
           <h1>Não foi possível abrir este local</h1>
           <p>{page.error || "Nenhum local aprovado disponível."}</p>
@@ -105,7 +105,7 @@ export default function Location() {
             Voltar ao Explorar
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -124,7 +124,7 @@ export default function Location() {
   };
 
   return (
-    <div className="location-page js" ref={rootRef}>
+    <main className="location-page js" ref={rootRef}>
       <div id="app" data-tema={page.place.theme} style={style}>
         <LocalHero
           place={page.place}
@@ -232,6 +232,6 @@ export default function Location() {
           {page.toast}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

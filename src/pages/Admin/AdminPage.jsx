@@ -160,12 +160,12 @@ export default function AdminPage() {
   if (authLoading) {
     return (
       <div className="admin-page">
-        <div className="adm-gate-wrap">
+        <main className="adm-gate-wrap">
           <div className="adm-card adm-gate">
-            <h2>Verificando permissões...</h2>
+            <h1>Verificando permissões...</h1>
             <p className="adm-muted">Validando sessão administrativa no servidor.</p>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -173,9 +173,9 @@ export default function AdminPage() {
   if (!user) {
     return (
       <div className="admin-page">
-        <div className="adm-gate-wrap">
+        <main className="adm-gate-wrap">
           <div className="adm-card adm-gate">
-            <h2>Acesso restrito a administradores</h2>
+            <h1>Acesso restrito a administradores</h1>
             <p className="adm-muted" style={{ marginBottom: 16 }}>
               Entre com uma conta ADMIN para moderar locais, categorias, avaliações e usuários.
             </p>
@@ -183,7 +183,7 @@ export default function AdminPage() {
               Entrar na conta
             </button>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -191,9 +191,9 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="admin-page">
-        <div className="adm-gate-wrap">
+        <main className="adm-gate-wrap">
           <div className="adm-card adm-gate">
-            <h2>Permissão insuficiente</h2>
+            <h1>Permissão insuficiente</h1>
             <p className="adm-muted" style={{ marginBottom: 16 }}>
               Seu perfil atual ({user.role}) não possui acesso administrativo.
             </p>
@@ -201,7 +201,7 @@ export default function AdminPage() {
               Voltar para a Home
             </button>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -510,8 +510,8 @@ export default function AdminPage() {
                 ))}
                 <input
                   type="search"
-                  className="adm-input"
-                  style={{ marginLeft: "auto", minWidth: 220 }}
+                  className="adm-input adm-input--search adm-input--search-right"
+                  aria-label="Buscar local, cidade ou autor"
                   placeholder="Buscar local, cidade ou autor..."
                   value={placeQuery}
                   onChange={(e) => setPlaceQuery(e.target.value)}
@@ -613,8 +613,8 @@ export default function AdminPage() {
               <div className="adm-toolbar">
                 <input
                   type="search"
-                  className="adm-input"
-                  style={{ minWidth: 240 }}
+                  className="adm-input adm-input--search"
+                  aria-label="Buscar usuário por nome, e-mail ou CEP"
                   placeholder="Buscar por nome, e-mail ou CEP..."
                   value={userQuery}
                   onChange={(e) => setUserQuery(e.target.value)}
@@ -632,7 +632,7 @@ export default function AdminPage() {
               <div className="adm-list">
                 {filteredUsers.map((u) => (
                   <div className="adm-item" key={u.id}>
-                    <div className="adm-item__info" style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+                    <div className="adm-item__info adm-item__user-row">
                       <span className="adm-av" aria-hidden="true">
                         {String(u.name || "U").charAt(0).toUpperCase()}
                       </span>
@@ -704,6 +704,7 @@ export default function AdminPage() {
                 <input
                   type="text"
                   className="adm-input"
+                  aria-label="Nome da nova categoria cultural"
                   required
                   maxLength={75}
                   placeholder="Nova categoria cultural..."
@@ -724,6 +725,7 @@ export default function AdminPage() {
                           <input
                             type="text"
                             className="adm-input"
+                            aria-label="Novo nome da categoria"
                             maxLength={75}
                             value={editingCatName}
                             onChange={(e) => setEditingCatName(e.target.value)}
@@ -792,8 +794,8 @@ export default function AdminPage() {
               <div className="adm-toolbar">
                 <input
                   type="search"
-                  className="adm-input"
-                  style={{ minWidth: 240 }}
+                  className="adm-input adm-input--search"
+                  aria-label="Filtrar avaliações por local, autor ou texto"
                   placeholder="Filtrar avaliações por local, autor ou texto..."
                   value={feedbackQuery}
                   onChange={(e) => setFeedbackQuery(e.target.value)}

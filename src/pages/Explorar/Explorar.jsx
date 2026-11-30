@@ -158,7 +158,7 @@ export default function Explorar() {
   };
 
   return (
-    <div className="explorar-page">
+    <main className="explorar-page">
       <ExploreHero
         q={filters.q}
         state={filters.state}
@@ -217,6 +217,6 @@ export default function Explorar() {
       <div id="gtoast" className={`exp-toast ${toast ? "on" : ""}`} role="status" aria-live="polite">
         {toast}
       </div>
-    </div>
+    </main>
   );
 }

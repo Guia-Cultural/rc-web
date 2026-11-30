@@ -128,7 +128,7 @@ export default function Roteiros() {
   };
 
   return (
-    <div className="roteiros-page js" id="app" data-tema={themeKey} style={style} ref={rootRef}>
+    <main className="roteiros-page js" id="app" data-tema={themeKey} style={style} ref={rootRef}>
       <i className="pbar" />
 
       <div id="wiz">
@@ -416,6 +416,6 @@ export default function Roteiros() {
       <div className={`rtoast ${builder.toast ? "on show" : ""}`} role="status">
         {builder.toast}
       </div>
-    </div>
+    </main>
   );
 }
