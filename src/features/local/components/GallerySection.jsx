@@ -1,3 +1,4 @@
+import LegacyIcon from "../../../components/common/LegacyIcon";
 import SectionHeader from "./SectionHeader";
 
 export default function GallerySection({ place, onOpen }) {
@@ -18,17 +19,20 @@ export default function GallerySection({ place, onOpen }) {
         >
           Veja como <em className="hl">é por lá</em>
         </SectionHeader>
-        <div className="mosaic rv">
+        <div className="mosaic rv" id="gal">
           {photos.map((photo, index) => (
             <button
               className="ph"
               type="button"
               key={photo.id || index}
               onClick={() => onOpen(index)}
-              aria-label={`Ampliar foto ${index + 1}`}
+              aria-label={`Ampliar foto ${index + 1} de ${photos.length}`}
             >
               <img src={photo.url} alt={`${place.name}, foto ${index + 1}`} loading="lazy" />
-              <span>{photo.name || `${place.name} (${index + 1})`}</span>
+              <span>
+                <LegacyIcon name="image" />
+                {index + 1}/{photos.length}
+              </span>
             </button>
           ))}
         </div>

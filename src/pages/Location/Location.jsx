@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import LegacyIcon from "../../components/common/LegacyIcon";
+import { useModal } from "../../context/ModalContext";
 import AdminSection from "../../features/local/components/AdminSection";
 import { ResidentTipsSection, VisitorRoutesSection } from "../../features/local/components/CommunitySections";
 import GallerySection from "../../features/local/components/GallerySection";
@@ -10,62 +12,105 @@ import LocalHero from "../../features/local/components/LocalHero";
 import LocalNavigation from "../../features/local/components/LocalNavigation";
 import OtherPlacesSection from "../../features/local/components/OtherPlacesSection";
 import ReviewsSection from "../../features/local/components/ReviewsSection";
-import { themes } from "../../features/local/data/localData";
+import { buildDividerMaskUrl, themes } from "../../features/local/data/localData";
 import useLocalPage from "../../features/local/hooks/useLocalPage";
-import LegacyIcon from "../../components/common/LegacyIcon";
-import { useModal } from "../../context/ModalContext";
-import useRevealOnScroll from "../../hooks/useRevealOnScroll";
 import "./Location.css";
 
 export default function Location() {
-  const rootRef = useRef(null);
-  const page = useLocalPage();
   const { openModal } = useModal();
-  const navigate = useNavigate();
+  const page = useLocalPage();
+  const rootRef = useRef(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const [styleOpen, setStyleOpen] = useState(false);
 
-  useRevealOnScroll(rootRef, page.place?.id || "loading");
+  useEffect(() => {
+    if (!page.place) return;
+    document.title = `${page.place.name} – Rota Cultural`;
+  }, [page.place]);
 
   useEffect(() => {
     const onScroll = () => {
-      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      setScrollPct(Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
-      setShowTop(window.scrollY > 400);
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0);
+      setShowTop(window.scrollY > 500);
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const els = root.querySelectorAll(".rv, .an");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("in");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [page.place?.id, page.visiblePlaces.length, page.reviews.length]);
+
+  const handleSelectTheme = (key, event) => {
+    setStyleOpen(false);
+    const chosen = themes[key];
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!reduced && chosen && event?.clientX) {
+      const wipe = document.createElement("div");
+      wipe.className = "wipe";
+      wipe.style.background = chosen.color;
+      rootRef.current?.appendChild(wipe);
+      const x = event.clientX;
+      const y = event.clientY;
+      wipe.animate(
+        [{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }],
+        { duration: 550, easing: "cubic-bezier(.2,.75,.2,1)", fill: "forwards" }
+      );
+      window.setTimeout(() => page.setThemeOverride(key), 340);
+      window.setTimeout(() => {
+        const anim = wipe.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
+        anim.onfinish = () => wipe.remove();
+      }, 560);
+      return;
+    }
+    page.setThemeOverride(key);
+  };
+
   if (page.loading) {
     return (
-      <div className="location-page js" style={{ padding: "120px 20px", textAlign: "center" }}>
-        <h2>Carregando local cultural...</h2>
-        <p>Buscando informações reais no servidor.</p>
+      <div className="location-page js">
+        <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
+          <h1>Carregando local cultural...</h1>
+          <p>Buscando informações, imagens e avaliações reais no servidor.</p>
+        </div>
       </div>
     );
   }
 
   if (page.error || !page.place) {
     return (
-      <div className="location-page js" style={{ padding: "120px 20px", textAlign: "center" }}>
-        <h2>{page.error ? "Não foi possível carregar este local" : "Nenhum local aprovado encontrado"}</h2>
-        <p>{page.error || "Explore outros locais disponíveis na plataforma."}</p>
-        <div style={{ display: "flex", gap: 12, justifyContent: "center", marginTop: 18 }}>
-          <button type="button" className="btn" onClick={() => navigate("/explorar")}>
-            Ir para Explorar
-          </button>
-          <button type="button" className="btn ghost" onClick={page.reload}>
-            Tentar novamente
-          </button>
+      <div className="location-page js">
+        <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
+          <h1>Não foi possível abrir este local</h1>
+          <p>{page.error || "Nenhum local aprovado disponível."}</p>
+          <Link className="btn" to="/explorar" style={{ marginTop: 16 }}>
+            Voltar ao Explorar
+          </Link>
         </div>
       </div>
     );
   }
 
   const theme = page.place.themeObj;
+  const dividerMask = buildDividerMaskUrl(theme.div);
   const style = {
     "--t": theme.color,
     "--td": theme.dark,
@@ -74,115 +119,118 @@ export default function Location() {
     "--tx": theme.accent,
     "--tc": theme.contrast,
     "--tm": theme.text,
+    "--bp": theme.bp || "50% 50%",
+    "--div": dividerMask,
   };
 
   return (
-    <div className="location-page js" id="app" data-tema={page.place.theme} style={style} ref={rootRef}>
-      <LocalHero
-        place={page.place}
-        allPlaces={page.allPlaces}
-        isFavorite={page.isFavorite}
-        onFavorite={page.toggleFavorite}
-        onShare={page.share}
-        onChoosePlace={page.choosePlace}
-      />
-      <LocalNavigation progress={scrollPct} />
-      <InformationSection place={page.place} />
-      <GallerySection place={page.place} onOpen={page.setLightbox} />
-      <HoursSection place={page.place} />
-      <LocationSection place={page.place} />
-      <ReviewsSection
-        reviews={page.reviews}
-        sort={page.reviewSort}
-        onSort={page.setReviewSort}
-        user={page.user}
-        onOpenAuth={() => openModal("entrar")}
-        onSaveReview={page.saveReview}
-        onDeleteReview={page.deleteReview}
-      />
-      <ResidentTipsSection
-        tips={page.sampleTips}
-        user={page.user}
-        place={page.place}
-        onRegister={() => page.setModal("place")}
-        onManage={() => page.setModal("manage")}
-      />
-      <VisitorRoutesSection routes={page.sampleRoutes} place={page.place} />
-      <OtherPlacesSection
-        places={page.visiblePlaces}
-        allPlaces={page.allPlaces}
-        filters={page.filters}
-        onFilters={page.setFilters}
-        onChoose={page.choosePlace}
-      />
-      {page.user?.role === "ADMIN" && (
-        <AdminSection
+    <div className="location-page js" ref={rootRef}>
+      <div id="app" data-tema={page.place.theme} style={style}>
+        <LocalHero
           place={page.place}
-          onUpdateStatus={page.updatePlaceStatus}
-          onManage={() => page.setModal("manage")}
-          onRegister={() => page.setModal("place")}
+          allPlaces={page.allPlaces}
+          isFavorite={page.isFavorite}
+          onFavorite={page.toggleFavorite}
+          onShare={page.share}
+          onChoosePlace={page.choosePlace}
         />
-      )}
-      <aside className="loc-style-panel" aria-label="Temas visuais">
-        <button
-          type="button"
-          className="btn sm"
-          onClick={() => setStyleOpen((v) => !v)}
-          aria-expanded={styleOpen}
-        >
-          <LegacyIcon name="palette" />
-          Tema: {themes[page.place.theme]?.label || "Padrão"}
-        </button>
-        {styleOpen && (
-          <div className="loc-style-panel__grid">
+        <LocalNavigation progress={scrollPct} />
+        <InformationSection place={page.place} />
+        <GallerySection place={page.place} onOpen={page.setLightbox} />
+        <HoursSection place={page.place} />
+        <LocationSection place={page.place} />
+        <ReviewsSection
+          reviews={page.reviews}
+          sort={page.reviewSort}
+          onSort={page.setReviewSort}
+          user={page.user}
+          onOpenAuth={() => openModal("entrar")}
+          onSaveReview={page.saveReview}
+          onDeleteReview={page.deleteReview}
+        />
+        <ResidentTipsSection
+          tips={page.sampleTips}
+          user={page.user}
+          place={page.place}
+          onRegister={() => page.setModal("place")}
+          onManage={() => page.setModal("manage")}
+        />
+        <VisitorRoutesSection routes={page.sampleRoutes} place={page.place} />
+        <OtherPlacesSection
+          places={page.visiblePlaces}
+          allPlaces={page.allPlaces}
+          filters={page.filters}
+          favoriteIds={page.favoriteIds}
+          onFilters={page.setFilters}
+          onChoose={page.choosePlace}
+          onToggleFavorite={page.toggleFavoriteById}
+        />
+        {page.user?.role === "ADMIN" && (
+          <AdminSection
+            place={page.place}
+            onUpdateStatus={page.updatePlaceStatus}
+            onManage={() => page.setModal("manage")}
+            onRegister={() => page.setModal("place")}
+          />
+        )}
+
+        <div id="styleP" aria-label="Estilo visual do local">
+          <button
+            type="button"
+            className="sp-t"
+            onClick={() => setStyleOpen((v) => !v)}
+            aria-expanded={styleOpen}
+          >
+            <LegacyIcon name="sparkles" />
+            <span>Estilo: {themes[page.place.theme]?.label || "Padrão"}</span>
+            <i className="sp-dot" />
+          </button>
+          <div className="sp-l" hidden={!styleOpen}>
+            <b>Clima e paleta da página</b>
             {Object.entries(themes).map(([key, item]) => (
               <button
                 key={key}
                 type="button"
-                className="loc-style-panel__chip"
-                style={{ "--chip-c": item.color, "--chip-d": item.dark }}
                 aria-pressed={page.place.theme === key}
-                onClick={() => {
-                  page.setThemeOverride(key);
-                  setStyleOpen(false);
-                }}
+                onClick={(event) => handleSelectTheme(key, event)}
               >
-                <i />
-                {item.label}
+                <i style={{ background: item.color }} />
+                <span>{item.label}</span>
               </button>
             ))}
           </div>
-        )}
-      </aside>
-      {showTop && (
+        </div>
+
         <button
           type="button"
           id="toTop"
+          className={showTop ? "show" : ""}
           aria-label="Voltar ao topo"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
           <LegacyIcon name="chev-r" />
         </button>
-      )}
-      {page.lightbox !== null && (
-        <Lightbox
+
+        {page.lightbox !== null && (
+          <Lightbox
+            place={page.place}
+            index={page.lightbox}
+            onIndex={page.setLightbox}
+            onClose={() => page.setLightbox(null)}
+          />
+        )}
+        <LocalDialogs
+          modal={page.modal}
           place={page.place}
-          index={page.lightbox}
-          onIndex={page.setLightbox}
-          onClose={() => page.setLightbox(null)}
+          categories={page.categories}
+          onClose={() => page.setModal(null)}
+          onCreatePlace={page.createPlace}
+          onUpdatePlace={page.updatePlace}
+          onDeleteImage={page.deletePlaceImage}
         />
-      )}
-      <LocalDialogs
-        modal={page.modal}
-        place={page.place}
-        categories={page.categories}
-        onClose={() => page.setModal(null)}
-        onCreatePlace={page.createPlace}
-        onUpdatePlace={page.updatePlace}
-        onDeleteImage={page.deletePlaceImage}
-      />
-      <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
-        {page.toast}
+        <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
+          {page.toast}
+        </div>
       </div>
     </div>
   );

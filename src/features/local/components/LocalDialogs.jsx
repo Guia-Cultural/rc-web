@@ -4,10 +4,31 @@ import LegacyIcon from "../../../components/common/LegacyIcon";
 import { fetchAddressByCep } from "../../../utils/viacep";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg || dlg.open) return;
+    if (typeof dlg.showModal === "function") {
+      dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") {
+        dlg.close();
+      }
+    };
+  }, []);
+
   return (
     <dialog
+      ref={dialogRef}
       className={`ldlg ${wide ? "bigdlg" : ""}`}
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <div className="dialog-inner">
@@ -474,7 +495,16 @@ export function Lightbox({ place, index, onIndex, onClose }) {
   const dialogRef = useRef(null);
   const photos = place.gallery || [];
   useEffect(() => {
-    dialogRef.current?.focus();
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (!dlg.open) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    dlg.focus();
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") dlg.close();
+    };
   }, [photos.length]);
   if (!photos.length) return null;
   const safeIndex = ((index % photos.length) + photos.length) % photos.length;
@@ -483,11 +513,15 @@ export function Lightbox({ place, index, onIndex, onClose }) {
 
   return (
     <dialog
+      id="lb"
       ref={dialogRef}
       tabIndex={-1}
       aria-label="Galeria de fotos do local"
       className="ldlg"
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onKeyDown={(event) => {
         if (event.key === "ArrowLeft") {
           event.preventDefault();

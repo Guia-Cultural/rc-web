@@ -236,26 +236,29 @@ export default function useLocalPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const toggleFavorite = async () => {
-    if (!place?.id) return;
+  const toggleFavoriteById = async (targetId) => {
+    if (!targetId) return;
     if (!isAuthenticated) {
       openModal("entrar");
       return;
     }
+    const alreadyFav = activeFavoriteIds.includes(targetId);
     try {
-      if (isFavorite) {
-        await favoritesService.removeByPlace(place.id);
-        setFavoriteIds((prev) => prev.filter((id) => id !== place.id));
+      if (alreadyFav) {
+        await favoritesService.removeByPlace(targetId);
+        setFavoriteIds((prev) => prev.filter((id) => id !== targetId));
         showToast("Local removido dos favoritos.");
       } else {
-        await favoritesService.add(place.id);
-        setFavoriteIds((prev) => [...prev, place.id]);
+        await favoritesService.add(targetId);
+        setFavoriteIds((prev) => [...prev, targetId]);
         showToast("Local salvo nos favoritos.");
       }
     } catch (err) {
       showToast(err.message || "Erro ao atualizar favoritos.");
     }
   };
+
+  const toggleFavorite = () => toggleFavoriteById(place?.id);
 
   const share = async () => {
     if (!place) return;
@@ -377,7 +380,9 @@ export default function useLocalPage() {
     user,
     isAuthenticated,
     isFavorite,
+    favoriteIds: activeFavoriteIds,
     toggleFavorite,
+    toggleFavoriteById,
     share,
     choosePlace,
     reviews: sortedReviews,

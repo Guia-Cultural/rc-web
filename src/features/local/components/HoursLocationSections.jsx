@@ -1,28 +1,17 @@
+import { useEffect, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { parseBusinessHours } from "../utils/localHours";
 import SectionHeader from "./SectionHeader";
 
-function parseBusinessHoursStatus(text = "") {
-  const lower = String(text).toLowerCase();
-  if (lower.includes("24h") || lower.includes("24 horas")) {
-    return { label: "Aberto 24h", isOpen: true };
-  }
-  const match = lower.match(/(\d{1,2})\s*(?::|h)\s*(\d{2})?\s*(?:às|as|-|–|a)\s*(\d{1,2})\s*(?::|h)\s*(\d{2})?/);
-  if (!match) return null;
-  const openMin = Number(match[1]) * 60 + Number(match[2] || 0);
-  const closeMin = Number(match[3]) * 60 + Number(match[4] || 0);
-  const now = new Date();
-  const currentMin = now.getHours() * 60 + now.getMinutes();
-  const isOpen = closeMin >= openMin
-    ? currentMin >= openMin && currentMin <= closeMin
-    : currentMin >= openMin || currentMin <= closeMin;
-  return {
-    label: isOpen ? "Aberto agora (referência de horário)" : "Fechado neste horário (referência)",
-    isOpen,
-  };
-}
-
 export function HoursSection({ place }) {
-  const statusInfo = parseBusinessHoursStatus(place.businessHours);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const hoursInfo = parseBusinessHours(place.businessHours, now);
 
   return (
     <section className="lsec w" id="horarios">
@@ -32,15 +21,59 @@ export function HoursSection({ place }) {
         </SectionHeader>
         <div className="l2">
           <div className="lcard t rv">
-            <div className={`live ${statusInfo ? (statusInfo.isOpen ? "open" : "closed") : "open"}`}>
-              <i />
-              <b>{statusInfo ? statusInfo.label : "Horário de funcionamento informado"}</b>
+            <div className={`live ${hoursInfo.isOpen ? "open" : "no closed"}`}>
+              <span className="dotp" aria-hidden="true" />
+              <div>
+                <small>{hoursInfo.statusLabel}</small>
+                <span id="lvT">{hoursInfo.countdownText}</span>
+              </div>
+              <div className="lvp">
+                <small>{hoursInfo.subLabel}</small>
+                <i>
+                  <b style={{ width: `${hoursInfo.progressPct}%` }} />
+                </i>
+              </div>
+              <span className={`pill-st ${hoursInfo.isOpen ? "ok" : "no"}`}>
+                {hoursInfo.isOpen ? "Aberto" : "Fechado"}
+              </span>
             </div>
-            <p style={{ marginTop: 12, fontSize: "1.05rem", fontWeight: 700 }}>{place.businessHours}</p>
+
+            <div className="tl" aria-label="Janela de funcionamento nas 24 horas">
+              <div className="bar24">
+                <div
+                  className="win"
+                  style={{ left: `${hoursInfo.openPct}%`, width: `${hoursInfo.spanPct}%` }}
+                />
+                <div className="nowm" style={{ left: `${hoursInfo.nowPct}%` }} />
+              </div>
+              <div className="ticks">
+                <span>0h</span>
+                <span>6h</span>
+                <span>12h</span>
+                <span>18h</span>
+                <span>24h</span>
+              </div>
+            </div>
+
+            <table className="hrs" aria-label="Horários por dia da semana">
+              <tbody>
+                {hoursInfo.scheduleRows.map((row) => (
+                  <tr key={row.day} className={row.isToday ? "today" : undefined}>
+                    <td>
+                      {row.day}
+                      {row.isToday ? " (hoje)" : ""}
+                    </td>
+                    <td className={row.closed ? "closed" : undefined}>{row.hoursText}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
             <p className="demo-note">
-              Os horários acima refletem exatamente o que está cadastrado no banco de dados. Confirme alterações em feriados no canal oficial.
+              Referência calculada a partir do horário cadastrado ({place.businessHours}). Confirme alterações em feriados nos canais oficiais.
             </p>
           </div>
+
           <aside className="lcard rv">
             <h3>Entrada e faixa de preço</h3>
             <p className="price-big">{place.paid ? place.priceLabel : "Grátis"}</p>
@@ -55,8 +88,9 @@ export function HoursSection({ place }) {
                 href={place.ticketLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ marginTop: 10 }}
+                style={{ marginTop: 12 }}
               >
+                <LegacyIcon name="r-ticket" />
                 Consultar ingressos oficiais
               </a>
             )}
@@ -100,13 +134,27 @@ export function LocationSection({ place }) {
                 </span>
               </p>
             )}
+            {place.contact && (
+              <p>
+                <LegacyIcon name="phone" />
+                <span>{place.contact}</span>
+              </p>
+            )}
+            {place.officialWebsite && (
+              <p>
+                <LegacyIcon name="globe" />
+                <a href={place.officialWebsite} target="_blank" rel="noopener noreferrer">
+                  {place.officialWebsite}
+                </a>
+              </p>
+            )}
             <a className="btn" href={mapUrl} target="_blank" rel="noopener noreferrer">
               <LegacyIcon name="nav" />
               Abrir no mapa
             </a>
           </div>
           <div className="mapc rv">
-            <svg className="map" viewBox="0 0 600 360" aria-hidden="true">
+            <svg className="map" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <rect width="600" height="360" fill="var(--ts)" />
               <path d="M0 250C120 210 200 300 330 260S520 190 600 230V360H0Z" fill="var(--t)" opacity=".4" />
               <g stroke="#fff" strokeWidth="14" strokeLinecap="round" fill="none">
@@ -119,13 +167,18 @@ export function LocationSection({ place }) {
                 <rect x="40" y="30" width="110" height="70" rx="12" />
                 <rect x="210" y="20" width="150" height="80" rx="12" />
                 <rect x="440" y="30" width="120" height="60" rx="12" />
+                <rect x="40" y="160" width="110" height="70" rx="12" />
+                <rect x="210" y="150" width="120" height="90" rx="12" />
+                <rect x="410" y="140" width="140" height="75" rx="12" />
               </g>
-              <circle cx="312" cy="166" r="46" fill="var(--t)" opacity=".28" />
+              <circle cx="312" cy="166" r="46" fill="var(--t)" opacity=".28">
+                <animate attributeName="r" values="30;60;30" dur="3s" repeatCount="indefinite" />
+              </circle>
             </svg>
             <span className="pinm">
               <LegacyIcon name="pin" />
             </span>
-            <small>Mapa ilustrativo</small>
+            <small>Mapa ilustrativo · {place.city}</small>
           </div>
         </div>
       </div>
