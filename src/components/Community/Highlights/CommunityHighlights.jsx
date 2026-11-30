@@ -11,7 +11,7 @@ export default function Highlights() {
           <div className="community-section-heading community-reveal">
             <div>
               <span className="community-badge"><svg className="community-icon" aria-hidden="true"><use href="#i-star"></use></svg>Em alta</span>
-              <h2>Destaques da<span className="community-highlight community-highlight--green">comunidade</span></h2>
+              <h2>Destaques da <span className="community-highlight community-highlight--green">comunidade</span></h2>
               <p className="community-section__lead community-section__lead--flush" id="hcap"></p>
             </div>
             <div className="community-seg" id="seg" role="group" aria-label="Critério dos destaques">

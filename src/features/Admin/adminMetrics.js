@@ -12,6 +12,16 @@ export function computeAdminStats({ places = [], users = [], categories = [], fe
     { label: "Rejeitados", value: rejectedPlaces, color: "#E8222B" },
   ];
 
+  const adminUsers = users.filter((u) => u.role === "ADMIN").length;
+  const nativeUsers = users.filter((u) => u.role === "NATIVO").length;
+  const regularUsers = users.filter((u) => u.role === "USUARIO" || (!u.role && u.role !== "ADMIN")).length;
+
+  const roleBreakdown = [
+    { label: "Viajantes", value: regularUsers, color: "#1F5FD9" },
+    { label: "Nativos", value: nativeUsers, color: "#2FAE5E" },
+    { label: "Administradores", value: adminUsers, color: "#101B3B" },
+  ];
+
   const catCounts = new Map();
   for (const place of places) {
     const key = place.categoryName || "Sem categoria";
@@ -42,9 +52,45 @@ export function computeAdminStats({ places = [], users = [], categories = [], fe
     totalCategories: categories.length,
     totalFeedbacks: feedbacks.length,
     statusBreakdown,
+    roleBreakdown,
     categoryBreakdown,
     topRatedPlaces,
   };
+}
+
+function toTimestamp(raw) {
+  if (!raw) return null;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export function computeActivityTimeline({
+  places = [],
+  feedbacks = [],
+  daysWindow = null,
+  referenceDate = new Date(),
+}) {
+  const refMs = referenceDate instanceof Date ? referenceDate.getTime() : Date.now();
+  const minMs = daysWindow ? refMs - Number(daysWindow) * 86400000 : 0;
+
+  const buckets = new Map();
+  const addEntry = (item, field) => {
+    const ms = toTimestamp(item?.dateCreate || item?.createdAt || item?.updatedAt);
+    if (ms === null || ms < minMs) return;
+    const d = new Date(ms);
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const label = `${String(d.getUTCDate()).padStart(2, "0")}/${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    const curr = buckets.get(key) || { key, label, places: 0, feedbacks: 0 };
+    curr[field] += 1;
+    buckets.set(key, curr);
+  };
+
+  places.forEach((p) => addEntry(p, "places"));
+  feedbacks.forEach((f) => addEntry(f, "feedbacks"));
+
+  return Array.from(buckets.values())
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .slice(-10);
 }
 
 function escapeCsvCell(value) {

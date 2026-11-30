@@ -10,7 +10,7 @@ export default function Feed() {
         <div className="community-layout__container">
           <div className="community-reveal">
             <span className="community-badge"><svg className="community-icon" aria-hidden="true"><use href="#i-compass"></use></svg>Histórias</span>
-            <h2>Cada parada é uma<span className="community-highlight community-highlight--pink">história</span></h2>
+            <h2>Cada parada é uma <span className="community-highlight community-highlight--pink">história</span></h2>
           </div>
           <div className="community-tool community-reveal">
             <div className="community-visually-hidden"><svg className="community-icon" aria-hidden="true"><use href="#i-search"></use></svg><input className="community-form__input" id="q" type="search" placeholder="Buscar por título, cidade ou autor" aria-label="Buscar histórias" /></div>

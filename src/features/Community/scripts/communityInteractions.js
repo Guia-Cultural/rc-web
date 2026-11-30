@@ -231,7 +231,7 @@ const contaEl=$('#conta'),cbox=$('#cbox');
 cbox.innerHTML=`<aside class="community-account-panel__sidebar"><div class="community-account-panel__profile"><span class="community-avatar" id="cav"></span><b id="cnome"></b><small>Viajante</small></div>
 <nav class="community-account-panel__menu" id="cmenu">${SECS.map(s=>`<button class="community-account-panel__item" data-sec="${s[0]}">${ic(s[2])}${s[1]}</button>`).join('')}</nav></aside>
 <div class="community-account-panel__main"><header class="community-account-panel__top"><span id="cico"></span><h2 id="ctit"></h2><button class="community-account-panel__close" id="cx" aria-label="Fechar">✕</button></header><div class="community-account-panel__content" id="cmain"></div></div>`;
-function aplicaTema(){const t=TEMAS.find(x=>x.k===temaK)||TEMAS[0];['t','on','band','soft'].forEach(k=>cbox.style.setProperty('--'+k,t[k]));$$('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t.k))}
+function aplicaTema(){const t=TEMAS.find(x=>x.k===temaK)||TEMAS[0];['t','on','band','soft'].forEach(k=>cbox.style.setProperty('--community-'+k,t[k]));$$('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t.k))}
 const item=p=>`<button class="community-mini" data-open="${p.id}" style="--community-c:${CATS[p.c][1]}"><img src="${src(p)}" alt=""><span><b>${esc(p.t)}</b><small>${p.loc?esc(p.loc)+' · ':''}${p.c}</small></span><em>${ic('heart')}${p.l}</em></button>`;
 const vazio=(t,btn)=>`<div class="community-vazio">${t}${btn?`<br><button class="community-button community-button--small community-button--themed" data-go="escrever">Contar minha experiência</button>`:''}</div>`;
 const VIEWS={

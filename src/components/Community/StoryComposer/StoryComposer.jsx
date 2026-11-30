@@ -10,7 +10,7 @@ export default function StoryComposer() {
         <div className="community-layout__container">
           <div className="community-reveal">
             <span className="community-badge"><svg className="community-icon" aria-hidden="true"><use href="#i-pen"></use></svg>Sua vez</span>
-            <h2>Conte a sua<span className="community-highlight community-highlight--orange">experiência</span></h2>
+            <h2>Conte a sua <span className="community-highlight community-highlight--orange">experiência</span></h2>
             <p className="community-section__lead">Três passinhos rápidos: escolha o tema, conte a história e, se quiser, deixe o roteiro.</p>
           </div>
           <div className="community-composer__card community-reveal">
@@ -35,7 +35,7 @@ export default function StoryComposer() {
                 <p className="community-composer__subtitle">Toque em uma categoria.</p>
                 <div className="community-composer__category-grid" id="ccats"></div>
                 <div className="community-form__error" data-e="cat"></div>
-                <div className="community-form__field community-form__field--spaced"><label htmlFor="loc">Onde foi?<small className="community-form__optional">(opcional)</small></label><input className="community-form__input" id="loc" maxLength="40" placeholder="Ex: Ouro Preto, MG" /></div>
+                <div className="community-form__field community-form__field--spaced"><label htmlFor="loc">Onde foi? <small className="community-form__optional">(opcional)</small></label><input className="community-form__input" id="loc" maxLength="40" placeholder="Ex: Ouro Preto, MG" /></div>
               </div>
               <div className="community-composer__panel" data-etapa="2">
                 <h3>Agora conte tudo!</h3>
@@ -58,7 +58,7 @@ export default function StoryComposer() {
                   <div className="community-form__error" data-e="txt"></div>
                 </div>
                 <div className="community-form__field">
-                  <span className="community-lb">Foto<small className="community-form__optional">(opcional)</small></span>
+                  <span className="community-lb">Foto <small className="community-form__optional">(opcional)</small></span>
                   <label className="community-composer__dropzone"><svg className="community-icon" aria-hidden="true"><use href="#i-image"></use></svg><span id="dt">Adicionar foto</span><input id="foto" type="file" accept="image/*" /></label>
                   <div className="community-composer__preview" id="pv">
                     <img id="pvi" alt="Prévia da foto" />

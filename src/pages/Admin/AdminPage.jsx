@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LegacyIcon from "../../components/common/LegacyIcon";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
-import { AdminDonutChart, AdminRatingBars } from "../../features/Admin/AdminCharts";
+import { AdminDonutChart, AdminRatingBars, AdminTimelineBars } from "../../features/Admin/AdminCharts";
 import { AdminConfirmModal, AdminRejectModal } from "../../features/Admin/AdminModals";
-import { buildPlacesCsv, buildUsersCsv, computeAdminStats } from "../../features/Admin/adminMetrics";
+import {
+  buildPlacesCsv,
+  buildUsersCsv,
+  computeActivityTimeline,
+  computeAdminStats,
+} from "../../features/Admin/adminMetrics";
 import { resolveAssetUrl } from "../../services/apiClient";
 import { categoriesService } from "../../services/categoriesService";
 import { feedbacksService } from "../../services/feedbacksService";
@@ -25,13 +31,20 @@ function downloadCsv(filename, csvText) {
 }
 
 const TABS = [
-  { id: "geral", label: "Visão geral" },
-  { id: "locais", label: "Locais" },
-  { id: "usuarios", label: "Usuários e Nativos" },
-  { id: "categorias", label: "Categorias" },
-  { id: "feedbacks", label: "Avaliações" },
-  { id: "denuncias", label: "Denúncias" },
-  { id: "relatorios", label: "Relatórios" },
+  { id: "geral", label: "Visão geral", icon: "chart" },
+  { id: "locais", label: "Locais", icon: "pin" },
+  { id: "usuarios", label: "Usuários e Nativos", icon: "users" },
+  { id: "categorias", label: "Categorias", icon: "layers" },
+  { id: "feedbacks", label: "Avaliações", icon: "star" },
+  { id: "denuncias", label: "Denúncias", icon: "flag" },
+  { id: "relatorios", label: "Relatórios", icon: "file" },
+];
+
+const REPORT_WINDOWS = [
+  { days: 7, label: "7 dias" },
+  { days: 30, label: "30 dias" },
+  { days: 90, label: "90 dias" },
+  { days: null, label: "Tudo" },
 ];
 
 export default function AdminPage() {
@@ -40,6 +53,7 @@ export default function AdminPage() {
   const navigate = useNavigate();
 
   const [tab, setTab] = useState("geral");
+  const [reportDays, setReportDays] = useState(null);
   const [statusFilter, setStatusFilter] = useState("EM_AVALIACAO");
   const [placeQuery, setPlaceQuery] = useState("");
   const [userQuery, setUserQuery] = useState("");
@@ -98,6 +112,16 @@ export default function AdminPage() {
     [allPlaces, categories, feedbacks, users]
   );
 
+  const activityTimeline = useMemo(
+    () =>
+      computeActivityTimeline({
+        places: allPlaces,
+        feedbacks,
+        daysWindow: reportDays,
+      }),
+    [allPlaces, feedbacks, reportDays]
+  );
+
   const filteredPlaces = useMemo(() => {
     const q = placeQuery.trim().toLowerCase();
     return allPlaces.filter((pl) => {
@@ -136,9 +160,11 @@ export default function AdminPage() {
   if (authLoading) {
     return (
       <div className="admin-page">
-        <div className="adm-card adm-gate">
-          <h2>Verificando permissões...</h2>
-          <p className="adm-muted">Validando sessão administrativa no servidor.</p>
+        <div className="adm-gate-wrap">
+          <div className="adm-card adm-gate">
+            <h2>Verificando permissões...</h2>
+            <p className="adm-muted">Validando sessão administrativa no servidor.</p>
+          </div>
         </div>
       </div>
     );
@@ -147,14 +173,16 @@ export default function AdminPage() {
   if (!user) {
     return (
       <div className="admin-page">
-        <div className="adm-card adm-gate">
-          <h2>Acesso restrito a administradores</h2>
-          <p className="adm-muted" style={{ marginBottom: 16 }}>
-            Entre com uma conta ADMIN para moderar locais, categorias, avaliações e usuários.
-          </p>
-          <button type="button" className="adm-btn adm-btn--secondary" onClick={() => openModal("entrar")}>
-            Entrar na conta
-          </button>
+        <div className="adm-gate-wrap">
+          <div className="adm-card adm-gate">
+            <h2>Acesso restrito a administradores</h2>
+            <p className="adm-muted" style={{ marginBottom: 16 }}>
+              Entre com uma conta ADMIN para moderar locais, categorias, avaliações e usuários.
+            </p>
+            <button type="button" className="adm-btn adm-btn--secondary" onClick={() => openModal("entrar")}>
+              Entrar na conta
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -163,14 +191,16 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="admin-page">
-        <div className="adm-card adm-gate">
-          <h2>Permissão insuficiente</h2>
-          <p className="adm-muted" style={{ marginBottom: 16 }}>
-            Seu perfil atual ({user.role}) não possui acesso administrativo.
-          </p>
-          <button type="button" className="adm-btn adm-btn--secondary" onClick={() => navigate("/")}>
-            Voltar para a Home
-          </button>
+        <div className="adm-gate-wrap">
+          <div className="adm-card adm-gate">
+            <h2>Permissão insuficiente</h2>
+            <p className="adm-muted" style={{ marginBottom: 16 }}>
+              Seu perfil atual ({user.role}) não possui acesso administrativo.
+            </p>
+            <button type="button" className="adm-btn adm-btn--secondary" onClick={() => navigate("/")}>
+              Voltar para a Home
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -286,7 +316,9 @@ export default function AdminPage() {
       <div className="admin-shell">
         <aside className="admin-sidebar" aria-label="Menu administrativo">
           <div className="admin-brand">
-            <strong>Rota Cultural</strong>
+            <strong>
+              Rota <em>Cultural</em>
+            </strong>
             <span>Área do administrador</span>
           </div>
 
@@ -301,6 +333,7 @@ export default function AdminPage() {
                   aria-current={tab === item.id ? "page" : undefined}
                   onClick={() => setTab(item.id)}
                 >
+                  <LegacyIcon name={item.icon} />
                   <span>{item.label}</span>
                   {count !== null && <span className="admin-nav__count">{count}</span>}
                 </button>
@@ -322,7 +355,10 @@ export default function AdminPage() {
         <main className="admin-main">
           <div className="admin-topbar">
             <div>
-              <span className="admin-topbar__badge">Moderação &amp; Governança</span>
+              <span className="admin-topbar__badge">
+                <LegacyIcon name="shield" />
+                Moderação &amp; Governança
+              </span>
               <h1>{activeTabLabel}</h1>
             </div>
             <div className="admin-topbar__actions">
@@ -342,39 +378,65 @@ export default function AdminPage() {
           </div>
 
           {error && <div className="adm-alert adm-alert--error">{error}</div>}
-          {feedback && <div className="adm-alert adm-alert--success">{feedback}</div>}
+          {feedback && (
+            <>
+              <div className="adm-alert adm-alert--success">{feedback}</div>
+              <div className="adm-toast" role="status">
+                {feedback}
+              </div>
+            </>
+          )}
 
           {tab === "geral" && (
             <>
               <div className="adm-kpis">
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#1F5FD9" }}>
+                  <span className="adm-kpi__ic">
+                    <LegacyIcon name="pin" />
+                  </span>
                   <small>Total de locais</small>
                   <strong>{stats.totalPlaces}</strong>
                 </div>
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#FFC107" }}>
+                  <span className="adm-kpi__ic" style={{ color: "#101B3B" }}>
+                    <LegacyIcon name="clock" />
+                  </span>
                   <small>Em avaliação</small>
                   <strong>{stats.pendingPlaces}</strong>
                 </div>
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#2FAE5E" }}>
+                  <span className="adm-kpi__ic">
+                    <LegacyIcon name="check" />
+                  </span>
                   <small>Aprovados</small>
                   <strong>{stats.approvedPlaces}</strong>
                 </div>
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#E8222B" }}>
+                  <span className="adm-kpi__ic">
+                    <LegacyIcon name="x" />
+                  </span>
                   <small>Rejeitados</small>
                   <strong>{stats.rejectedPlaces}</strong>
                 </div>
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#FF7A1A" }}>
+                  <span className="adm-kpi__ic">
+                    <LegacyIcon name="users" />
+                  </span>
                   <small>Pedidos de Nativo</small>
                   <strong>{stats.nativeRequests}</strong>
                 </div>
-                <div className="adm-kpi">
+                <div className="adm-kpi" style={{ "--kpi-c": "#101B3B" }}>
+                  <span className="adm-kpi__ic">
+                    <LegacyIcon name="star" />
+                  </span>
                   <small>Avaliações reais</small>
                   <strong>{stats.totalFeedbacks}</strong>
                 </div>
               </div>
 
-              <div className="adm-two">
+              <div className="adm-three">
                 <AdminDonutChart title="Locais por status" segments={stats.statusBreakdown} />
+                <AdminDonutChart title="Usuários por perfil" segments={stats.roleBreakdown} />
                 <AdminDonutChart title="Locais por categoria" segments={stats.categoryBreakdown} />
               </div>
 
@@ -570,19 +632,24 @@ export default function AdminPage() {
               <div className="adm-list">
                 {filteredUsers.map((u) => (
                   <div className="adm-item" key={u.id}>
-                    <div className="adm-item__info">
-                      <h3>
-                        #{u.id} — {u.name}{" "}
-                        {u.nativeRequested && u.role === "USUARIO" && (
-                          <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
-                            Solicitou NATIVO
-                          </span>
-                        )}
-                      </h3>
-                      <p>
-                        {u.email} • Perfil atual: <strong>{u.role}</strong>
-                        {u.cep ? ` • CEP ${u.cep}` : ""}
-                      </p>
+                    <div className="adm-item__info" style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+                      <span className="adm-av" aria-hidden="true">
+                        {String(u.name || "U").charAt(0).toUpperCase()}
+                      </span>
+                      <div>
+                        <h3>
+                          #{u.id} — {u.name}{" "}
+                          {u.nativeRequested && u.role === "USUARIO" && (
+                            <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
+                              Solicitou NATIVO
+                            </span>
+                          )}
+                        </h3>
+                        <p>
+                          {u.email} • Perfil atual: <strong>{u.role}</strong>
+                          {u.cep ? ` • CEP ${u.cep}` : ""}
+                        </p>
+                      </div>
                     </div>
                     <div className="adm-item__actions">
                       <select
@@ -794,6 +861,17 @@ export default function AdminPage() {
           {tab === "relatorios" && (
             <>
               <div className="adm-toolbar">
+                {REPORT_WINDOWS.map((win) => (
+                  <button
+                    key={win.label}
+                    type="button"
+                    className="adm-chip"
+                    aria-pressed={reportDays === win.days}
+                    onClick={() => setReportDays(win.days)}
+                  >
+                    {win.label}
+                  </button>
+                ))}
                 <button
                   type="button"
                   className="adm-btn"
@@ -811,8 +889,12 @@ export default function AdminPage() {
               </div>
 
               <div className="adm-two">
+                <AdminTimelineBars timeline={activityTimeline} />
                 <AdminRatingBars places={stats.topRatedPlaces} />
+              </div>
+              <div className="adm-two">
                 <AdminDonutChart title="Distribuição por status" segments={stats.statusBreakdown} />
+                <AdminDonutChart title="Usuários por perfil" segments={stats.roleBreakdown} />
               </div>
             </>
           )}

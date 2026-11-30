@@ -10,7 +10,7 @@ export default function Rules() {
         <div className="community-layout__container">
           <div className="community-reveal">
             <span className="community-badge"><svg className="community-icon" aria-hidden="true"><use href="#i-shield"></use></svg>Antes de começar</span>
-            <h2>Regras da<span className="community-highlight community-highlight--green">comunidade</span></h2>
+            <h2>Regras da <span className="community-highlight community-highlight--green">comunidade</span></h2>
             <p className="community-section__lead">Quatro combinados rápidos para a nossa rota ser boa para todo mundo.</p>
           </div>
           <div className="community-rules__grid">
