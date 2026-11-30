@@ -23,4 +23,4 @@
 ## Comandos e Documentação
 - Dev: `npm run dev` | Build: `npm run build` | Lint: `npm run lint`
 - Docs e progresso: `README.md`, `docs/MIGRATION_PROGRESS.md`, `docs/MVP_PROGRESS.md`, skill `.agents/skills/rotacultural-frontend/SKILL.md`.
-- Git: commitar apenas em `feat/mvp-integration`; nunca fazer merge na `main` sem aprovação.
+- Git: commitar apenas em `integration/mvp-visual-api-final`; nunca fazer merge na `main` sem aprovação.
