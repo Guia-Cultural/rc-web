@@ -44,6 +44,7 @@
   width: min(1320px, 100% - 2.4rem);
   margin-inline: auto;
   position: relative;
+  z-index: 2;
 }
 
 /* HERO */
@@ -860,9 +861,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explorar-page *,
-  .explorar-page *::before,
-  .explorar-page *::after {
+  .exp-hero__copy,
+  .exp-modal {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  .exp-col-track,
+  .exp-mq__track {
     animation-duration: 120s !important;
   }
 }
