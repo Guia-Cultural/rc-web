@@ -1,11 +1,34 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ImageFilePreviews from "../../../components/common/ImageFilePreviews";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { fetchAddressByCep } from "../../../utils/viacep";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg || dlg.open) return;
+    if (typeof dlg.showModal === "function") {
+      dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") {
+        dlg.close();
+      }
+    };
+  }, []);
+
   return (
     <dialog
+      ref={dialogRef}
       className={`ldlg ${wide ? "bigdlg" : ""}`}
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <div className="dialog-inner">
@@ -41,9 +64,48 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
     contact: "",
   });
   const [files, setFiles] = useState([]);
+  const [cep, setCep] = useState("");
+  const [cepBusy, setCepBusy] = useState(false);
   const [createdPlaceId, setCreatedPlaceId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const handleLookupCep = async () => {
+    setError("");
+    setCepBusy(true);
+    try {
+      const addr = await fetchAddressByCep(cep);
+      setCep(addr.cep);
+      setForm((p) => ({
+        ...p,
+        address: addr.address || p.address,
+        city: addr.city || p.city,
+        state: addr.state || p.state,
+      }));
+    } catch (err) {
+      setError(err.message || "Não foi possível consultar o CEP.");
+    } finally {
+      setCepBusy(false);
+    }
+  };
+
+  const handleUseGeolocation = () => {
+    if (!navigator.geolocation) {
+      setError("Geolocalização não suportada neste navegador.");
+      return;
+    }
+    setError("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((p) => ({
+          ...p,
+          latitude: pos.coords.latitude.toFixed(6),
+          longitude: pos.coords.longitude.toFixed(6),
+        }));
+      },
+      () => setError("Não foi possível obter sua localização atual.")
+    );
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -148,6 +210,25 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
 
           <h4>2. Endereço e localização</h4>
           <label className="full">
+            CEP (preenchimento automático opcional)
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                maxLength={9}
+                placeholder="01310-100"
+                value={cep}
+                onChange={(e) => setCep(e.target.value)}
+                style={{ flex: "1 1 180px" }}
+              />
+              <button className="btn ghost xs" type="button" onClick={handleLookupCep} disabled={cepBusy}>
+                {cepBusy ? "Buscando..." : "Buscar CEP"}
+              </button>
+              <button className="btn ghost xs" type="button" onClick={handleUseGeolocation}>
+                Usar minha localização
+              </button>
+            </div>
+          </label>
+          <label className="full">
             Endereço
             <input
               required
@@ -205,6 +286,13 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
               onChange={(e) => setFiles(Array.from(e.target.files || []))}
             />
           </label>
+          <div className="full">
+            <ImageFilePreviews
+              files={files}
+              onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))}
+              disabled={busy}
+            />
+          </div>
 
           <h4>4. Canais oficiais (opcional)</h4>
           <label>
@@ -360,6 +448,11 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
             />
           </label>
         </div>
+        <ImageFilePreviews
+          files={newFiles}
+          onRemove={(index) => setNewFiles((current) => current.filter((_, i) => i !== index))}
+          disabled={busy}
+        />
 
         {place.uploadedImages?.length > 0 && (
           <div style={{ marginTop: 12 }}>
@@ -399,7 +492,20 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
 }
 
 export function Lightbox({ place, index, onIndex, onClose }) {
+  const dialogRef = useRef(null);
   const photos = place.gallery || [];
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (!dlg.open) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    dlg.focus();
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") dlg.close();
+    };
+  }, [photos.length]);
   if (!photos.length) return null;
   const safeIndex = ((index % photos.length) + photos.length) % photos.length;
   const previous = () => onIndex((safeIndex - 1 + photos.length) % photos.length);
@@ -407,8 +513,29 @@ export function Lightbox({ place, index, onIndex, onClose }) {
 
   return (
     <dialog
+      id="lb"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label="Galeria de fotos do local"
       className="ldlg"
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          previous();
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          next();
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <img

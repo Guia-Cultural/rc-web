@@ -623,9 +623,13 @@
   box-shadow: 0 12px 20px -10px rgba(0,0,0,.45);
 }
 
-.sobre-nos__audience-card.sobre-nos__audience-card--orange .sobre-nos__audience-action,
-.sobre-nos__audience-card.sobre-nos__audience-card--blue .sobre-nos__audience-action {
+.sobre-nos__audience-card.sobre-nos__audience-card--orange .sobre-nos__audience-action {
   background: #fff;
+  color: var(--navy);
+}
+
+.sobre-nos__audience-card.sobre-nos__audience-card--blue .sobre-nos__audience-action {
+  background: linear-gradient(135deg, #FFD23F, #FFB300);
   color: var(--navy);
 }
 
@@ -759,10 +763,15 @@
 }
 
 .sobre-nos__banner .sobre-nos__stat b {
-  font-size: clamp(2.6rem,6vw,4.4rem);
+  display: block;
+  line-height: 1;
+  font-size: clamp(2.8rem,6vw,4.6rem);
 }
 
 .sobre-nos__banner .sobre-nos__stat span {
+  display: block;
+  font-weight: 700;
+  margin-top: .3rem;
   font-size: .95rem;
 }
 
@@ -1002,7 +1011,7 @@
 }
 
 .sobre-nos__audience-card.sobre-nos__audience-card--blue {
-  background: linear-gradient(90deg,#168DF0 0%,#1178D9 62%,var(--sobre-nos-edge,#168DF0) 100%);
+  background: linear-gradient(90deg,#0a5fec 0%,#0770f0 62%,var(--sobre-nos-edge,#0a7bf5) 100%);
 }
 
 .sobre-nos__audience-content {
@@ -1029,6 +1038,10 @@
   border: 0;
   cursor: pointer;
   text-decoration: none;
+}
+
+.sobre-nos__audience-card--blue .sobre-nos__audience-image {
+  object-position: 78% 50%;
 }
 
 .sobre-nos__audience-image {
@@ -1209,6 +1222,9 @@
     display: block;
     padding: 2rem 1.6rem 0;
     min-height: 0;
+  }
+  .sobre-nos__audience-card--blue .sobre-nos__audience-image {
+    object-position: 78% 90%;
   }
   .sobre-nos__audience-image {
     position: static;

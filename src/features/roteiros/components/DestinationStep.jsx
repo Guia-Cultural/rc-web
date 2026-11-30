@@ -1,32 +1,68 @@
+import { useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { BRAZIL_MAP, getRegionForUf, getStateLabel } from "../data/brazilMapData";
 import { cities, destinationSuggestions, roteiroThemes, states } from "../data/roteiroData";
-import StepHeader from "./StepHeader";
 
-export default function DestinationStep({ form, update, themeKey, availableCities = [] }) {
+export default function DestinationStep({
+  form,
+  update,
+  themeKey,
+  availableCities = [],
+  hidden = false,
+  onSelectUf,
+  onDestinationPicked,
+}) {
+  const [hoverUf, setHoverUf] = useState("");
   const selectedState = states.find((state) => state.code === form.state);
+  const activeRegion = getRegionForUf(form.state);
+  const displayedUf = hoverUf || form.state;
+  const mapCaption = displayedUf
+    ? getStateLabel(displayedUf, states)
+    : "Toque em um estado no mapa";
+
+  const handlePickUf = (uf) => {
+    const keepCurrentDest =
+      form.destination && form.destination.endsWith(`– ${uf}`);
+    update({ state: uf, destination: keepCurrentDest ? form.destination : "" });
+    onSelectUf?.(uf);
+  };
+
+  const handlePickCity = (destination, extraPatch = {}) => {
+    update({ destination, ...extraPatch });
+    onDestinationPicked?.(destination);
+  };
 
   return (
-    <section className="lsec w" id="destino">
-      <div className="wrap">
-        <StepHeader
-          icon="pin"
-          badge="Destino"
-          lead="Clique em um estado no mapa e escolha uma das cidades, selecione um destino com locais já aprovados ou escreva seu destino."
-        >
-          Para onde <em className="hl">vamos?</em>
-        </StepHeader>
+    <div className={`wz ${!hidden ? "in" : ""}`} id="w-mapa" hidden={hidden}>
+      <div id="destino">
+        <div className="wz-h">
+          <span className="badge">
+            <LegacyIcon name="pin" />
+            Destino
+          </span>
+          <h2 className="title">
+            Para onde <em className="hl">vamos?</em>
+          </h2>
+          <p className="lead">
+            Toque em um estado no mapa do Brasil, escolha uma cidade ou escreva seu destino.
+          </p>
+        </div>
 
         {availableCities.length > 0 && (
-          <div className="sugs rv">
+          <div className="sugs" style={{ marginBottom: "1rem" }}>
             <span>Destinos com locais reais cadastrados:</span>
             {availableCities.map(({ label, count }) => {
-              const cityName = label.split(" - ")[0];
+              const [cityPart, statePart] = label.split(" - ");
+              const cityName = cityPart || label;
+              const normalizedUf = statePart?.trim().toUpperCase();
               return (
                 <button
                   className="cp"
                   type="button"
                   key={label}
-                  onClick={() => update({ destination: cityName })}
+                  onClick={() =>
+                    handlePickCity(cityName, normalizedUf ? { state: normalizedUf } : {})
+                  }
                   aria-pressed={form.destination.toLowerCase() === cityName.toLowerCase()}
                 >
                   {label} ({count})
@@ -36,15 +72,15 @@ export default function DestinationStep({ form, update, themeKey, availableCitie
           </div>
         )}
 
-        {themeKey !== "neutro" ? (
-          <div className="sugs rv">
+        {themeKey !== "neutro" && destinationSuggestions[themeKey] ? (
+          <div className="sugs" style={{ marginBottom: "1rem" }}>
             <span>Sugestões para {roteiroThemes[themeKey].label.toLowerCase()}:</span>
             {destinationSuggestions[themeKey].map((destination) => (
               <button
                 className="cp"
                 type="button"
                 key={destination}
-                onClick={() => update({ destination })}
+                onClick={() => handlePickCity(destination)}
                 aria-pressed={form.destination === destination}
               >
                 {destination}
@@ -53,78 +89,115 @@ export default function DestinationStep({ form, update, themeKey, availableCitie
           </div>
         ) : null}
 
-        <div className="brm rv">
-          <div className="tmap" role="group" aria-label="Mapa do Brasil por estados">
-            {states.map((state) => (
-              <button
-                className="tl"
-                type="button"
-                key={state.code}
-                title={state.name}
-                aria-label={state.name}
-                aria-pressed={form.state === state.code}
-                onClick={() => update({ state: state.code, destination: "" })}
-                style={{ gridColumn: state.column + 1, gridRow: state.row + 1 }}
+        <div className="wz-map">
+          <div className="brmap">
+            <div id="brmap">
+              <svg
+                viewBox={`0 0 ${BRAZIL_MAP.w} ${BRAZIL_MAP.h}`}
+                role="group"
+                aria-label="Mapa interativo do Brasil por estados"
               >
-                {state.code}
-              </button>
-            ))}
+                {Object.entries(BRAZIL_MAP.p).map(([code, pathD], index) => {
+                  const stateObj = states.find((s) => s.code === code);
+                  const stateName = stateObj?.name || code;
+                  const stateReg = getRegionForUf(code);
+                  const inActiveRegion = Boolean(activeRegion && stateReg === activeRegion);
+                  const pressed = form.state === code;
+                  return (
+                    <path
+                      key={code}
+                      d={pathD}
+                      className={`uf ${inActiveRegion ? "rg" : ""}`}
+                      data-u={code}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={stateName}
+                      aria-pressed={pressed}
+                      style={{ "--i": index }}
+                      onMouseEnter={() => setHoverUf(code)}
+                      onMouseLeave={() => setHoverUf("")}
+                      onFocus={() => setHoverUf(code)}
+                      onBlur={() => setHoverUf("")}
+                      onClick={() => handlePickUf(code)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handlePickUf(code);
+                        }
+                      }}
+                    >
+                      <title>{stateName}</title>
+                    </path>
+                  );
+                })}
+                {Object.entries(BRAZIL_MAP.l).map(([code, [lx, ly]]) => (
+                  <text key={`lbl-${code}`} x={lx} y={ly} className="cl">
+                    {code}
+                  </text>
+                ))}
+              </svg>
+            </div>
+            <p className="mapname" id="mapName">
+              {mapCaption}
+            </p>
           </div>
 
-          <div className="cpanel">
-            {selectedState ? (
-              <>
+          <div className="wz-side">
+            <div className="cpanel" id="cpanel">
+              {selectedState ? (
+                <>
+                  <div className="cph">
+                    <LegacyIcon name="map" />
+                    <b>{selectedState.name}</b>
+                    <small>Escolha uma cidade para seu roteiro</small>
+                  </div>
+                  <div className="ctys">
+                    {(cities[selectedState.code] || []).map((city, index) => {
+                      const destination = `${city} – ${selectedState.code}`;
+                      return (
+                        <button
+                          className="cty"
+                          type="button"
+                          key={city}
+                          onClick={() => handlePickCity(destination)}
+                          aria-pressed={form.destination === destination}
+                          style={{ "--i": index }}
+                        >
+                          <span className="city-art">
+                            <LegacyIcon name="building" />
+                          </span>
+                          <b>{city}</b>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
                 <div className="cph">
                   <LegacyIcon name="map" />
-                  <b>{selectedState.name}</b>
-                  <small>Escolha uma cidade</small>
+                  <b>Selecione um estado</b>
+                  <small>As cidades aparecem aqui</small>
                 </div>
-                <div className="ctys">
-                  {cities[selectedState.code].map((city, index) => {
-                    const destination = `${city} – ${selectedState.code}`;
-                    return (
-                      <button
-                        className="cty"
-                        type="button"
-                        key={city}
-                        onClick={() => update({ destination })}
-                        aria-pressed={form.destination === destination}
-                        style={{ "--i": index }}
-                      >
-                        <span className="city-art">
-                          <LegacyIcon name="building" />
-                        </span>
-                        <b>{city}</b>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="cph">
-                <LegacyIcon name="map" />
-                <b>Selecione um estado</b>
-                <small>As cidades aparecem aqui</small>
-              </div>
-            )}
+              )}
+            </div>
+
+            <div>
+              <label className="lbl" htmlFor="custom-destination" style={{ marginTop: 0 }}>
+                Ou escreva outro destino
+              </label>
+              <input
+                className="fi2"
+                id="custom-destination"
+                value={form.destination}
+                onChange={(event) => update({ destination: event.target.value })}
+                placeholder="Ex.: São Paulo, Rio de Janeiro, Paraty, Ouro Preto, Salvador"
+                autoComplete="off"
+                style={{ marginTop: ".35rem" }}
+              />
+            </div>
           </div>
         </div>
-
-        <label className="lbl rv" htmlFor="custom-destination">
-          Ou escreva outro destino
-        </label>
-        <input
-          className="fi2 rv"
-          id="custom-destination"
-          value={form.destination}
-          onChange={(event) => update({ destination: event.target.value })}
-          placeholder="Ex.: São Paulo, Rio de Janeiro, Paraty, Ouro Preto, Salvador"
-          autoComplete="off"
-        />
       </div>
-      <div className="rib" aria-hidden="true">
-        <div className="trk" />
-      </div>
-    </section>
+    </div>
   );
 }

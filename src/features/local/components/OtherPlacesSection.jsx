@@ -1,8 +1,25 @@
+import { useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { themes } from "../data/localData";
 import SectionHeader from "./SectionHeader";
 
-export default function OtherPlacesSection({ places, allPlaces = [], filters, onFilters, onChoose }) {
+export default function OtherPlacesSection({
+  places,
+  allPlaces = [],
+  filters,
+  favoriteIds = [],
+  onFilters,
+  onChoose,
+  onToggleFavorite,
+}) {
+  const [selectedTheme, setSelectedTheme] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
   const availableStates = [...new Set(allPlaces.map((p) => p.state).filter(Boolean))].sort();
+  const filteredByStyle = selectedTheme
+    ? places.filter((item) => item.theme === selectedTheme)
+    : places;
+  const visible = showAll ? filteredByStyle : filteredByStyle.slice(0, 8);
 
   return (
     <section className="lsec s" id="destinos">
@@ -14,6 +31,32 @@ export default function OtherPlacesSection({ places, allPlaces = [], filters, on
         >
           Explore <em className="hl">outros locais</em>
         </SectionHeader>
+
+        <div className="dfil" role="group" aria-label="Filtrar por estilo visual">
+          <button
+            type="button"
+            className="dchip"
+            aria-pressed={!selectedTheme}
+            onClick={() => setSelectedTheme("")}
+          >
+            <LegacyIcon name="sparkles" />
+            Todos os estilos
+          </button>
+          {Object.entries(themes).map(([key, item]) => (
+            <button
+              key={key}
+              type="button"
+              className="dchip"
+              style={{ "--t": item.color }}
+              aria-pressed={selectedTheme === key}
+              onClick={() => setSelectedTheme(selectedTheme === key ? "" : key)}
+            >
+              <LegacyIcon name={item.icon} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+
         <div className="tool rv" role="search">
           <label className="fi">
             <LegacyIcon name="search" />
@@ -42,13 +85,14 @@ export default function OtherPlacesSection({ places, allPlaces = [], filters, on
           </label>
           <div className="seg" role="group" aria-label="Preço">
             {[
-              ["", "Todos"],
-              ["g", "Gratuitos"],
-              ["p", "Pagos"],
-            ].map(([value, label]) => (
+              ["", "Todos", ""],
+              ["g", "Gratuitos", "g"],
+              ["p", "Pagos", "o"],
+            ].map(([value, label, cls]) => (
               <button
                 key={value}
                 type="button"
+                className={cls}
                 aria-pressed={filters.price === value}
                 onClick={() => onFilters({ ...filters, price: value })}
               >
@@ -59,38 +103,80 @@ export default function OtherPlacesSection({ places, allPlaces = [], filters, on
           <button
             type="button"
             className="clr"
-            onClick={() => onFilters({ query: "", state: "", price: "" })}
+            onClick={() => {
+              setSelectedTheme("");
+              onFilters({ query: "", state: "", price: "" });
+            }}
           >
             <LegacyIcon name="x" />
             Limpar
           </button>
         </div>
 
-        <p className="hint" aria-live="polite">
-          {places.length} {places.length === 1 ? "local encontrado" : "locais encontrados"}
+        <p className="hint" aria-live="polite" style={{ marginBottom: 14 }}>
+          {filteredByStyle.length}{" "}
+          {filteredByStyle.length === 1 ? "local encontrado" : "locais encontrados"}
         </p>
 
         <div className="dgrid">
-          {places.map((item) => (
-            <article className="dcard rv" key={item.id}>
-              <div className="dim">
-                <img src={item.cardUrl} alt={item.name} />
-                <span>{item.paid ? item.priceLabel : "Grátis"}</span>
-              </div>
-              <div className="db">
-                <small>{item.category}</small>
-                <h3>{item.name}</h3>
-                <p>
-                  <LegacyIcon name="pin" />
-                  {item.location}
-                </p>
-                <button className="btn ghost" type="button" onClick={() => onChoose(item.id)}>
-                  Ver local
-                </button>
-              </div>
-            </article>
-          ))}
+          {visible.map((item, idx) => {
+            const isFav = favoriteIds.includes(item.id);
+            const itemTheme = item.themeObj || themes.historico;
+            return (
+              <article
+                className="plc rv"
+                style={{ "--d": `${idx * 0.05}s`, "--c": itemTheme.color }}
+                key={item.id}
+              >
+                <div className="im" onClick={() => onChoose(item.id)}>
+                  <img src={item.cardUrl} alt={item.name} loading="lazy" />
+                  <button
+                    type="button"
+                    className="fv"
+                    aria-pressed={isFav}
+                    aria-label={isFav ? `Remover ${item.name} dos favoritos` : `Favoritar ${item.name}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite?.(item.id);
+                    }}
+                  >
+                    <LegacyIcon name="heart" />
+                  </button>
+                  <span className={`pr ${item.paid ? "p" : ""}`}>
+                    {item.paid ? item.priceLabel : "Grátis"}
+                  </span>
+                </div>
+                <div className="bd">
+                  <span className="ct">
+                    <LegacyIcon name={itemTheme.icon || "sparkles"} />
+                    {item.category}
+                  </span>
+                  <h4 onClick={() => onChoose(item.id)}>{item.name}</h4>
+                  <span className="lc">
+                    <LegacyIcon name="pin" />
+                    {item.location}
+                  </span>
+                  <button className="btn ghost" type="button" onClick={() => onChoose(item.id)}>
+                    Ver local
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
+
+        {filteredByStyle.length > 8 && (
+          <div className="dmore-wrap">
+            <button
+              type="button"
+              id="dMore"
+              className="btn ghost"
+              onClick={() => setShowAll((prev) => !prev)}
+            >
+              {showAll ? "Mostrar menos" : `Ver mais locais (${filteredByStyle.length - 8})`}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

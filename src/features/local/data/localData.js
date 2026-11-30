@@ -1,37 +1,244 @@
 export const themes = {
-  natureza: { label: "Natureza", icon: "mountain", adjective: "naturais", color: "#7BD389", dark: "#1F6B3A", soft: "#E3F6E7", background: "#F3FBF4", accent: "#1F9D55", contrast: "#E8467C", text: "#1F2A24", hero: "hero-natureza", card: "card-natureza", gallery: ["hero-natureza", "g-ponte", "card-natureza", "hero-montanhas"], ribbons: ["Respire", "Verde", "Cachoeiras", "Silêncio", "Fauna e flora"] },
-  historico: { label: "Histórico", icon: "landmark", adjective: "históricas", color: "#D9A05B", dark: "#7A4A12", soft: "#F6E6D2", background: "#FBF4EA", accent: "#A8561F", contrast: "#1E6F78", text: "#2A241E", hero: "hero-historico", card: "card-historico", gallery: ["hero-historico", "g-selaron", "hero-romanticos", "g-copa-calcadao"], ribbons: ["Memória", "Tradição", "Patrimônio", "Séculos de história", "Casarões"] },
-  praias: { label: "Praias", icon: "waves", adjective: "tropicais", color: "#2BD4E6", dark: "#06707F", soft: "#DDF8FB", background: "#F0FCFD", accent: "#0A9FB5", contrast: "#FF5A5F", text: "#1B2B30", hero: "hero-praias", card: "card-praias", gallery: ["hero-praias", "g-praia-tropical", "g-copa-aerea", "g-parapente"], ribbons: ["Sol", "Mar", "Areia", "Pé na água", "Pôr do sol"] },
-  cidades: { label: "Cidades", icon: "building", adjective: "urbanas", color: "#8C9BFF", dark: "#2E3FA8", soft: "#E6E9FF", background: "#F4F5FF", accent: "#4457E0", contrast: "#FFB400", text: "#22273A", hero: "hero-cidades", card: "card-cidades", gallery: ["hero-cidades", "g-selaron", "g-skyline", "g-copa-calcadao"], ribbons: ["Metrópole", "Movimento", "Arte urbana", "Cultura", "Gastronomia"] },
-  aventura: { label: "Aventura", icon: "compass", adjective: "radicais", color: "#FF7A45", dark: "#A93310", soft: "#FFE5DA", background: "#FFF4EE", accent: "#E8501A", contrast: "#00A8C8", text: "#30231F", hero: "hero-aventura", card: "card-aventura", gallery: ["hero-aventura", "g-cachoeira", "g-parapente", "g-paraquedismo"], ribbons: ["Adrenalina", "Velocidade", "Ousadia", "Salto", "Sem limites"] },
-  montanhas: { label: "Montanhas", icon: "mountain", adjective: "de altitude", color: "#6F8FBF", dark: "#26426B", soft: "#DCE6F3", background: "#EEF3F9", accent: "#35588C", contrast: "#E8892F", text: "#1E2733", hero: "hero-montanhas", card: "card-montanhas", gallery: ["hero-montanhas", "card-montanhas", "g-parapente", "g-ponte"], ribbons: ["Trilhas", "Superação", "Cume", "Mochila nas costas", "Passo a passo"] },
-  amazonia: { label: "Amazônia", icon: "sparkles", adjective: "amazônicas", color: "#3FD18A", dark: "#136B44", soft: "#D8F5E4", background: "#EEFBF4", accent: "#12A15A", contrast: "#E0368A", text: "#1C2B25", hero: "hero-amazonia", card: "card-amazonia", gallery: ["hero-amazonia", "g-trilha", "card-natureza", "g-ponte"], ribbons: ["Floresta", "Rios", "Comunidades", "Fauna", "Amanhecer"] },
-  romanticos: { label: "Românticos", icon: "heart", adjective: "românticas", color: "#EBB0A4", dark: "#8F4337", soft: "#FBE9E4", background: "#FFF8F5", accent: "#C4604F", contrast: "#2F7076", text: "#30262A", hero: "hero-romanticos", card: "card-romanticos", gallery: ["hero-romanticos", "g-selaron", "g-praia-tropical", "hero-historico"], ribbons: ["A dois", "Jantar à luz de velas", "Pôr do sol", "Cumplicidade", "Memórias"] },
+  natureza: {
+    label: "Natureza",
+    icon: "mountain",
+    adjective: "naturais",
+    color: "#7BD389",
+    dark: "#1F6B3A",
+    soft: "#E3F6E7",
+    background: "#F3FBF4",
+    accent: "#1F9D55",
+    contrast: "#E8467C",
+    text: "#1F2A24",
+    bp: "50% 55%",
+    div: "hills",
+    fx: { k: "leaf", m: "fall", n: 14, col: "#C8F5CF", g: false },
+    hero: "hero-natureza",
+    card: "card-natureza",
+    gallery: ["hero-natureza", "g-ponte", "card-natureza", "hero-montanhas"],
+    ribbons: ["Respire", "Verde", "Cachoeiras", "Silêncio", "Fauna e flora"],
+    intensity: 4,
+    crowd: 2,
+    duration: "1 a 3 dias",
+    ideal: "Quem gosta de caminhar e natureza",
+    bring: ["Tênis confortável", "Garrafa de água", "Protetor solar", "Repelente"],
+    tip: "Prefira chegar nas primeiras horas da manhã para aproveitar o clima mais ameno e as trilhas tranquilas.",
+  },
+  historico: {
+    label: "Histórico",
+    icon: "landmark",
+    adjective: "históricas",
+    color: "#D9A05B",
+    dark: "#7A4A12",
+    soft: "#F6E6D2",
+    background: "#FBF4EA",
+    accent: "#A8561F",
+    contrast: "#1E6F78",
+    text: "#2A241E",
+    bp: "50% 62%",
+    div: "arches",
+    fx: { k: "dot", m: "drift", n: 18, col: "#FFE2A0", g: false },
+    hero: "hero-historico",
+    card: "card-historico",
+    gallery: ["hero-historico", "g-selaron", "hero-romanticos", "g-copa-calcadao"],
+    ribbons: ["Memória", "Tradição", "Patrimônio", "Séculos de história", "Casarões"],
+    intensity: 2,
+    crowd: 4,
+    duration: "2 a 4 horas",
+    ideal: "Quem aprecia arte, história e arquitetura",
+    bring: ["Calçado confortável", "Água", "Documento com foto", "Fone de ouvido"],
+    tip: "Verifique a programação de exposições temporárias e vá no fim da tarde para aproveitar a luz nas fachadas.",
+  },
+  praias: {
+    label: "Praias",
+    icon: "waves",
+    adjective: "tropicais",
+    color: "#2BD4E6",
+    dark: "#06707F",
+    soft: "#DDF8FB",
+    background: "#F0FCFD",
+    accent: "#0A9FB5",
+    contrast: "#FF5A5F",
+    text: "#1B2B30",
+    bp: "50% 58%",
+    div: "wave",
+    fx: { k: "bubble", m: "rise", n: 16, col: "#FFFFFF", g: false },
+    hero: "hero-praias",
+    card: "card-praias",
+    gallery: ["hero-praias", "g-praia-tropical", "g-copa-aerea", "g-parapente"],
+    ribbons: ["Sol", "Mar", "Areia", "Pé na água", "Pôr do sol"],
+    intensity: 1,
+    crowd: 3,
+    duration: "2 a 5 horas",
+    ideal: "Famílias, casais e quem busca descanso",
+    bring: ["Protetor solar", "Canga ou toalha", "Óculos escuros", "Água"],
+    tip: "Chegue antes das 9h para encontrar a faixa de areia mais tranquila e melhor visibilidade da água.",
+  },
+  cidades: {
+    label: "Cidades",
+    icon: "building",
+    adjective: "urbanas",
+    color: "#8C9BFF",
+    dark: "#2E3FA8",
+    soft: "#E6E9FF",
+    background: "#F4F5FF",
+    accent: "#4457E0",
+    contrast: "#FFB400",
+    text: "#22273A",
+    bp: "50% 45%",
+    div: "skyline",
+    fx: { k: "star", m: "tw", n: 22, col: "#FFFFFF", g: false },
+    hero: "hero-cidades",
+    card: "card-cidades",
+    gallery: ["hero-cidades", "g-selaron", "g-skyline", "g-copa-calcadao"],
+    ribbons: ["Metrópole", "Movimento", "Arte urbana", "Cultura", "Gastronomia"],
+    intensity: 2,
+    crowd: 5,
+    duration: "3 a 5 horas",
+    ideal: "Quem curte centros culturais, museus e cafés",
+    bring: ["Calçado para caminhada", "Carregador portátil", "Cartão de transporte", "Guarda-chuva"],
+    tip: "Combine este ponto com cafés ou centros culturais na mesma região para reduzir deslocamentos.",
+  },
+  aventura: {
+    label: "Aventura",
+    icon: "compass",
+    adjective: "radicais",
+    color: "#FF7A45",
+    dark: "#A93310",
+    soft: "#FFE5DA",
+    background: "#FFF4EE",
+    accent: "#E8501A",
+    contrast: "#00A8C8",
+    text: "#30231F",
+    bp: "50% 55%",
+    div: "dunes",
+    fx: { k: "dot", m: "rise", n: 18, col: "#FFB48A", g: true },
+    hero: "hero-aventura",
+    card: "card-aventura",
+    gallery: ["hero-aventura", "g-cachoeira", "g-parapente", "g-paraquedismo"],
+    ribbons: ["Adrenalina", "Velocidade", "Ousadia", "Salto", "Sem limites"],
+    intensity: 5,
+    crowd: 3,
+    duration: "2 a 4 horas",
+    ideal: "Quem busca vistas panorâmicas e aventura",
+    bring: ["Calçado fechado", "Roupa leve", "Protetor solar", "Documento"],
+    tip: "Confira a previsão do tempo na véspera e siga sempre as orientações dos instrutores locais.",
+  },
+  montanhas: {
+    label: "Montanhas",
+    icon: "mountain",
+    adjective: "de altitude",
+    color: "#6F8FBF",
+    dark: "#26426B",
+    soft: "#DCE6F3",
+    background: "#EEF3F9",
+    accent: "#35588C",
+    contrast: "#E8892F",
+    text: "#1E2733",
+    bp: "50% 38%",
+    div: "peaks",
+    fx: { k: "dot", m: "fall", n: 26, col: "#FFFFFF", g: false },
+    hero: "hero-montanhas",
+    card: "card-montanhas",
+    gallery: ["hero-montanhas", "card-montanhas", "g-parapente", "g-ponte"],
+    ribbons: ["Trilhas", "Superação", "Cume", "Mochila nas costas", "Passo a passo"],
+    intensity: 4,
+    crowd: 2,
+    duration: "3 a 6 horas",
+    ideal: "Amantes de mirantes e clima serrano",
+    bring: ["Casaco corta-vento", "Bota ou tênis firme", "Água", "Lanche leve"],
+    tip: "Suba com luz natural e leve agasalho mesmo em dias quentes, pois a temperatura cai no fim da tarde.",
+  },
+  amazonia: {
+    label: "Amazônia",
+    icon: "sparkles",
+    adjective: "amazônicas",
+    color: "#3FD18A",
+    dark: "#136B44",
+    soft: "#D8F5E4",
+    background: "#EEFBF4",
+    accent: "#12A15A",
+    contrast: "#E0368A",
+    text: "#1C2B25",
+    bp: "50% 50%",
+    div: "hills2",
+    fx: { k: "dot", m: "drift", n: 20, col: "#FFF59D", g: true },
+    hero: "hero-amazonia",
+    card: "card-amazonia",
+    gallery: ["hero-amazonia", "g-trilha", "card-natureza", "g-ponte"],
+    ribbons: ["Floresta", "Rios", "Comunidades", "Fauna", "Amanhecer"],
+    intensity: 3,
+    crowd: 2,
+    duration: "1 dia",
+    ideal: "Quem deseja vivência ambiental e comunitária",
+    bring: ["Camisa de manga longa", "Repelente", "Chapéu", "Binóculos"],
+    tip: "Ao amanhecer os sons da mata e a movimentação de aves tornam o passeio ainda mais marcante.",
+  },
+  romanticos: {
+    label: "Românticos",
+    icon: "heart",
+    adjective: "românticas",
+    color: "#EBB0A4",
+    dark: "#8F4337",
+    soft: "#FBE9E4",
+    background: "#FFF8F5",
+    accent: "#C4604F",
+    contrast: "#2F7076",
+    text: "#30262A",
+    bp: "50% 45%",
+    div: "scallop",
+    fx: { k: "heart", m: "rise", n: 14, col: "#FFC2D1", g: false },
+    hero: "hero-romanticos",
+    card: "card-romanticos",
+    gallery: ["hero-romanticos", "g-selaron", "g-praia-tropical", "hero-historico"],
+    ribbons: ["A dois", "Jantar à luz de velas", "Pôr do sol", "Cumplicidade", "Memórias"],
+    intensity: 2,
+    crowd: 3,
+    duration: "1 a 2 dias",
+    ideal: "Casais e passeios em ritmo tranquilo",
+    bring: ["Calçado confortável", "Casaco leve", "Câmera fotográfica", "Reserva prévia"],
+    tip: "Caminhe sem pressa no fim da tarde e aproveite a iluminação noturna da região.",
+  },
 };
 
-const hours = (open, close) => ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"].map((day) => ({ day, open, close }));
-
-export const places = [
-  { slug: "chapada-diamantina", theme: "natureza", name: "Chapada Diamantina", location: "Lençóis, BA", category: "Natureza", paid: true, price: "Passeios guiados e taxas variam por trilha.", tag: "Serras, cachoeiras e rios de águas escuras.", description: "Região de serras, cachoeiras e rios de águas cor de chá, ideal para trilhas de um ou vários dias. A maior parte dos passeios é feita com guias locais, que conhecem os caminhos e a história de cada vale.", highlights: ["Cachoeiras e poços", "Trilhas para todos os níveis", "Guias da comunidade"], best: "Maio a setembro", duration: "1 a 3 dias", ideal: "Quem gosta de caminhar e natureza", accessibility: "Varia por trilha; consulte o guia", address: "Centro de Lençóis (ponto de partida)", hours: hours("07:00", "17:00"), intensity: 4, crowd: 2, tip: "Comece pelas cachoeiras mais perto da cidade e deixe as trilhas longas para os dias de sol firme.", bring: ["Tênis de trilha", "Garrafa de água", "Protetor solar", "Roupa de banho"] },
-  { slug: "pelourinho", theme: "historico", name: "Pelourinho", location: "Salvador, BA", category: "Histórico", paid: false, price: "Circulação livre pelas ruas; museus e igrejas podem cobrar entrada.", tag: "Casarões coloridos, igrejas barrocas e música nas ruas.", description: "Conjunto de ruas de pedra, casarões coloridos e igrejas barrocas no coração histórico da cidade. Há música, artesanato e gastronomia por todo lado, com movimento até a noite.", highlights: ["Casarões coloridos", "Igrejas barrocas", "Música nas ruas"], best: "Fim de tarde", duration: "3 a 4 horas", ideal: "Quem gosta de história e cultura", accessibility: "Ladeiras e pedras irregulares", address: "Largo do Pelourinho, Centro Histórico", hours: hours("09:00", "18:00"), intensity: 2, crowd: 4, tip: "Vá no fim da tarde: a luz valoriza os casarões e a música começa a esquentar as ruas.", bring: ["Calçado confortável", "Água", "Celular carregado", "Dinheiro para lanches"] },
-  { slug: "campeche", theme: "praias", name: "Praia do Campeche", location: "Florianópolis, SC", category: "Praias", paid: false, price: "Acesso livre. Estruturas de apoio são cobradas à parte.", tag: "Mar turquesa e areia clara para desacelerar.", description: "Faixa de areia extensa e mar de tons azul-turquesa, ótima para caminhar ao amanhecer e mergulhar nos dias calmos. Chegando cedo, a praia fica bem mais tranquila.", highlights: ["Mar de cor turquesa", "Boa para caminhadas", "Pôr do sol aberto"], best: "Manhãs de semana", duration: "2 a 4 horas", ideal: "Casais, famílias e quem busca descanso", accessibility: "Acesso por areia; estrutura varia", address: "Orla do Campeche", hours: hours("00:00", "23:59"), intensity: 1, crowd: 3, tip: "Chegue antes das 9h para pegar a praia quase vazia e o mar mais calmo.", bring: ["Protetor solar", "Guarda-sol", "Água e lanche", "Canga"] },
-  { slug: "paulista", theme: "cidades", name: "Avenida Paulista", location: "São Paulo, SP", category: "Cidades", paid: false, price: "Caminhar é gratuito; museus e centros culturais têm preços próprios.", tag: "Museus, livrarias, cafés e muita gente.", description: "Avenida cultural com museus, centros culturais, livrarias e cafés. Aos domingos costuma ficar aberta para pedestres, com música e feirinhas.", highlights: ["Museus e exposições", "Livrarias e cafés", "Domingo para pedestres"], best: "Domingos e fins de tarde", duration: "3 a 5 horas", ideal: "Quem curte cidade e programação cultural", accessibility: "Calçadas amplas; metrô próximo", address: "Av. Paulista, Bela Vista", hours: hours("00:00", "23:59"), intensity: 2, crowd: 5, tip: "Aos domingos a avenida costuma ficar aberta para pedestres: ótimo para caminhar e ver artistas.", bring: ["Calçado confortável", "Carregador portátil", "Dinheiro para cafés", "Guarda-chuva"] },
-  { slug: "tirolesa-brotas", theme: "aventura", name: "Tirolesa na floresta", location: "Brotas, SP", category: "Aventura", paid: true, price: "Valor por pessoa; pacotes combinam vários esportes.", tag: "Voe entre as árvores com segurança.", description: "Voo entre árvores com equipamentos de segurança e monitores treinados. Há percursos para iniciantes e para quem quer mais emoção.", highlights: ["Voo entre as árvores", "Monitores treinados", "Percursos para iniciantes"], best: "Manhãs secas", duration: "2 a 3 horas", ideal: "Quem busca emoção e adrenalina", accessibility: "Exige condição física básica", address: "Estrada de acesso ao parque", hours: hours("08:00", "17:00"), intensity: 5, crowd: 3, tip: "Respire fundo antes de sair da plataforma. Depois do primeiro voo, ninguém quer parar.", bring: ["Calçado fechado", "Roupa leve", "Protetor solar", "Documento"] },
-  { slug: "pao-de-acucar", theme: "montanhas", name: "Pão de Açúcar", location: "Rio de Janeiro, RJ", category: "Cidades", paid: true, price: "Ingresso para o bondinho; consulte valores oficiais.", tag: "Vista da baía e da cidade do alto.", description: "Mirante com vista para a baía e a cidade, acessível por bondinho em dois trechos. Vá perto do pôr do sol para ver a cidade mudar de cor.", highlights: ["Vista panorâmica", "Bondinho em dois trechos", "Pôr do sol"], best: "Fim de tarde", duration: "2 a 3 horas", ideal: "Quem ama vistas e fotos", accessibility: "Bondinho acessível; trilhas não", address: "Av. Pasteur, Urca", hours: hours("08:00", "21:00"), intensity: 2, crowd: 5, tip: "Suba perto do pôr do sol e fique até as luzes da cidade acenderem.", bring: ["Casaco leve", "Câmera", "Protetor solar", "Dinheiro para lanche"] },
-  { slug: "amazonia-reserva", theme: "amazonia", name: "Reserva na Amazônia", location: "Manaus, AM", category: "Natureza", paid: true, price: "Visita com guia e transporte; reserve com antecedência.", tag: "Rios, mata e araras no céu.", description: "Passeios de barco, trilhas na mata e observação de aves. A visita é feita com guias locais, que mostram os sons e os cheiros da floresta.", highlights: ["Passeios de barco", "Observação de aves", "Guias da comunidade"], best: "Estação seca", duration: "1 dia ou mais", ideal: "Quem quer viver a floresta de perto", accessibility: "Embarque em barco; consulte a operadora", address: "Ponto de embarque, Manaus", hours: hours("08:00", "16:00"), intensity: 3, crowd: 2, tip: "Fique em silêncio ao amanhecer: é quando a floresta mais fala e as araras aparecem.", bring: ["Repelente", "Chapéu", "Roupa leve de manga longa", "Binóculos"] },
-  { slug: "ouro-preto", theme: "romanticos", name: "Centro Histórico de Ouro Preto", location: "Ouro Preto, MG", category: "Histórico", paid: false, price: "Ruas livres; igrejas e museus podem cobrar entrada.", tag: "Ladeiras, igrejas e becos para se perder a dois.", description: "Cidade de ladeiras, igrejas e casarões coloridos, perfeita para caminhar sem pressa e se perder por becos. À noite, a iluminação deixa tudo ainda mais charmoso.", highlights: ["Ladeiras e becos", "Igrejas históricas", "Passeio à noite"], best: "Manhã e noite", duration: "1 a 2 dias", ideal: "Casais e quem gosta de caminhar", accessibility: "Ladeiras íngremes e pedras", address: "Praça Tiradentes", hours: hours("09:00", "17:00"), intensity: 3, crowd: 3, tip: "Suba cedo, quando o sol bate nas igrejas e os becos ainda estão em silêncio.", bring: ["Calçado de solado firme", "Casaco leve", "Guarda-chuva", "Câmera"] },
-];
-
-export const seededReviews = [
-  { id: "r1", author: "Paula R.", rating: 5, text: "Trilhas lindas e guias muito atenciosos. Vale cada passo.", date: "Hoje" },
-  { id: "r2", author: "Diego F.", rating: 4, text: "Leve bastante água e chegue cedo. Vista incrível.", date: "Há 6 dias" },
-];
+export function buildDividerMaskUrl(dividerKey = "wave") {
+  let d = "";
+  if (dividerKey === "wave") {
+    d = "M0 45C100 15 200 15 300 45S500 75 600 45S800 15 900 45S1100 75 1200 45V80H0Z";
+  } else if (dividerKey === "hills") {
+    d = "M0 55Q150 5 300 45T600 35T900 40T1200 25V80H0Z";
+  } else if (dividerKey === "hills2") {
+    d = "M0 40Q120 0 240 38T480 30T720 45T960 25T1200 42V80H0Z";
+  } else if (dividerKey === "peaks") {
+    d = "M0 80L120 20L200 60L320 5L440 70L560 25L700 65L820 15L950 70L1060 30L1200 80Z";
+  } else if (dividerKey === "dunes") {
+    d = "M0 80C150 10 280 10 400 55S650 85 760 40S1000 5 1200 50V80Z";
+  } else if (dividerKey === "arches") {
+    for (let i = 0; i < 12; i += 1) {
+      d += `M${i * 100 + 6} 80V46A44 44 0 0 1 ${i * 100 + 94} 46V80Z`;
+    }
+    d += "M0 76H1200V80H0Z";
+  } else if (dividerKey === "skyline") {
+    [30, 56, 40, 72, 36, 62, 46, 76, 52, 38, 66, 44].forEach((h, i) => {
+      d += `M${i * 100 + 6} 80V${80 - h}H${i * 100 + 88}V80Z`;
+    });
+    d += "M0 76H1200V80H0Z";
+  } else {
+    d = "M0 80V50";
+    for (let i = 0; i < 20; i += 1) {
+      d += "a30 30 0 0 1 60 0";
+    }
+    d += "V80Z";
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'><path d='${d}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
 export const residentTips = [
-  { id: "f1", author: "Seu Antônio", role: "Guia local há 25 anos", text: "Prefira ir na primeira hora: a água fica transparente e a trilha, vazia." },
+  { id: "f1", author: "Seu Antônio", role: "Guia local há 25 anos", text: "Prefira ir na primeira hora: a experiência fica mais tranquila e autêntica." },
 ];
 
 export const visitorRoutes = [
-  { id: "v1", author: "Marina T.", title: "Fim de semana nas cachoeiras", duration: "2 dias", budget: "Moderado", stops: ["Sábado 8h: cachoeira mais próxima, com banho", "Almoço na vila", "15h: mirante para o pôr do sol", "Domingo 7h: trilha curta até o poço azul"], likes: 18 },
-  { id: "v2", author: "Renato C.", title: "Trilha de um dia para iniciantes", duration: "1 dia", budget: "Econômico", stops: ["7h: café e saída com o guia", "9h: trilha leve até a cachoeira", "12h: piquenique à beira d'água", "15h: volta com calma"], likes: 11 },
+  { id: "v1", author: "Marina T.", title: "Fim de semana cultural completo", duration: "2 dias", budget: "Moderado", stops: ["Sábado 9h: visita principal com tempo livre", "Almoço em endereço tradicional próximo", "15h: mirante ou praça histórica para o pôr do sol", "Domingo 9h: passeio leve pelos arredores"], likes: 18 },
+  { id: "v2", author: "Renato C.", title: "Roteiro enxuto de um dia", duration: "1 dia", budget: "Econômico", stops: ["8h30: chegada cedo para evitar filas", "11h: exploração guiada das galerias", "13h: pausa para gastronomia local", "16h: caminhada de encerramento"], likes: 11 },
 ];

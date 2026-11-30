@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import SectionHeader from "./SectionHeader";
 
@@ -31,17 +31,21 @@ function ReviewForm({ initialRating, initialText, isEdit, onSubmit }) {
     <form className="lform" onSubmit={submit}>
       <div className="fld">
         <b className="lbl">Sua nota</b>
-        <span className="rate simple">
-          {[1, 2, 3, 4, 5].map((score) => (
-            <button
-              key={score}
-              type="button"
-              onClick={() => setRating(score)}
-              aria-pressed={rating === score}
-              aria-label={`${score} estrelas`}
-            >
-              <LegacyIcon name="star" />
-            </button>
+        <span className="rate">
+          {[5, 4, 3, 2, 1].map((score) => (
+            <Fragment key={score}>
+              <input
+                type="radio"
+                id={`rc-rate-${score}`}
+                name="assessment"
+                value={score}
+                checked={Number(rating) === score}
+                onChange={() => setRating(score)}
+              />
+              <label htmlFor={`rc-rate-${score}`} title={`${score} estrelas`}>
+                <LegacyIcon name="star" />
+              </label>
+            </Fragment>
           ))}
         </span>
       </div>
@@ -70,11 +74,14 @@ export default function ReviewsSection({
   onSaveReview,
   onDeleteReview,
 }) {
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const myExisting = user ? reviews.find((r) => Number(r.userId) === Number(user.id)) : null;
 
   const average = reviews.length
     ? reviews.reduce((sum, review) => sum + Number(review.assessment || 0), 0) / reviews.length
     : 0;
+
+  const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 5);
 
   return (
     <section className="lsec w" id="avaliacoes">
@@ -96,8 +103,8 @@ export default function ReviewsSection({
                 {[5, 4, 3, 2, 1].map((score) => {
                   const count = reviews.filter((review) => Math.round(Number(review.assessment)) === score).length;
                   return (
-                    <div key={score}>
-                      <span>{score}</span>
+                    <div className="rbar" key={score}>
+                      <span>{score}★</span>
                       <i>
                         <b style={{ width: `${reviews.length ? (count / reviews.length) * 100 : 0}%` }} />
                       </i>
@@ -128,7 +135,7 @@ export default function ReviewsSection({
                   </div>
                 </li>
               )}
-              {reviews.map((review) => {
+              {visibleReviews.map((review) => {
                 const authorName = review.userName || `Usuário #${review.userId}`;
                 const canDelete = user && (user.role === "ADMIN" || Number(user.id) === Number(review.userId));
                 const formattedDate = review.dateCreate
@@ -136,29 +143,44 @@ export default function ReviewsSection({
                   : "";
                 return (
                   <li className="rev" key={review.id}>
-                    <span className="av">{authorName[0]?.toUpperCase() || "U"}</span>
-                    <div style={{ flex: 1 }}>
-                      <div className="rhd">
+                    <header>
+                      <span className="av2">{authorName[0]?.toUpperCase() || "U"}</span>
+                      <div>
                         <b>{authorName}</b>
-                        <small>{formattedDate}</small>
+                        {formattedDate && <small style={{ display: "block" }}>{formattedDate}</small>}
                       </div>
-                      <Stars value={Number(review.assessment)} />
-                      {review.commentary && <p>{review.commentary}</p>}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          className="btn ghost xs"
-                          style={{ marginTop: 6 }}
-                          onClick={() => onDeleteReview(review.id)}
-                        >
-                          Excluir avaliação
-                        </button>
-                      )}
-                    </div>
+                      <span style={{ marginLeft: "auto" }}>
+                        <Stars value={Number(review.assessment)} />
+                      </span>
+                    </header>
+                    {review.commentary && <p>{review.commentary}</p>}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="btn ghost xs"
+                        style={{ marginTop: 8 }}
+                        onClick={() => onDeleteReview(review.id)}
+                      >
+                        Excluir avaliação
+                      </button>
+                    )}
                   </li>
                 );
               })}
             </ul>
+
+            {reviews.length > 5 && (
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  id="revMore"
+                  className="btn ghost xs"
+                  onClick={() => setShowAllReviews((prev) => !prev)}
+                >
+                  {showAllReviews ? "Mostrar menos avaliações" : `Ver mais avaliações (${reviews.length - 5})`}
+                </button>
+              </div>
+            )}
           </div>
 
           <aside className="lcard rv">

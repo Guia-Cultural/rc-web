@@ -230,7 +230,7 @@ export function initializeHomeInteractions({
               <p class="blog__post-excerpt">${esc(p[3])}</p>
               <div class="blog__post-actions">
                 <button type="button" data-gate="Entre para curtir">${ico("heart")} ${p[4]}</button>
-                <button type="button" data-gate="Entre para comentar">${ico("chat")} ${p[5]}</button>
+                <button type="button" data-gate="Entre para comentar">${ico("comment")} ${p[5]}</button>
                 <button type="button" data-gate="Entre para abrir">${ico("share")}</button>
               </div>
             </div>
@@ -411,6 +411,7 @@ export function initializeHomeInteractions({
       ? apiCategories.map((cat) => ({ id: cat.id, name: cat.name, visual: findCategoryVisual(cat.name) }))
       : CATEGORY_VISUALS.map((v, idx) => ({ id: null, name: v.key, visual: CATEGORY_VISUALS[idx] }));
 
+    catsEl.dataset.adaptive = cardsToRender.length !== 5 ? "true" : "false";
     catsEl.innerHTML = cardsToRender
       .map(
         ({ id, name, visual }) => `
@@ -711,6 +712,19 @@ export function initializeHomeInteractions({
           if (exploreBtn) exploreBtn.onclick = () => navigate("/explorar");
         }
         $("#pcard")?.classList.add("recomendacao__card--completed");
+        const confettiColors = ["#FFC107", "#00B8D9", "#FF7A00", "#12B76A", "#1455F1"];
+        for (let idx = 0; idx < 22; idx += 1) {
+          const piece = document.createElement("span");
+          piece.className = "recomendacao__confetti-piece";
+          piece.style.left = `${45 + (Math.random() - 0.5) * 40}%`;
+          piece.style.top = `${52 + (Math.random() - 0.5) * 20}%`;
+          piece.style.background = confettiColors[idx % confettiColors.length];
+          piece.style.setProperty("--recomendacao-x", `${(Math.random() - 0.5) * 380}px`);
+          piece.style.setProperty("--recomendacao-y", `${-120 + (Math.random() - 0.5) * 260}px`);
+          piece.style.setProperty("--recomendacao-rotation", `${Math.round(Math.random() * 540 - 270)}deg`);
+          document.body.appendChild(piece);
+          window.setTimeout(() => piece.remove(), 1450);
+        }
       } catch (err) {
         if (errEl) errEl.textContent = err.message || "Erro ao consultar recomendações.";
       }
@@ -818,6 +832,11 @@ export function initializeHomeInteractions({
       .fill(["Onde ficar", "Onde comer", "Onde ir", "Deslocamento", "Dicas de viajante"].map((x) => `<span>${x}</span>`).join(""))
       .join("");
   }
+  if ($("#endRib")) {
+    $("#endRib").innerHTML = Array(4)
+      .fill(["Descubra", "Explore", "Planeje", "Viva", "Compartilhe", "Volte"].map((x) => `<span>${x}</span>`).join(""))
+      .join("");
+  }
 
   $$(".recomendacao.recomendacao--v2 img[data-i]").forEach((i) => {
     if (IMG[i.dataset.i]) i.src = IMG[i.dataset.i];
@@ -848,16 +867,25 @@ export function initializeHomeInteractions({
     });
 
   fixRib();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fixRib);
-  }
   let rz = null;
+  let active = true;
   const onResize = () => {
     window.clearTimeout(rz);
     rz = window.setTimeout(fixRib, 200);
   };
   window.addEventListener("resize", onResize);
-  cleanups.push(() => window.removeEventListener("resize", onResize));
+  cleanups.push(() => {
+    active = false;
+    window.removeEventListener("resize", onResize);
+    window.clearTimeout(rz);
+    window.clearTimeout(showToast.timeoutId);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (active) fixRib();
+    });
+  }
 
   return () => {
     cleanups.forEach((fn) => {

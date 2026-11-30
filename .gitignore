@@ -16,13 +16,25 @@ dist-ssr
 .env.*
 !.env.example
 
-# Editor directories and files
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Build, test, QA & non-app directories
+coverage/
+tmp/
+qa-artifacts/
+*.tsbuildinfo
+qa-*.png
+/scripts/
+/legacy/
+/docs/
+/deploy/

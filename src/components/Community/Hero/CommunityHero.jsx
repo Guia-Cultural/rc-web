@@ -11,7 +11,7 @@ export default function Hero() {
         <div className="community-layout__container community-hero__grid">
           <div>
             <span className="community-badge"><svg className="community-icon" aria-hidden="true"><use href="#i-users"></use></svg>Comunidade</span>
-            <h1>Blogs da<span className="community-highlight community-highlight--blue">comunidade</span></h1>
+            <h1>Blogs da <span className="community-highlight community-highlight--blue">comunidade</span></h1>
             <p className="community-section__lead">Compartilhe dicas, roteiros e descobertas. Curta, comente e converse com outros viajantes e moradores.</p>
             <div className="community-hero__actions">
               <a className="community-button community-button--blue" href="#escrever">Contar minha experiência<svg className="community-icon" aria-hidden="true"><use href="#i-pen"></use></svg></a>

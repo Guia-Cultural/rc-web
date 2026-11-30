@@ -19,6 +19,12 @@ export const itinerariesService = {
       body: data,
     });
   },
+  update(id, data) {
+    return apiRequest(`/itineraries/${id}`, {
+      method: "PUT",
+      body: data,
+    });
+  },
   remove(id) {
     return apiRequest(`/itineraries/${id}`, {
       method: "DELETE",

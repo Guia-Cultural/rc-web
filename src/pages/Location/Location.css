@@ -15,6 +15,7 @@
   --body: "Nunito", system-ui, sans-serif;
   --lil: "Nunito", system-ui, sans-serif;
   --shadow: 0 14px 34px rgba(16, 27, 59, .14);
+  --shadow-lg: 0 22px 50px rgba(16, 27, 59, .2);
   --ease: cubic-bezier(.2, .75, .2, 1);
   --r: 24px;
   --r-sm: 16px;
@@ -23,7 +24,18 @@
   background: var(--cream);
   color: var(--navy);
   font-family: var(--body);
-  overflow: clip;
+  overflow-x: clip;
+}
+
+@keyframes divsway {
+  0%, 100% { mask-position: 50% 100%; -webkit-mask-position: 50% 100%; }
+  50% { mask-position: 0% 100%; -webkit-mask-position: 0% 100%; }
+}
+
+.location-page #app .lsec::before {
+  -webkit-mask-size: 112% 100%;
+  mask-size: 112% 100%;
+  animation: divsway 14s ease-in-out infinite;
 }
 
 .location-page .dialog-inner {
@@ -43,46 +55,45 @@
   border-radius: 18px;
 }
 
-.location-page .rate.simple {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-}
-
-.location-page .rate.simple button {
-  border: 0;
-  background: transparent;
-  padding: .15rem;
+.location-page .stars {
+  display: inline-flex;
   color: #c8c8c8;
+  gap: 2px;
 }
 
-.location-page .rate.simple button[aria-pressed="true"],
 .location-page .stars .on {
   color: var(--yellow);
   fill: var(--yellow);
 }
 
-.location-page .stars {
-  display: inline-flex;
-  color: #c8c8c8;
-}
-
-.location-page .demo {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 25;
-  max-width: min(440px, calc(100vw - 2rem));
+.location-page .live.closed .dotp {
+  background: #e8222b;
+  animation-name: pulseR;
 }
 
 .location-page #toTop {
   display: grid;
 }
 
-@media (max-width: 700px) {
-  .location-page .demo {
-    position: relative;
-    inset: auto;
-    margin: 1rem;
+.location-page #toTop .i {
+  rotate: -90deg;
+}
+
+.location-page .wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.location-page .dmore-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-page #app .lsec::before {
+    animation: none !important;
   }
 }

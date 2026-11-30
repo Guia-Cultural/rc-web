@@ -8,13 +8,13 @@
 
 :root {
   --footer-bg: #ffffff;
-  --footer-color-top: #ffcc00;
-  --footer-txt-cta: #111a3a;
-  --footer-txt-title: #000000;
+  --footer-color-top: #FFC107;
+  --footer-txt-cta: #0E1A3D;
+  --footer-txt-title: #0E1A3D;
   --footer-txt-link: #4a4a4a;
-  --footer-txt-link-hover: #000000;
+  --footer-txt-link-hover: #0E1A3D;
   --footer-line-dashed: #f5dc84;
-  --footer-line-vertical: #ffcc00;
+  --footer-line-vertical: #FFC107;
   --footer-social-bg: #101b3a;
   --footer-txt-copyright: #7a8499;
   --footer-shadow: 0 -12px 30px rgba(14, 26, 61, 0.08);
@@ -127,7 +127,7 @@
 .footer__txt-suporte {
   margin: 0 0 14px;
   color: var(--footer-txt-title);
-  font-family: var(--footer-font-nunito);
+  font-family: var(--footer-font-inter);
   font-size: var(--footer-font-size-institucional-suporte);
   font-weight: var(--footer-font-weight-medium);
 }
@@ -136,7 +136,7 @@
   display: block;
   padding: 4px 0;
   color: var(--footer-txt-link);
-  font-family: var(--footer-font-nunito);
+  font-family: var(--footer-font-inter);
   font-size: var(--footer-font-size-link);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
@@ -164,27 +164,24 @@
 }
 
 .footer__rede-social {
-  transition: transform 0.2s ease;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--footer-social-bg);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .footer__rede-social:hover {
   transform: scale(1.12);
-}
-
-.footer__rede-social-icon {
-  width: 48px;
-  height: auto;
+  background: #1455F1;
 }
 
 /* ==========================================================================
    SEÇÃO 5: BLOCO DE BAIXO (DIREITOS AUTORAIS)
    ========================================================================== */
-
-.footer__line-dashed {
-  width: 100%;
-  border-top: 2px dashed var(--footer-line-dashed);
-  margin: .5rem 0 1.2rem;
-}
 
 .footer__link {
   cursor: pointer;
@@ -194,13 +191,13 @@
 }
 
 .footer__container-bottom {
-  padding-bottom: 1.6rem;
+  padding: 0.4rem 0 1.8rem;
 }
 
 .footer__txt-copyright {
   margin: 0;
   color: var(--footer-txt-copyright);
-  font-family: var(--footer-font-nunito);
+  font-family: var(--footer-font-inter);
   font-size: var(--footer-font-size-copyright);
   font-weight: var(--footer-font-weight-semi-bold);
   text-align: center;
@@ -227,10 +224,10 @@
   }
   .footer__contato {
     margin-left: 0;
-    text-align: left;
+    text-align: center;
   }
   .footer__redes-sociais {
-    justify-content: flex-start;
+    justify-content: center;
   }
 
 }

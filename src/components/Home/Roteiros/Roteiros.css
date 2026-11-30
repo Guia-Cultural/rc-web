@@ -23,6 +23,19 @@
   background: #fff;
 }
 
+.roteiros .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.roteiros .section-heading .handwritten-note {
+  margin-left: auto;
+  text-align: right;
+}
+
 .roteiros__actions {
   display: flex;
   gap: .8rem;

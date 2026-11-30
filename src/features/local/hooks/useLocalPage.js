@@ -108,10 +108,20 @@ export default function useLocalPage() {
   const [toast, setToast] = useState("");
   const [reviewSort, setReviewSort] = useState("recentes");
   const [filters, setFilters] = useState({ query: "", state: "", price: "" });
+  const [themeSelection, setThemeSelection] = useState(null);
 
   const showToast = useCallback((message) => {
     setToast(message);
   }, []);
+
+  const activePlaceKey = targetPlaceId ? String(targetPlaceId) : String(currentApiPlace?.id || "");
+  const themeOverride = themeSelection?.placeKey === activePlaceKey ? themeSelection.themeKey : null;
+  const setThemeOverride = useCallback(
+    (themeKey) => {
+      setThemeSelection(themeKey ? { placeKey: activePlaceKey, themeKey } : null);
+    },
+    [activePlaceKey]
+  );
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -123,27 +133,36 @@ export default function useLocalPage() {
     setLoading(true);
     setError("");
     try {
-      const [publicList, catsList] = await Promise.all([
-        placesService.getPublicPlaces(),
-        categoriesService.getAll().catch(() => []),
-      ]);
-      const safeList = Array.isArray(publicList) ? publicList : [];
-      setAllPlaces(safeList);
-      setCategories(Array.isArray(catsList) ? catsList : []);
+      const catsPromise = categoriesService.getAll().catch(() => []);
+      const pagedPromise = placesService
+        .getPagedPlaces({ page: 0, size: 12 })
+        .then((res) => (Array.isArray(res?.content) ? res.content : []))
+        .catch(() => []);
 
-      let selected = null;
       if (targetPlaceId) {
-        selected = await placesService.getById(targetPlaceId);
-      } else if (safeList.length > 0) {
-        selected = safeList[0];
-      }
-      setCurrentApiPlace(selected);
-
-      if (selected?.id) {
-        const fbList = await feedbacksService.getByPlace(selected.id).catch(() => []);
+        // Carrega o local solicitado e suas avaliações diretamente sem bloquear no catálogo
+        const [selected, fbList, catsList, pagedList] = await Promise.all([
+          placesService.getById(targetPlaceId),
+          feedbacksService.getByPlace(targetPlaceId).catch(() => []),
+          catsPromise,
+          pagedPromise,
+        ]);
+        setCurrentApiPlace(selected);
         setReviews(Array.isArray(fbList) ? fbList : []);
+        setCategories(Array.isArray(catsList) ? catsList : []);
+        setAllPlaces(pagedList);
       } else {
-        setReviews([]);
+        const [pagedList, catsList] = await Promise.all([pagedPromise, catsPromise]);
+        setAllPlaces(pagedList);
+        setCategories(Array.isArray(catsList) ? catsList : []);
+        const selected = pagedList[0] || null;
+        setCurrentApiPlace(selected);
+        if (selected?.id) {
+          const fbList = await feedbacksService.getByPlace(selected.id).catch(() => []);
+          setReviews(Array.isArray(fbList) ? fbList : []);
+        } else {
+          setReviews([]);
+        }
       }
     } catch (err) {
       setError(err.message || "Não foi possível carregar os dados do local.");
@@ -170,7 +189,15 @@ export default function useLocalPage() {
       .catch(() => setFavoriteIds([]));
   }, [isAuthenticated]);
 
-  const place = useMemo(() => adaptPlace(currentApiPlace), [currentApiPlace]);
+  const place = useMemo(() => {
+    const base = adaptPlace(currentApiPlace);
+    if (!base || !themeOverride || !themes[themeOverride]) return base;
+    return {
+      ...base,
+      theme: themeOverride,
+      themeObj: themes[themeOverride],
+    };
+  }, [currentApiPlace, themeOverride]);
 
   useEffect(() => {
     if (place?.name) {
@@ -209,26 +236,29 @@ export default function useLocalPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const toggleFavorite = async () => {
-    if (!place?.id) return;
+  const toggleFavoriteById = async (targetId) => {
+    if (!targetId) return;
     if (!isAuthenticated) {
       openModal("entrar");
       return;
     }
+    const alreadyFav = activeFavoriteIds.includes(targetId);
     try {
-      if (isFavorite) {
-        await favoritesService.removeByPlace(place.id);
-        setFavoriteIds((prev) => prev.filter((id) => id !== place.id));
+      if (alreadyFav) {
+        await favoritesService.removeByPlace(targetId);
+        setFavoriteIds((prev) => prev.filter((id) => id !== targetId));
         showToast("Local removido dos favoritos.");
       } else {
-        await favoritesService.add(place.id);
-        setFavoriteIds((prev) => [...prev, place.id]);
+        await favoritesService.add(targetId);
+        setFavoriteIds((prev) => [...prev, targetId]);
         showToast("Local salvo nos favoritos.");
       }
     } catch (err) {
       showToast(err.message || "Erro ao atualizar favoritos.");
     }
   };
+
+  const toggleFavorite = () => toggleFavoriteById(place?.id);
 
   const share = async () => {
     if (!place) return;
@@ -350,7 +380,9 @@ export default function useLocalPage() {
     user,
     isAuthenticated,
     isFavorite,
+    favoriteIds: activeFavoriteIds,
     toggleFavorite,
+    toggleFavoriteById,
     share,
     choosePlace,
     reviews: sortedReviews,
@@ -373,6 +405,8 @@ export default function useLocalPage() {
     visiblePlaces,
     sampleTips: residentTips,
     sampleRoutes: visitorRoutes,
+    themeOverride,
+    setThemeOverride,
     reload: loadCatalogAndPlace,
   };
 }

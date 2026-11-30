@@ -134,7 +134,7 @@ export default function Home() {
   ]);
 
   return (
-    <>
+    <div className="home-page" style={{ overflowX: "clip" }}>
       <IconSprite />
       <main>
         <Hero />
@@ -144,8 +144,11 @@ export default function Home() {
         <Momentos />
         <Blog />
         <Recomendacao />
+        <div className="marquee marquee--blue marquee--reverse" aria-hidden="true">
+          <div className="marquee__track" id="endRib"></div>
+        </div>
       </main>
       <Overlays />
-    </>
+    </div>
   );
 }
