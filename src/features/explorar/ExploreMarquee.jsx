@@ -1,3 +1,4 @@
+import LegacyIcon from "../../components/common/LegacyIcon";
 import { resolveCategoryTheme } from "./exploreHelpers";
 
 const DEFAULT_TAGS = [
@@ -12,7 +13,7 @@ const DEFAULT_TAGS = [
 
 export default function ExploreMarquee({ categories = [] }) {
   const names = categories.length ? categories.map((c) => c.name) : DEFAULT_TAGS;
-  const items = [...names, ...names];
+  const items = [...names, ...names, ...names, ...names];
 
   return (
     <div className="exp-mq" aria-hidden="true">
@@ -20,13 +21,10 @@ export default function ExploreMarquee({ categories = [] }) {
         {items.map((name, idx) => {
           const theme = resolveCategoryTheme(name);
           return (
-            <span
-              className="exp-mq__item"
-              key={`${name}-${idx}`}
-              style={{ "--cat-color": theme.color }}
-            >
-              <i className="exp-mq__dot" />
+            <span className="exp-mq__item" key={`${name}-${idx}`}>
+              <LegacyIcon name={theme.icon} />
               {name}
+              <LegacyIcon name="star" className="exp-mq__sep" />
             </span>
           );
         })}

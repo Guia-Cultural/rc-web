@@ -1,4 +1,5 @@
-import { UF_LIST } from "./exploreHelpers";
+import LegacyIcon from "../../components/common/LegacyIcon";
+import { UF_LIST, UF_NAMES } from "./exploreHelpers";
 import { HERO_WALL_COLUMNS } from "./exploreMedia";
 
 export default function ExploreHero({
@@ -7,15 +8,8 @@ export default function ExploreHero({
   onQueryChange,
   onStateChange,
   onSearchSubmit,
-  heroImages = [],
 }) {
-  const columns = HERO_WALL_COLUMNS.map((fallbackCol, colIdx) => {
-    const merged = fallbackCol.map((fallbackUrl, itemIdx) => {
-      const apiUrl = heroImages[(colIdx * 4 + itemIdx) % Math.max(heroImages.length, 1)];
-      return apiUrl || fallbackUrl;
-    });
-    return [...merged, ...merged];
-  });
+  const columns = HERO_WALL_COLUMNS.map((col) => [...col, ...col]);
 
   return (
     <section className="exp-hero" id="topo" aria-label="Explorar destinos">
@@ -39,18 +33,24 @@ export default function ExploreHero({
 
       <div className="explorar-wrap">
         <div className="exp-hero__copy">
-          <span className="exp-hero__badge">Catálogo Cultural Verificado</span>
+          <span className="exp-hero__badge">
+            <LegacyIcon name="pin" />
+            Catálogo Cultural Verificado
+          </span>
           <h1 className="exp-hero__title">
             Explore o imenso <span className="hl">universo</span> de destinos
           </h1>
           <p className="exp-hero__lead">
-            Descubra museus, parques, patrimônios históricos e atrações reais aprovadas pela equipe Rota Cultural.
+            Escolha um estado, descubra cidades e veja atrações culturais reais aprovadas pela equipe Rota Cultural.
           </p>
 
           <form className="exp-hero__search" role="search" onSubmit={onSearchSubmit}>
+            <span className="exp-hero__search-icon" aria-hidden="true">
+              <LegacyIcon name="search" />
+            </span>
             <input
               type="search"
-              placeholder="Buscar por nome, cidade ou endereço..."
+              placeholder="Destino, cidade ou nome do local..."
               aria-label="Buscar locais culturais"
               value={q}
               onChange={(e) => onQueryChange(e.target.value)}
@@ -63,11 +63,12 @@ export default function ExploreHero({
               <option value="">Todos os estados</option>
               {UF_LIST.map((uf) => (
                 <option key={uf} value={uf}>
-                  {uf}
+                  {UF_NAMES[uf] || uf} ({uf})
                 </option>
               ))}
             </select>
             <button className="exp-btn" type="submit">
+              <LegacyIcon name="search" />
               Buscar
             </button>
           </form>

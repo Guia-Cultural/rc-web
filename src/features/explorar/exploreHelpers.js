@@ -11,13 +11,43 @@ export const UF_LIST = [
   "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
 ];
 
+export const UF_NAMES = {
+  AC: "Acre",
+  AL: "Alagoas",
+  AM: "Amazonas",
+  AP: "Amapá",
+  BA: "Bahia",
+  CE: "Ceará",
+  DF: "Distrito Federal",
+  ES: "Espírito Santo",
+  GO: "Goiás",
+  MA: "Maranhão",
+  MG: "Minas Gerais",
+  MS: "Mato Grosso do Sul",
+  MT: "Mato Grosso",
+  PA: "Pará",
+  PB: "Paraíba",
+  PE: "Pernambuco",
+  PI: "Piauí",
+  PR: "Paraná",
+  RJ: "Rio de Janeiro",
+  RN: "Rio Grande do Norte",
+  RO: "Rondônia",
+  RR: "Roraima",
+  RS: "Rio Grande do Sul",
+  SC: "Santa Catarina",
+  SE: "Sergipe",
+  SP: "São Paulo",
+  TO: "Tocantins",
+};
+
 const CATEGORY_THEMES = {
-  natureza: { key: "natureza", color: "#1EA850", soft: "#E5F6E8", badge: "#7CE39B" },
-  historia: { key: "historia", color: "#D97706", soft: "#FFF3E0", badge: "#FFD166" },
-  praias: { key: "praias", color: "#1F5FD9", soft: "#E6F4FE", badge: "#7DD3FC" },
-  cidades: { key: "cidades", color: "#4F46E5", soft: "#EEF2FF", badge: "#A5B4FC" },
-  aventura: { key: "aventura", color: "#EA580C", soft: "#FFF1E6", badge: "#FDBA74" },
-  gastronomia: { key: "gastronomia", color: "#E11D48", soft: "#FFEBEF", badge: "#FDA4AF" },
+  natureza: { key: "natureza", icon: "mountain", color: "#1EA850", soft: "#E5F6E8", badge: "#7CE39B" },
+  historia: { key: "historia", icon: "landmark", color: "#D97706", soft: "#FFF3E0", badge: "#FFD166" },
+  praias: { key: "praias", icon: "waves", color: "#1F5FD9", soft: "#E6F4FE", badge: "#7DD3FC" },
+  cidades: { key: "cidades", icon: "building", color: "#4F46E5", soft: "#EEF2FF", badge: "#A5B4FC" },
+  aventura: { key: "aventura", icon: "compass", color: "#EA580C", soft: "#FFF1E6", badge: "#FDBA74" },
+  gastronomia: { key: "gastronomia", icon: "home", color: "#E11D48", soft: "#FFEBEF", badge: "#FDA4AF" },
 };
 
 export function resolveCategoryTheme(categoryName = "") {

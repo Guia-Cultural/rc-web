@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
+import LegacyIcon from "../../components/common/LegacyIcon";
 import {
   formatPlacePrice,
   groupPlacesIntoRails,
@@ -7,7 +8,7 @@ import {
 } from "./exploreHelpers";
 import { getPlaceGalleryUrls } from "./exploreMedia";
 
-function PlaceCard({ place, isFav, onToggleFavorite, onInspect, onOpenFull }) {
+function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
   const theme = resolveCategoryTheme(place.categoryName);
   const coverUrl = getPlaceGalleryUrls(place)[0];
 
@@ -15,84 +16,90 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect, onOpenFull }) {
     <article
       className="exp-card"
       style={{ "--c": theme.color, "--cs": theme.soft, "--cb": theme.badge }}
+      onClick={() => onInspect(place)}
     >
       <div className="exp-card__media">
         <img src={coverUrl} alt={place.name} loading="lazy" />
-        <span className="exp-card__tag">{place.categoryName || "Cultural"}</span>
+        <span className="exp-card__tag">
+          <LegacyIcon name={theme.icon} />
+          {place.categoryName || "Cultural"}
+        </span>
         <span
           className={`exp-card__price ${place.price !== "GRATUITO" ? "exp-card__price--paid" : ""}`}
         >
           {formatPlacePrice(place)}
         </span>
+        <button
+          type="button"
+          className={`exp-card__fav ${isFav ? "is-fav" : ""}`}
+          aria-label={isFav ? `Remover ${place.name} dos favoritos` : `Favoritar ${place.name}`}
+          aria-pressed={isFav}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite(place.id);
+          }}
+        >
+          <LegacyIcon name="heart" />
+        </button>
       </div>
 
       <div className="exp-card__body">
         <div className="exp-card__meta">
+          <LegacyIcon name="pin" />
           <span>
             {place.city}, {place.state}
-          </span>
-          <span>
-            ★ {Number(place.averageRating || 0).toFixed(1)} ({place.reviewCount || 0})
           </span>
         </div>
 
         <h3 className="exp-card__title">{place.name}</h3>
         <p className="exp-card__desc">{place.description}</p>
 
-        <div className="exp-card__actions">
+        <footer className="exp-card__footer">
+          <span className="exp-card__rating">
+            <LegacyIcon name="star" />
+            {Number(place.averageRating || 0).toFixed(1)}
+            <small>({place.reviewCount || 0})</small>
+          </span>
           <button
             type="button"
-            className="exp-btn"
-            style={{ padding: "0.48rem 0.95rem", fontSize: "0.86rem" }}
-            onClick={() => onInspect(place)}
+            className="exp-card__more"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInspect(place);
+            }}
           >
-            Visualização rápida
+            Ver mais
+            <LegacyIcon name="arrow" />
           </button>
-          <button
-            type="button"
-            className="exp-btn exp-btn--dark"
-            style={{ padding: "0.48rem 0.95rem", fontSize: "0.86rem" }}
-            onClick={() => onOpenFull(place.id)}
-          >
-            Ver página
-          </button>
-          <button
-            type="button"
-            className="exp-btn exp-btn--ghost"
-            style={{ padding: "0.48rem 0.85rem", fontSize: "0.86rem" }}
-            aria-label={isFav ? `Remover ${place.name} dos favoritos` : `Favoritar ${place.name}`}
-            aria-pressed={isFav}
-            onClick={() => onToggleFavorite(place.id)}
-          >
-            {isFav ? "♥" : "♡"}
-          </button>
-        </div>
+        </footer>
       </div>
     </article>
   );
 }
 
-function CategoryRail({ rail, favoriteIds, onToggleFavorite, onInspect, onOpenFull }) {
+function CategoryRail({ rail, favoriteIds, onToggleFavorite, onInspect }) {
   const trackRef = useRef(null);
 
   const scrollTrack = (direction) => {
-    trackRef.current?.scrollBy({ left: direction * 310, behavior: "smooth" });
+    trackRef.current?.scrollBy({ left: direction * 600, behavior: "smooth" });
   };
 
   return (
     <div className="exp-rail" style={{ "--c": rail.theme.color }}>
       <header className="exp-rail__head">
         <h3>
-          <span className="exp-rail__dot" />
+          <span className="exp-rail__icon" aria-hidden="true">
+            <LegacyIcon name={rail.theme.icon} />
+          </span>
           {rail.name}
           <small>({rail.items.length})</small>
         </h3>
         <div className="exp-rail__arrows">
           <button type="button" aria-label={`Rolar ${rail.name} para esquerda`} onClick={() => scrollTrack(-1)}>
-            ‹
+            <LegacyIcon name="chev-l" />
           </button>
           <button type="button" aria-label={`Rolar ${rail.name} para direita`} onClick={() => scrollTrack(1)}>
-            ›
+            <LegacyIcon name="chev-r" />
           </button>
         </div>
       </header>
@@ -105,7 +112,6 @@ function CategoryRail({ rail, favoriteIds, onToggleFavorite, onInspect, onOpenFu
             isFav={favoriteIds.includes(place.id)}
             onToggleFavorite={onToggleFavorite}
             onInspect={onInspect}
-            onOpenFull={onOpenFull}
           />
         ))}
       </div>
@@ -119,16 +125,18 @@ export default function ExploreCatalog({
   loading,
   error,
   hasActiveFilters,
+  showAllGrid,
   favoriteIds,
+  onToggleGridMode,
   onPageChange,
   onRetry,
   onClearFilters,
   onToggleFavorite,
   onInspect,
-  onOpenFull,
 }) {
-  const showRails = !loading && !error && !hasActiveFilters && pageInfo.number === 0 && places.length > 0;
-  const rails = showRails ? groupPlacesIntoRails(places) : [];
+  const rails = !loading && !error && places.length > 0 ? groupPlacesIntoRails(places) : [];
+  const shouldShowRails =
+    !loading && !error && !hasActiveFilters && pageInfo.number === 0 && !showAllGrid && rails.length > 1;
 
   const totalPages = Math.max(pageInfo.totalPages || 0, 1);
   const currentPage = pageInfo.number || 0;
@@ -138,7 +146,10 @@ export default function ExploreCatalog({
       <div className="explorar-wrap">
         <div className="exp-sh">
           <div>
-            <span className="exp-sh__badge">Destinos Aprovados</span>
+            <span className="exp-sh__badge">
+              <LegacyIcon name="compass" />
+              Destinos Aprovados
+            </span>
             <h2 className="exp-sh__title">
               Um <span className="exp-bx">lugar</span> para <span className="exp-bx exp-bx--green">cada</span>{" "}
               <span className="exp-bx exp-bx--orange">jeito</span> de viajar
@@ -149,6 +160,17 @@ export default function ExploreCatalog({
                 : `${pageInfo.totalElements} ${pageInfo.totalElements === 1 ? "local encontrado" : "locais encontrados"} · página ${currentPage + 1} de ${totalPages}`}
             </p>
           </div>
+
+          {!loading && !error && !hasActiveFilters && pageInfo.number === 0 && rails.length > 1 && (
+            <button
+              type="button"
+              className="exp-btn exp-btn--ghost"
+              onClick={onToggleGridMode}
+            >
+              <LegacyIcon name={shouldShowRails ? "grid" : "layers"} />
+              {shouldShowRails ? "Ver grade completa" : "Ver por categorias"}
+            </button>
+          )}
         </div>
 
         {loading && (
@@ -163,6 +185,7 @@ export default function ExploreCatalog({
             <strong>Erro ao carregar catálogo</strong>
             <p>{error}</p>
             <button type="button" className="exp-btn" onClick={onRetry}>
+              <LegacyIcon name="refresh" />
               Tentar novamente
             </button>
           </div>
@@ -173,6 +196,7 @@ export default function ExploreCatalog({
             <strong>Nenhum local cultural encontrado</strong>
             <p>Tente remover ou alterar alguns filtros para ver mais destinos aprovados.</p>
             <button type="button" className="exp-btn" onClick={onClearFilters}>
+              <LegacyIcon name="x" />
               Limpar filtros
             </button>
           </div>
@@ -180,8 +204,8 @@ export default function ExploreCatalog({
 
         {!loading && !error && places.length > 0 && (
           <>
-            {rails.length > 1 && (
-              <div aria-label="Destaques por categoria nesta página">
+            {shouldShowRails ? (
+              <div aria-label="Trilhos por categoria">
                 {rails.map((rail) => (
                   <CategoryRail
                     key={rail.name}
@@ -189,24 +213,22 @@ export default function ExploreCatalog({
                     favoriteIds={favoriteIds}
                     onToggleFavorite={onToggleFavorite}
                     onInspect={onInspect}
-                    onOpenFull={onOpenFull}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="exp-grid" aria-label="Grade paginada de locais culturais">
+                {places.map((place) => (
+                  <PlaceCard
+                    key={place.id}
+                    place={place}
+                    isFav={favoriteIds.includes(place.id)}
+                    onToggleFavorite={onToggleFavorite}
+                    onInspect={onInspect}
                   />
                 ))}
               </div>
             )}
-
-            <div className="exp-grid" aria-label="Grade paginada de locais culturais">
-              {places.map((place) => (
-                <PlaceCard
-                  key={place.id}
-                  place={place}
-                  isFav={favoriteIds.includes(place.id)}
-                  onToggleFavorite={onToggleFavorite}
-                  onInspect={onInspect}
-                  onOpenFull={onOpenFull}
-                />
-              ))}
-            </div>
 
             {totalPages > 1 && (
               <nav className="exp-pagination" aria-label="Paginação do catálogo">
@@ -216,7 +238,8 @@ export default function ExploreCatalog({
                   disabled={pageInfo.first || currentPage <= 0}
                   onClick={() => onPageChange(currentPage - 1)}
                 >
-                  ← Anterior
+                  <LegacyIcon name="chev-l" />
+                  Anterior
                 </button>
                 <div className="exp-page-nums">
                   {Array.from({ length: totalPages }, (_, index) => (
@@ -237,7 +260,8 @@ export default function ExploreCatalog({
                   disabled={pageInfo.last || currentPage >= totalPages - 1}
                   onClick={() => onPageChange(currentPage + 1)}
                 >
-                  Próxima →
+                  Próxima
+                  <LegacyIcon name="chev-r" />
                 </button>
               </nav>
             )}
@@ -250,7 +274,8 @@ export default function ExploreCatalog({
             <p>Monte um roteiro determinístico com locais reais aprovados e salve na sua conta.</p>
           </div>
           <Link className="exp-btn" to="/roteiros">
-            Criar meu roteiro →
+            Criar meu roteiro
+            <LegacyIcon name="arrow" />
           </Link>
         </div>
       </div>

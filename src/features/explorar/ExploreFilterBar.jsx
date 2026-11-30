@@ -1,10 +1,12 @@
-import { PRICE_LABELS, UF_LIST, resolveCategoryTheme } from "./exploreHelpers";
+import LegacyIcon from "../../components/common/LegacyIcon";
+import { PRICE_LABELS, UF_LIST, UF_NAMES, resolveCategoryTheme } from "./exploreHelpers";
 
 export default function ExploreFilterBar({
   filters,
   sortBy,
   categories,
   hasActiveFilters,
+  totalPages = 1,
   onFilterChange,
   onSortChange,
   onClearFilters,
@@ -17,10 +19,10 @@ export default function ExploreFilterBar({
           value={filters.state}
           onChange={(e) => onFilterChange("state", e.target.value)}
         >
-          <option value="">UF: Todos</option>
+          <option value="">Todos os estados</option>
           {UF_LIST.map((uf) => (
             <option key={uf} value={uf}>
-              {uf}
+              {UF_NAMES[uf] || uf} ({uf})
             </option>
           ))}
         </select>
@@ -41,6 +43,7 @@ export default function ExploreFilterBar({
             aria-pressed={!filters.catId}
             onClick={() => onFilterChange("catId", "")}
           >
+            <LegacyIcon name="sparkles" />
             Todas
           </button>
           {categories.map((cat) => {
@@ -56,6 +59,7 @@ export default function ExploreFilterBar({
                   onFilterChange("catId", String(filters.catId) === String(cat.id) ? "" : String(cat.id))
                 }
               >
+                <LegacyIcon name={theme.icon} />
                 {cat.name}
               </button>
             );
@@ -65,12 +69,13 @@ export default function ExploreFilterBar({
         <button
           type="button"
           className="exp-chip"
-          style={{ "--c": "#2FAE5E" }}
+          style={{ "--c": "#1EA850" }}
           aria-pressed={filters.price === "GRATUITO"}
           onClick={() =>
             onFilterChange("price", filters.price === "GRATUITO" ? "" : "GRATUITO")
           }
         >
+          <LegacyIcon name="check" />
           Só gratuitos
         </button>
 
@@ -88,17 +93,23 @@ export default function ExploreFilterBar({
         </select>
 
         <select
-          aria-label="Ordenar resultados"
+          aria-label={totalPages > 1 ? "Ordenar resultados da página atual" : "Ordenar resultados"}
+          title={
+            totalPages > 1
+              ? "A API pagina sem ordenação global; este seletor ordena apenas a página atual."
+              : "Ordenar resultados"
+          }
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
         >
-          <option value="nota">Melhor avaliados</option>
-          <option value="az">A a Z</option>
-          <option value="free">Gratuitos primeiro</option>
+          <option value="nota">{totalPages > 1 ? "Página: Melhor avaliados" : "Melhor avaliados"}</option>
+          <option value="az">{totalPages > 1 ? "Página: A a Z" : "A a Z"}</option>
+          <option value="free">{totalPages > 1 ? "Página: Gratuitos primeiro" : "Gratuitos primeiro"}</option>
         </select>
 
         {hasActiveFilters && (
           <button type="button" className="exp-btn exp-btn--ghost" onClick={onClearFilters}>
+            <LegacyIcon name="x" />
             Limpar
           </button>
         )}

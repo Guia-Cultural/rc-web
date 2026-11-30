@@ -8,7 +8,6 @@ import ExploreHero from "../../features/explorar/ExploreHero";
 import ExploreMarquee from "../../features/explorar/ExploreMarquee";
 import ExplorePlaceModal from "../../features/explorar/ExplorePlaceModal";
 import { sortExplorarPlaces } from "../../features/explorar/exploreHelpers";
-import { getPlaceGalleryUrls } from "../../features/explorar/exploreMedia";
 import "../../features/explorar/explorar.css";
 import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
@@ -42,12 +41,23 @@ export default function Explorar() {
   });
   const [page, setPage] = useState(0);
   const [sortBy, setSortBy] = useState("nota");
+  const [showAllGrid, setShowAllGrid] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedPlace, setSelectedPlace] = useState(null);
+  const [toast, setToast] = useState("");
 
   // Evita que a resposta de um filtro anterior sobrescreva a consulta atual
   const requestIdRef = useRef(0);
+  const toastTimerRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(""), 2600);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
   useEffect(() => {
     categoriesService
@@ -107,15 +117,6 @@ export default function Explorar() {
 
   const sortedPlaces = useMemo(() => sortExplorarPlaces(places, sortBy), [places, sortBy]);
 
-  const heroImages = useMemo(
-    () =>
-      places
-        .map((p) => getPlaceGalleryUrls(p)[0])
-        .filter(Boolean)
-        .slice(0, 12),
-    [places]
-  );
-
   const hasActiveFilters = Boolean(
     filters.q || filters.catId || filters.city || filters.state || filters.price
   );
@@ -127,6 +128,7 @@ export default function Explorar() {
 
   const clearFilters = () => {
     setPage(0);
+    setShowAllGrid(false);
     setFilters({ q: "", catId: "", city: "", state: "", price: "" });
   };
 
@@ -139,12 +141,14 @@ export default function Explorar() {
       if (favoriteIds.includes(placeId)) {
         await favoritesService.removeByPlace(placeId);
         setFavoriteIds((prev) => prev.filter((id) => id !== placeId));
+        showToast("Removido dos favoritos.");
       } else {
         await favoritesService.add(placeId);
         setFavoriteIds((prev) => [...prev, placeId]);
+        showToast("Salvo nos favoritos!");
       }
     } catch (err) {
-      setError(err.message || "Não foi possível atualizar favoritos.");
+      showToast(err.message || "Não foi possível atualizar favoritos.");
     }
   };
 
@@ -158,7 +162,6 @@ export default function Explorar() {
       <ExploreHero
         q={filters.q}
         state={filters.state}
-        heroImages={heroImages}
         onQueryChange={(val) => handleFilterChange("q", val)}
         onStateChange={(val) => handleFilterChange("state", val)}
         onSearchSubmit={(e) => {
@@ -174,6 +177,7 @@ export default function Explorar() {
         sortBy={sortBy}
         categories={categories}
         hasActiveFilters={hasActiveFilters}
+        totalPages={pageInfo.totalPages}
         onFilterChange={handleFilterChange}
         onSortChange={setSortBy}
         onClearFilters={clearFilters}
@@ -185,7 +189,9 @@ export default function Explorar() {
         loading={loading}
         error={error}
         hasActiveFilters={hasActiveFilters}
+        showAllGrid={showAllGrid}
         favoriteIds={activeFavoriteIds}
+        onToggleGridMode={() => setShowAllGrid((prev) => !prev)}
         onPageChange={(nextPage) => {
           setPage(nextPage);
           document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
@@ -194,7 +200,6 @@ export default function Explorar() {
         onClearFilters={clearFilters}
         onToggleFavorite={handleToggleFavorite}
         onInspect={setSelectedPlace}
-        onOpenFull={handleOpenFull}
       />
 
       <ExplorePlaceModal
@@ -206,7 +211,12 @@ export default function Explorar() {
         onToggleFavorite={handleToggleFavorite}
         onOpenFull={handleOpenFull}
         onOpenAuth={() => openModal("entrar")}
+        onNotify={showToast}
       />
+
+      <div id="gtoast" className={`exp-toast ${toast ? "on" : ""}`} role="status" aria-live="polite">
+        {toast}
+      </div>
     </div>
   );
 }

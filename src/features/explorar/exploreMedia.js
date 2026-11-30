@@ -14,24 +14,37 @@ export const CATEGORY_ILLUSTRATIONS = {
   pet: iaPet,
 };
 
+// Mural fotográfico com 24 imagens estáveis (8 por coluna × 3 colunas) para evitar saltos ao filtrar o catálogo
 export const HERO_WALL_COLUMNS = [
   [
     HOME_IMAGES["hero-natureza"],
     HOME_IMAGES["x-colonial"],
     HOME_IMAGES["hero-praias"],
     HOME_IMAGES["x-river"],
+    HOME_IMAGES["card-natureza"],
+    HOME_IMAGES["x-lake2"],
+    HOME_IMAGES["hero-montanhas"],
+    HOME_IMAGES["x-fall"],
   ],
   [
     HOME_IMAGES["hero-cidades"],
     HOME_IMAGES["x-rio"],
     HOME_IMAGES["hero-aventura"],
     HOME_IMAGES["x-church"],
+    HOME_IMAGES["card-aventura"],
+    HOME_IMAGES["x-hiker"],
+    HOME_IMAGES["card-praias"],
+    HOME_IMAGES["x-plaza"],
   ],
   [
     HOME_IMAGES["hero-historico"],
-    HOME_IMAGES["x-fall"],
+    HOME_IMAGES["x-woman"],
     HOME_IMAGES["hero-amazonia"],
     HOME_IMAGES["x-street"],
+    HOME_IMAGES["card-romanticos"],
+    HOME_IMAGES["card-historico"],
+    HOME_IMAGES["hero-romanticos"],
+    iaComida,
   ],
 ];
 

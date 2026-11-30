@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import LegacyIcon from "../../components/common/LegacyIcon";
 import { feedbacksService } from "../../services/feedbacksService";
 import { formatPlacePrice, resolveCategoryTheme } from "./exploreHelpers";
 import { getPlaceGalleryUrls } from "./exploreMedia";
@@ -12,6 +13,7 @@ export default function ExplorePlaceModal({
   onToggleFavorite,
   onOpenFull,
   onOpenAuth,
+  onNotify,
 }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [reviews, setReviews] = useState([]);
@@ -21,6 +23,7 @@ export default function ExplorePlaceModal({
   const [reviewBusy, setReviewBusy] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
+  const reviewsRef = useRef(null);
 
   useEffect(() => {
     if (!place) return undefined;
@@ -56,6 +59,7 @@ export default function ExplorePlaceModal({
   const photos = getPlaceGalleryUrls(place);
   const safeSlide = slideIndex % photos.length;
   const theme = resolveCategoryTheme(place.categoryName);
+  const isFree = place.price === "GRATUITO";
 
   const handleSubmitReview = async (event) => {
     event.preventDefault();
@@ -75,6 +79,7 @@ export default function ExplorePlaceModal({
       setReviews((prev) => [created, ...prev]);
       setCommentary("");
       setReviewSuccess("Avaliação registrada no banco com sucesso.");
+      onNotify?.("Avaliação publicada!");
     } catch (err) {
       setReviewError(err.message || "Não foi possível publicar sua avaliação.");
     } finally {
@@ -90,13 +95,19 @@ export default function ExplorePlaceModal({
       aria-label={`Detalhes de ${place.name}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="exp-modal" style={{ "--c": theme.color, "--cb": theme.badge }}>
+      <div
+        className="exp-modal"
+        style={{ "--c": theme.color, "--cs": theme.soft, "--cb": theme.badge }}
+      >
         <button type="button" className="exp-modal__close" aria-label="Fechar detalhes" onClick={onClose}>
-          ×
+          <LegacyIcon name="x" />
         </button>
 
         <div className="exp-modal__media">
           <img src={photos[safeSlide]} alt={`${place.name} — foto ${safeSlide + 1}`} />
+          <span className={`exp-modal__price ${!isFree ? "is-paid" : ""}`}>
+            {formatPlacePrice(place)}
+          </span>
           {photos.length > 1 && (
             <div className="exp-modal__nav">
               <button
@@ -104,7 +115,7 @@ export default function ExplorePlaceModal({
                 aria-label="Foto anterior"
                 onClick={() => setSlideIndex((i) => (i - 1 + photos.length) % photos.length)}
               >
-                ‹
+                <LegacyIcon name="chev-l" />
               </button>
               <div className="exp-modal__dots">
                 {photos.map((url, idx) => (
@@ -116,91 +127,123 @@ export default function ExplorePlaceModal({
                 aria-label="Próxima foto"
                 onClick={() => setSlideIndex((i) => (i + 1) % photos.length)}
               >
-                ›
+                <LegacyIcon name="chev-r" />
               </button>
             </div>
           )}
         </div>
 
         <div className="exp-modal__info">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingRight: 42 }}>
-            <span className="exp-sh__badge" style={{ background: theme.badge }}>
+          <div className="exp-modal__badges">
+            <span className="exp-sh__badge exp-modal__cat">
+              <LegacyIcon name={theme.icon} />
               {place.categoryName || "Cultural"}
             </span>
-            <span className="exp-sh__badge" style={{ background: "#fff3c4" }}>
-              ★ {Number(place.averageRating || 0).toFixed(1)} ({place.reviewCount || reviews.length})
-            </span>
-            <span className="exp-sh__badge" style={{ background: "#e5f6e8" }}>
-              {formatPlacePrice(place)}
+            <span className="exp-sh__badge exp-modal__rating">
+              <LegacyIcon name="star" />
+              {Number(place.averageRating || 0).toFixed(1)} ({place.reviewCount || reviews.length})
             </span>
           </div>
 
-          <h2 style={{ margin: 0, fontSize: "clamp(1.5rem, 2.6vw, 2rem)", fontWeight: 900 }}>
-            {place.name}
-          </h2>
-          <div style={{ fontWeight: 800, color: "#ff7a1a" }}>
-            {place.city}, {place.state} {place.country ? `· ${place.country}` : ""}
+          <h2 className="exp-modal__title">{place.name}</h2>
+          <div className="exp-modal__loc">
+            <LegacyIcon name="pin" />
+            <span>
+              {place.city}, {place.state} {place.country ? `· ${place.country}` : ""}
+            </span>
           </div>
-          <p style={{ margin: 0, color: "#3a4561", fontWeight: 600 }}>{place.description}</p>
+          <p className="exp-modal__desc">{place.description}</p>
 
-          <div className="exp-modal__facts">
-            <div>
-              <strong>Endereço:</strong> {place.address || "Consulte na página do local"}
+          <div className="exp-modal__cards">
+            <div className="exp-modal__ib">
+              <small>
+                <LegacyIcon name="dollar" /> Entrada e custo
+              </small>
+              <strong>
+                {formatPlacePrice(place)} {isFree ? "· Acesso livre" : "· Consulte bilheteria"}
+              </strong>
             </div>
-            <div>
-              <strong>Horários:</strong> {place.businessHours || "Não informado"}
+
+            <div className="exp-modal__ib">
+              <small>
+                <LegacyIcon name="clock" /> Horário de funcionamento
+              </small>
+              <strong>{place.businessHours || "Consulte antes de visitar"}</strong>
             </div>
-            {place.contact && (
-              <div>
-                <strong>Contato:</strong> {place.contact}
+
+            <div className="exp-modal__ib">
+              <small>
+                <LegacyIcon name="pin" /> Endereço
+              </small>
+              <strong>{place.address || "Disponível na página completa"}</strong>
+            </div>
+
+            {(place.contact || place.officialWebsite) && (
+              <div className="exp-modal__ib">
+                <small>
+                  <LegacyIcon name="home" /> Informações oficiais
+                </small>
+                <strong>
+                  {place.contact || ""}{" "}
+                  {place.officialWebsite && (
+                    <a href={place.officialWebsite} target="_blank" rel="noopener noreferrer">
+                      Site oficial
+                    </a>
+                  )}
+                </strong>
               </div>
             )}
-            {place.officialWebsite && (
-              <div>
-                <strong>Site oficial:</strong>{" "}
-                <a href={place.officialWebsite} target="_blank" rel="noopener noreferrer">
-                  {place.officialWebsite}
-                </a>
-              </div>
-            )}
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            <button type="button" className="exp-btn" onClick={() => onOpenFull(place.id)}>
-              Ver página completa
+          <div className="exp-modal__cta-stack">
+            <button type="button" className="exp-btn exp-btn--cat" onClick={() => onOpenFull(place.id)}>
+              Ver detalhes do local
+              <LegacyIcon name="arrow" />
             </button>
             <button
               type="button"
-              className="exp-btn exp-btn--dark"
+              className="exp-btn exp-btn--ghost"
+              onClick={() => reviewsRef.current?.scrollIntoView({ behavior: "smooth" })}
+            >
+              <LegacyIcon name="send" />
+              Ver comentários ({reviews.length})
+            </button>
+            <button
+              type="button"
+              className={`exp-btn exp-btn--ghost ${isFav ? "is-fav" : ""}`}
               aria-pressed={isFav}
               onClick={() => onToggleFavorite(place.id)}
             >
-              {isFav ? "♥ Favoritado" : "♡ Favoritar"}
+              <LegacyIcon name="heart" />
+              {isFav ? "Salvo nos favoritos" : "Salvar nos favoritos"}
             </button>
             <Link
               className="exp-btn exp-btn--ghost"
               to={`/roteiros?destino=${encodeURIComponent(place.city || place.name)}`}
               onClick={onClose}
             >
-              Planejar roteiro
+              <LegacyIcon name="map" />
+              Planejar roteiro neste destino
             </Link>
           </div>
 
-          <div className="exp-modal__reviews">
-            <h4 style={{ margin: 0, fontWeight: 900 }}>Avaliações reais ({reviews.length})</h4>
-            {reviewsLoading && <p style={{ margin: 0 }}>Carregando avaliações...</p>}
+          <div className="exp-modal__reviews" ref={reviewsRef}>
+            <h4>Avaliações reais ({reviews.length})</h4>
+            {reviewsLoading && <p>Carregando avaliações...</p>}
             {!reviewsLoading && reviews.length === 0 && (
-              <p style={{ margin: 0, color: "#5b6478", fontWeight: 700 }}>
+              <p className="exp-modal__empty-rev">
                 Este local ainda não possui avaliações. Seja o primeiro a opinar!
               </p>
             )}
-            {reviews.slice(0, 4).map((rev) => (
+            {reviews.map((rev) => (
               <div className="exp-review-item" key={rev.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
+                <div className="exp-review-item__head">
                   <span>{rev.userName || "Viajante"}</span>
-                  <span>★ {Number(rev.assessment || 0).toFixed(1)}</span>
+                  <span>
+                    <LegacyIcon name="star" /> {Number(rev.assessment || 0).toFixed(1)}
+                  </span>
                 </div>
-                {rev.commentary && <p style={{ margin: "4px 0 0" }}>{rev.commentary}</p>}
+                {rev.commentary && <p>{rev.commentary}</p>}
               </div>
             ))}
 
