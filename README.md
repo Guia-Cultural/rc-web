@@ -58,13 +58,8 @@ VITE_API_URL=http://localhost:8081
 | `npm run dev` | Inicia o servidor de desenvolvimento Vite (padrão `http://localhost:5173`) |
 | `npm run build` | Gera o build de produção em `dist/` |
 | `npm run preview` | Sobe preview local do build gerado |
-| `npm run lint` | Executa análise estática ESLint em todo o projeto (incluindo `scripts/` e `tests/`) |
+| `npm run lint` | Executa análise estática ESLint em todo o projeto (`src/` e `tests/`) |
 | `npm test` | Executa os testes unitários em `tests/frontend-utils.test.mjs` |
-| `npm run test:e2e` | Executa a suíte E2E, responsividade (`scrollWidth`/`visualViewport`/7 abas do Admin) e acessibilidade contra a API local |
-| `npm run screenshots:capture` | Gera capturas reproduzíveis Desktop/Tablet/Mobile em `docs/screenshots/etapa2-after/` |
-| `npm run verify:preview` | Executa inspeção somente leitura em URL de Preview da Vercel |
-
-Consulte [docs/TESTING_AND_QA.md](./docs/TESTING_AND_QA.md) para configuração das variáveis de ambiente de teste (`E2E_*`, sem credenciais versionadas) e detalhes de limitações conhecidas, e [docs/VISUAL_FIDELITY_AUDIT.md](./docs/VISUAL_FIDELITY_AUDIT.md) para a matriz completa de fidelidade visual.
 
 ---
 
@@ -112,4 +107,4 @@ Quando o backend `rc-service` sobe com o `DataInitializer` ativo, estão dispon�
 
 - **Concluído no MVP:** Autenticação JWT real, modais de login/cadastro/conta, exploração de locais via API com filtros, detalhes/galeria/upload de imagens (com retentativa sem duplicar local), pré-visualização de fotos pendentes no `/admin`, favoritos persistidos, 1 avaliação editável por usuário/local, criação de viagens (até 30 dias), recomendações determinísticas, geração/salvamento/reabertura de roteiros e `vercel.json` para SPA.
 - **Conteúdo demonstrativo preservado (fora do CRUD transacional):** Artigos editoriais e discussões da página `/comunidade` (`Community`) e fotos estáticas complementares da Home (`Momentos` / `Blog`), claramente sinalizados como demonstrativos.
-- **Deploy Vercel:** Preparado via `../deploy/vercel-deploy.ps1` aguardando URL final da API no Azure e autorização de publicação.
+- **Deploy Vercel:** Configurado com `vercel.json` para rewrite SPA em produção e Preview.
