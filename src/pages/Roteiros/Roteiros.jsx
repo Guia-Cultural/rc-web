@@ -1,65 +1,328 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import LegacyIcon from "../../components/common/LegacyIcon";
 import { BudgetStep, GenerateStep } from "../../features/roteiros/components/BudgetGenerateSteps";
 import DestinationStep from "../../features/roteiros/components/DestinationStep";
 import DetailModal from "../../features/roteiros/components/DetailModal";
 import { FoodStep, StayStep, TransportStep } from "../../features/roteiros/components/FoodStayTransportSteps";
 import ItineraryResults from "../../features/roteiros/components/ItineraryResults";
-import { AttractionsStep, ProfileStep } from "../../features/roteiros/components/ProfileAttractionsSteps";
-import RoteirosHero from "../../features/roteiros/components/RoteirosHero";
+import {
+  AttractionsStep,
+  ProfileStep,
+  StyleStep,
+} from "../../features/roteiros/components/ProfileAttractionsSteps";
+import RoteiroScene from "../../features/roteiros/components/RoteiroScene";
+import { buildDividerMaskUrl, getRegionForUf } from "../../features/roteiros/data/brazilMapData";
 import { roteiroThemes } from "../../features/roteiros/data/roteiroData";
 import useItineraryBuilder from "../../features/roteiros/hooks/useItineraryBuilder";
 import { useAuth } from "../../context/AuthContext";
 import useRevealOnScroll from "../../hooks/useRevealOnScroll";
 import "./Roteiros.css";
 
+const WIZARD_STEPS = [
+  { key: "mapa", title: "Destino" },
+  { key: "estilo", title: "Estilo" },
+  { key: "quem", title: "Perfil e datas" },
+  { key: "atr", title: "Atrações" },
+  { key: "comer", title: "Comida" },
+  { key: "dormir", title: "Hospedagem" },
+  { key: "mover", title: "Transporte" },
+  { key: "grana", title: "Orçamento" },
+  { key: "fim", title: "Revisão" },
+];
+
 export default function Roteiros() {
   const [themeKey, setThemeKey] = useState("neutro");
+  const [stepIndex, setStepIndex] = useState(0);
   const [detail, setDetail] = useState(null);
   const rootRef = useRef(null);
   const { isAuthenticated } = useAuth();
   const builder = useItineraryBuilder();
-  const theme = roteiroThemes[themeKey];
+  const theme = roteiroThemes[themeKey] || roteiroThemes.neutro;
 
   useRevealOnScroll(
     rootRef,
-    `${themeKey}-${builder.generated}-${builder.filteredAttractions.length}-${builder.activeDay}`
+    `${themeKey}-${stepIndex}-${builder.generated}-${builder.filteredAttractions.length}-${builder.activeDay}`
   );
 
-  const style = {
-    "--t": theme.color,
-    "--td": theme.dark,
-    "--ts": theme.soft,
-    "--tb": theme.background,
-    "--tx": theme.accent,
-    "--tc": theme.contrast,
-    "--tm": theme.text,
-    "--hi": theme.color,
-    "--hit": theme.text,
-    "--hg": `linear-gradient(135deg, ${theme.dark}, ${theme.accent})`,
+  const activeRegion =
+    stepIndex === 0 && builder.form.state ? getRegionForUf(builder.form.state) : null;
+
+  const handleThemeChange = (nextThemeKey, event) => {
+    const resolved = roteiroThemes[nextThemeKey] ? nextThemeKey : "neutro";
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && event?.clientX && event?.clientY && typeof document !== "undefined") {
+      const wipe = document.createElement("div");
+      wipe.className = "wipe";
+      wipe.style.background = roteiroThemes[resolved].color;
+      document.body.appendChild(wipe);
+      const x = event.clientX;
+      const y = event.clientY;
+      wipe.animate(
+        [
+          { clipPath: `circle(0 at ${x}px ${y}px)` },
+          { clipPath: `circle(150% at ${x}px ${y}px)` },
+        ],
+        { duration: 550, easing: "cubic-bezier(.2,.75,.2,1)", fill: "forwards" }
+      );
+      window.setTimeout(() => setThemeKey(resolved), 360);
+      window.setTimeout(() => {
+        wipe.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).onfinish =
+          () => wipe.remove();
+      }, 560);
+    } else {
+      setThemeKey(resolved);
+    }
+  };
+
+  const style = useMemo(
+    () => ({
+      "--t": theme.color,
+      "--td": theme.dark,
+      "--ts": theme.soft,
+      "--tb": theme.background,
+      "--tx": theme.accent,
+      "--tc": theme.contrast,
+      "--tm": theme.text,
+      "--hi": theme.hi || theme.color,
+      "--hit": theme.hit || theme.text,
+      "--hg": theme.hg || `linear-gradient(135deg, ${theme.dark}, ${theme.accent})`,
+      "--pat": theme.pat || "none",
+      "--div": buildDividerMaskUrl(theme.div),
+    }),
+    [theme]
+  );
+
+  const recapChips = [
+    builder.form.destination ? ["pin", builder.form.destination] : null,
+    themeKey !== "neutro" ? [theme.icon, theme.label] : null,
+    builder.form.pace ? ["compass", builder.form.pace] : null,
+    builder.form.group
+      ? ["users", `${builder.form.group} · ${builder.form.days} ${builder.form.days === 1 ? "dia" : "dias"}`]
+      : null,
+    builder.totals.perPerson > 0
+      ? ["dollar", `R$ ${Math.round(builder.totals.perPerson).toLocaleString("pt-BR")} / pessoa`]
+      : null,
+  ].filter(Boolean);
+
+  const stepMeta = WIZARD_STEPS[stepIndex] || WIZARD_STEPS[0];
+  const isLastStep = stepIndex >= WIZARD_STEPS.length - 1;
+  const stepHasValue = {
+    mapa: Boolean(builder.form.destination),
+    estilo: themeKey !== "neutro",
+    quem: Boolean(builder.form.group && builder.form.days),
+    atr: builder.form.categoryIds.length > 0 || builder.form.attractions.length > 0,
+    comer: builder.form.meals.length > 0 || builder.form.food.length > 0,
+    dormir: Boolean(builder.form.stay),
+    mover: builder.form.transports.length > 0,
+    grana: builder.totals.perPerson > 0,
+    fim: true,
+  }[stepMeta.key];
+
+  const handleGoToStep = (nextIdx) => {
+    const clamped = Math.max(0, Math.min(WIZARD_STEPS.length - 1, nextIdx));
+    setStepIndex(clamped);
+    document.querySelector("#topo")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <div className="roteiros-page js" id="app" data-tema={themeKey} style={style} ref={rootRef}>
       <i className="pbar" />
+
       <div id="wiz">
-        <RoteirosHero themeKey={themeKey} onTheme={setThemeKey} />
+        <section
+          className="rhero"
+          id="topo"
+          aria-label="Montar roteiro"
+          data-reg={activeRegion || undefined}
+        >
+          <div className="fx" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, index) => (
+              <span
+                className="pt"
+                key={index}
+                style={{
+                  "--x": `${index * 7}%`,
+                  "--del": `${-index}s`,
+                  "--dur": "11s",
+                  "--s": `${10 + (index % 3) * 4}px`,
+                  "--pc": "#fff",
+                  "--sw": `${(index % 2 ? 1 : -1) * 45}px`,
+                  "--an": "rise",
+                }}
+              >
+                <svg viewBox="0 0 24 24">
+                  <use href="#p-star" />
+                </svg>
+              </span>
+            ))}
+          </div>
+          <RoteiroScene id="scene" sceneKey={activeRegion || themeKey} />
+          <LegacyIcon name={theme.icon} className="bigico" />
+
+          <div className="wrap">
+            <div className="wz-top">
+              <div className="wz-row">
+                <nav className="crumbs" aria-label="Você está em">
+                  <Link to="/">Home</Link>
+                  <LegacyIcon name="chev-r" />
+                  <Link to="/explorar">Explorar</Link>
+                  <LegacyIcon name="chev-r" />
+                  <span>Roteiros</span>
+                </nav>
+                <span className="wz-cnt">
+                  Passo {stepIndex + 1} de {WIZARD_STEPS.length} · {stepMeta.title}
+                </span>
+              </div>
+
+              <div className="wz-bar" aria-hidden="true">
+                <i style={{ width: `${((stepIndex + 1) / WIZARD_STEPS.length) * 100}%` }} />
+              </div>
+
+              <div className="wz-tabs" role="tablist" aria-label="Etapas do roteiro">
+                {WIZARD_STEPS.map((st, idx) => (
+                  <button
+                    key={st.key}
+                    type="button"
+                    className="wz-tab"
+                    aria-current={idx === stepIndex ? "step" : undefined}
+                    onClick={() => handleGoToStep(idx)}
+                  >
+                    {idx + 1}. {st.title}
+                  </button>
+                ))}
+              </div>
+
+              {recapChips.length > 0 && (
+                <div className="recap" aria-live="polite">
+                  {recapChips.map(([icon, text]) => (
+                    <span key={`${icon}-${text}`}>
+                      <LegacyIcon name={icon} />
+                      {text}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="wz-stage">
+              <DestinationStep
+                form={builder.form}
+                update={builder.update}
+                themeKey={themeKey}
+                availableCities={builder.availableCities}
+                hidden={stepIndex !== 0}
+              />
+              <StyleStep
+                themeKey={themeKey}
+                onTheme={handleThemeChange}
+                hidden={stepIndex !== 1}
+              />
+              <ProfileStep
+                form={builder.form}
+                update={builder.update}
+                hidden={stepIndex !== 2}
+              />
+              <AttractionsStep
+                form={builder.form}
+                categories={builder.categories}
+                places={builder.filteredAttractions}
+                loading={builder.loadingCatalog}
+                update={builder.update}
+                toggle={builder.toggle}
+                onDetail={setDetail}
+                hidden={stepIndex !== 3}
+              />
+              <FoodStep
+                form={builder.form}
+                toggle={builder.toggle}
+                hidden={stepIndex !== 4}
+              />
+              <StayStep
+                form={builder.form}
+                update={builder.update}
+                onDetail={setDetail}
+                hidden={stepIndex !== 5}
+              />
+              <TransportStep
+                form={builder.form}
+                toggle={builder.toggle}
+                hidden={stepIndex !== 6}
+              />
+              <BudgetStep
+                form={builder.form}
+                update={builder.update}
+                totals={builder.totals}
+                groupCount={builder.groupCount}
+                hidden={stepIndex !== 7}
+              />
+              <GenerateStep
+                form={builder.form}
+                totals={builder.totals}
+                error={builder.error}
+                submitting={builder.submitting}
+                isAuthenticated={isAuthenticated}
+                onGenerate={builder.generate}
+                onReset={() => {
+                  builder.reset();
+                  setThemeKey("neutro");
+                  setStepIndex(0);
+                }}
+                hidden={stepIndex !== 8}
+              />
+            </div>
+
+            <div className="wz-nav">
+              {stepIndex > 0 ? (
+                <button
+                  className="btn line"
+                  type="button"
+                  onClick={() => handleGoToStep(stepIndex - 1)}
+                >
+                  <LegacyIcon name="chev-l" />
+                  Voltar
+                </button>
+              ) : (
+                <span />
+              )}
+              {!isLastStep ? (
+                <button
+                  className="btn"
+                  type="button"
+                  disabled={stepIndex === 0 && !builder.form.destination}
+                  onClick={() => handleGoToStep(stepIndex + 1)}
+                >
+                  {stepHasValue ? "Continuar" : "Pular"}
+                  <LegacyIcon name="arrow" />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="rib" aria-hidden="true">
+            <div className="trk">
+              {[...theme.ribbon, ...theme.ribbon, ...theme.ribbon].map((word, idx) => (
+                <span key={`${word}-${idx}`}>{word}</span>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {isAuthenticated && builder.savedTrips.length > 0 && (
           <section className="lsec" id="meus-roteiros-salvos">
             <div className="wrap">
-              <div className="lcard" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }}>
+              <div className="lcard saved-trips-card">
+                <div className="saved-trips-head">
                   <div>
                     <span className="badge">Salvos no banco (Trip + Itinerary)</span>
-                    <h2 style={{ margin: "6px 0 0", fontSize: "1.35rem" }}>Meus roteiros anteriores</h2>
+                    <h2>Meus roteiros anteriores</h2>
                   </div>
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <div className="saved-trips-list">
                   {builder.savedTrips.map((trip) => (
-                    <div
-                      key={trip.id}
-                      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-                    >
+                    <div className="saved-trip-pill" key={trip.id}>
                       <button
                         type="button"
                         className="cp"
@@ -73,7 +336,11 @@ export default function Roteiros() {
                         className="btn ghost xs"
                         aria-label={`Excluir viagem ${trip.destination}`}
                         onClick={() => {
-                          if (window.confirm(`Excluir a viagem "${trip.destination}" e todas as paradas salvas?`)) {
+                          if (
+                            window.confirm(
+                              `Excluir a viagem "${trip.destination}" e todas as paradas salvas?`
+                            )
+                          ) {
                             builder.deleteSavedTrip(trip.id);
                           }
                         }}
@@ -87,53 +354,24 @@ export default function Roteiros() {
             </div>
           </section>
         )}
-
-        <DestinationStep
-          form={builder.form}
-          update={builder.update}
-          themeKey={themeKey}
-          availableCities={builder.availableCities}
-        />
-        <ProfileStep form={builder.form} update={builder.update} />
-        <AttractionsStep
-          form={builder.form}
-          categories={builder.categories}
-          places={builder.filteredAttractions}
-          loading={builder.loadingCatalog}
-          update={builder.update}
-          toggle={builder.toggle}
-          onDetail={setDetail}
-        />
-        <FoodStep form={builder.form} toggle={builder.toggle} />
-        <StayStep form={builder.form} update={builder.update} onDetail={setDetail} />
-        <TransportStep form={builder.form} toggle={builder.toggle} />
-        <BudgetStep
-          form={builder.form}
-          update={builder.update}
-          totals={builder.totals}
-          groupCount={builder.groupCount}
-        />
-        <GenerateStep
-          form={builder.form}
-          error={builder.error}
-          submitting={builder.submitting}
-          isAuthenticated={isAuthenticated}
-          onGenerate={builder.generate}
-          onReset={builder.reset}
-        />
       </div>
 
       {builder.generated ? (
         <ItineraryResults
           form={builder.form}
           theme={theme}
+          themeKey={themeKey}
           totals={builder.totals}
           itinerary={builder.itinerary}
           activeTrip={builder.activeTrip}
           activeDay={builder.activeDay}
           onDay={builder.setActiveDay}
-          onEdit={() => document.querySelector("#destino")?.scrollIntoView({ behavior: "smooth" })}
+          onEdit={() => {
+            setStepIndex(0);
+            document.querySelector("#topo")?.scrollIntoView({ behavior: "smooth" });
+          }}
           onCopy={builder.copySummary}
+          onDetail={setDetail}
           isPreviewMode={builder.isPreviewMode}
           recommendationInfo={builder.recommendationInfo}
           onPromptLogin={builder.promptLoginToSave}
@@ -170,12 +408,12 @@ export default function Roteiros() {
             }}
           />
         </span>
-        <a className="btn sm" href="#gerar">
+        <button className="btn sm" type="button" onClick={() => handleGoToStep(8)}>
           Gerar
-        </a>
+        </button>
       </div>
 
-      <div className={`rtoast ${builder.toast ? "show" : ""}`} role="status">
+      <div className={`rtoast ${builder.toast ? "on show" : ""}`} role="status">
         {builder.toast}
       </div>
     </div>

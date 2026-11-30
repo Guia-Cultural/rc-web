@@ -1,22 +1,79 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { STAY_OPTIONS_BY_TYPE } from "../data/brazilMapData";
 import { roteiroImage } from "../data/images";
 import { stays } from "../data/roteiroData";
+import { GuideIllustration } from "./RoteiroGuideIllustrations";
+import RoteiroScene from "./RoteiroScene";
 import StepHeader from "./StepHeader";
 
 const brl = (value) => `R$ ${Math.round(Number(value || 0)).toLocaleString("pt-BR")}`;
 
-function resolvePeriodLabel(hour) {
-  if (hour < 12) return "Manhã";
-  if (hour < 17) return "Tarde";
-  if (hour < 19) return "Fim de tarde";
-  return "Noite";
+const VOUCHERS = ["VR", "VA", "Pix", "Cartão"];
+const GUIDE_MARKETS = [
+  { name: "Mercado Central", hours: "07:00–22:00", meters: 320, accepts: ["VR", "VA", "Pix", "Cartão"] },
+  { name: "Empório do Bairro", hours: "08:00–21:00", meters: 580, accepts: ["VA", "Pix", "Cartão"] },
+  { name: "Minimercado 24h", hours: "24 horas", meters: 890, accepts: ["Pix", "Cartão"] },
+];
+
+const THEME_TIPS = {
+  aventura: "Leia as regras de segurança de cada atividade e confirme clima e calçados adequados.",
+  historia: "Chegue cedo aos museus e centros históricos: alguns fecham para manutenção às segundas.",
+  cidades: "Combine metrô ou aplicativo nos horários de pico e concentre passeios por região.",
+  natureza: "Leve água, protetor solar e confira a previsão de chuvas antes de trilhas ou cachoeiras.",
+  trilhas: "Avise alguém sobre o trajeto escolhido e inicie trilhas longas ainda pela manhã.",
+  praias: "Verifique a tábua de marés e priorize protetor biodegradável em áreas preservadas.",
+  romanticos: "Reserve restaurantes concorridos com antecedência para o pôr do sol ou jantar.",
+  gastronomia: "Prove pratos em mercados municipais pela manhã e feiras de rua no fim de tarde.",
+  festas: "Confirme horários de abertura dos portões e combine o retorno antes da saída.",
+  bemestar: "Equilibre poucas paradas por dia para aproveitar cada espaço sem correria.",
+  neutro: "Confirme horários de funcionamento em feriados nos canais oficiais dos locais.",
+};
+
+function parseMinutesWindow(hoursStr = "") {
+  const match = String(hoursStr).match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/);
+  if (!match) return [9 * 60, 18 * 60];
+  const a = Number(match[1]) * 60 + Number(match[2]);
+  const bRaw = Number(match[3]) * 60 + Number(match[4]);
+  const b = bRaw <= a ? bRaw + 1440 : bRaw;
+  return [a, b];
+}
+
+function formatClockHHMM(totalMinutes) {
+  const wrapped = ((Math.round(totalMinutes) % 1440) + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function formatStartsIn(diffMinutes) {
+  const h = Math.floor(diffMinutes / 60);
+  const m = diffMinutes % 60;
+  return h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m} min`;
+}
+
+function buildCatmullRomPath(pts) {
+  if (!pts.length) return "";
+  let d = `M${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i += 1) {
+    const a = pts[i - 1] || pts[i];
+    const b = pts[i];
+    const c = pts[i + 1];
+    const e = pts[i + 2] || c;
+    const cp1x = (b.x + (c.x - a.x) / 6).toFixed(1);
+    const cp1y = (b.y + (c.y - a.y) / 6).toFixed(1);
+    const cp2x = (c.x - (e.x - b.x) / 6).toFixed(1);
+    const cp2y = (c.y - (e.y - b.y) / 6).toFixed(1);
+    d += `C${cp1x} ${cp1y} ${cp2x} ${cp2y} ${c.x} ${c.y}`;
+  }
+  return d;
 }
 
 export default function ItineraryResults({
   form,
   theme,
+  themeKey = "neutro",
   totals,
   itinerary,
   activeTrip,
@@ -24,6 +81,7 @@ export default function ItineraryResults({
   onDay,
   onEdit,
   onCopy,
+  onDetail,
   isPreviewMode,
   recommendationInfo,
   onPromptLogin,
@@ -31,7 +89,7 @@ export default function ItineraryResults({
   onDeleteItem,
 }) {
   const navigate = useNavigate();
-  const stay = stays.find((item) => item.id === form.stay);
+  const rootRef = useRef(null);
   const active = itinerary[activeDay] || itinerary[0] || { day: 1, dateLabel: "Dia 1", items: [] };
 
   const [editingId, setEditingId] = useState(null);
@@ -42,29 +100,129 @@ export default function ItineraryResults({
 
   const [simPlaying, setSimPlaying] = useState(false);
   const [simIndex, setSimIndex] = useState(0);
-  const [clockHour, setClockHour] = useState(10);
+  const [selectedStopIdx, setSelectedStopIdx] = useState(0);
+
+  const [clockMinutes, setClockMinutes] = useState(() => {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  });
+  const [clockLive, setClockLive] = useState(true);
   const [clockPlaying, setClockPlaying] = useState(false);
 
-  const itemsCount = active.items.length;
+  const [selectedVouchers, setSelectedVouchers] = useState([]);
+  const [activeNavSection, setActiveNavSection] = useState("#rcustos");
+
+  const stayTypeMeta = stays.find((item) => item.id === form.stay) || stays[1];
+  const stayOptions = useMemo(
+    () => STAY_OPTIONS_BY_TYPE[stayTypeMeta.id] || [],
+    [stayTypeMeta.id]
+  );
+  const chosenStay = useMemo(
+    () =>
+      stayOptions.find((o) => o.id === form.stayOptionName) ||
+      stayOptions[0] || {
+        name: `${stayTypeMeta.name} Centro`,
+        price: stayTypeMeta.price,
+        neighborhood: "Centro",
+      },
+    [form.stayOptionName, stayOptions, stayTypeMeta.name, stayTypeMeta.price]
+  );
+
+  const totalStopsCount = useMemo(
+    () => itinerary.reduce((acc, day) => acc + day.items.length, 0),
+    [itinerary]
+  );
+
+  // Build map stops: Hospedagem + active day items
+  const mapStops = useMemo(() => {
+    const cityTag = (form.destination || "Destino").split(/–|-|,/)[0].trim();
+    const dayItems = active.items || [];
+    const list = [
+      {
+        name: chosenStay.name,
+        kind: "Hospedagem",
+        hours: "Saída do dia",
+        timeLabel: "08:30",
+        color: "#0F172A",
+        isHome: true,
+        city: cityTag,
+        description: stayTypeMeta.description,
+        image: stayTypeMeta.image,
+      },
+      ...dayItems.slice(0, 9).map((item, idx) => ({
+        name: item.name,
+        kind: item.group || "Atração",
+        hours: item.hours,
+        timeLabel: String(item.hours || "").split(/[–-]/)[0] || `${9 + idx * 2}:00`,
+        color: theme.accent || "#0B5BFF",
+        priceLabel: item.priceLabel,
+        description: item.description || "Parada real selecionada no catálogo do Rota Cultural.",
+        locId: item.locId,
+      })),
+    ];
+
+    const n = list.length;
+    return list.map((stop, i) => {
+      const t = n > 1 ? i / (n - 1) : 0.5;
+      const x = Math.round(74 + t * 492);
+      const y = Math.round(i % 2 === 0 ? 100 + ((i * 29) % 55) : 250 + ((i * 23) % 55));
+      return { ...stop, x, y };
+    });
+  }, [active.items, chosenStay.name, form.destination, stayTypeMeta.description, stayTypeMeta.image, theme.accent]);
+
+  const routePathD = useMemo(() => buildCatmullRomPath(mapStops), [mapStops]);
 
   useEffect(() => {
-    if (!simPlaying || itemsCount <= 1) return undefined;
+    if (!simPlaying || mapStops.length <= 1) return undefined;
     const timer = window.setInterval(() => {
-      setSimIndex((prev) => (prev + 1) % itemsCount);
-    }, 1600);
+      setSimIndex((prev) => {
+        const next = prev + 1;
+        if (next >= mapStops.length) {
+          setSimPlaying(false);
+          return prev;
+        }
+        setSelectedStopIdx(next);
+        return next;
+      });
+    }, 1400);
     return () => window.clearInterval(timer);
-  }, [itemsCount, simPlaying]);
+  }, [mapStops.length, simPlaying]);
 
   useEffect(() => {
     if (!clockPlaying) return undefined;
     const timer = window.setInterval(() => {
-      setClockHour((prev) => (prev >= 22 ? 6 : prev + 1));
-    }, 900);
+      setClockMinutes((prev) => {
+        const next = prev + 30;
+        if (next >= 23 * 60) {
+          setClockPlaying(false);
+          return 23 * 60;
+        }
+        return next;
+      });
+    }, 450);
     return () => window.clearInterval(timer);
   }, [clockPlaying]);
 
-  const safeSimIndex = itemsCount ? simIndex % itemsCount : 0;
-  const activePeriod = resolvePeriodLabel(clockHour);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") return undefined;
+    const sections = root.querySelectorAll("section[id]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveNavSection(`#${entry.target.id}`);
+          }
+        });
+      },
+      { rootMargin: "-25% 0px -60% 0px" }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, [itinerary]);
+
+  const safeSimIndex = mapStops.length ? Math.min(simIndex, mapStops.length - 1) : 0;
+  const currentTravelerStop = mapStops[safeSimIndex] || mapStops[0];
 
   const startEditItem = (item) => {
     setEditingId(item.id);
@@ -105,19 +263,94 @@ export default function ItineraryResults({
     }
   };
 
+  // Clock timeline windows from active day's real places
+  const clockWindows = useMemo(
+    () =>
+      active.items.map((item) => {
+        const [a, b] = parseMinutesWindow(item.hours);
+        return {
+          id: item.id || item.name,
+          name: item.name,
+          hours: item.hours,
+          startMin: a,
+          endMin: b,
+          color: theme.accent || "#0B5BFF",
+        };
+      }),
+    [active.items, theme.accent]
+  );
+
+  const currentActivity = clockWindows.find(
+    (w) =>
+      (clockMinutes >= w.startMin && clockMinutes < w.endMin) ||
+      (w.endMin > 1440 && clockMinutes + 1440 >= w.startMin && clockMinutes + 1440 < w.endMin)
+  );
+  const nextActivity = clockWindows
+    .filter((w) => w.startMin > clockMinutes)
+    .sort((a, b) => a.startMin - b.startMin)[0];
+
+  const stayEstimated = Number(chosenStay.price || 0) * Math.max(1, form.days);
+  const choicesEstimate = totals.perPerson > 0 ? totals.perPerson : stayEstimated;
+  const budgetDiff = totals.perPerson - choicesEstimate;
+
+  const destinationTitle = (form.destination || "Seu destino").split(/–|-|,/)[0].trim();
+  const ribbonItems = theme.ribbon || ["Planeje", "Explore", "Viva", "Compartilhe"];
+  const filteredMarkets = GUIDE_MARKETS.filter((m) =>
+    selectedVouchers.every((v) => m.accepts.includes(v))
+  );
+
+  const navItems = [
+    ["#rcustos", "dollar", "Custos"],
+    ["#rficar", "r-bed", "Hospedagem"],
+    ["#rdias", "calendar", "Dia a dia"],
+    ["#rmapa", "map", "Mapa"],
+    ["#rhor", "clock", "Horários"],
+    ["#rdesl", "r-bus", "Transporte"],
+    ["#rguia", "shield", "Guia local"],
+  ];
+
   return (
-    <div id="resultado">
+    <div id="resultado" ref={rootRef}>
       <section className="rhero res" aria-label="Seu roteiro">
-        <i className="blob b1" />
-        <i className="blob b2" />
+        <div className="fx" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, index) => (
+            <span
+              className="pt"
+              key={index}
+              style={{
+                "--x": `${(index * 8.5) % 100}%`,
+                "--s": `${10 + (index % 3) * 4}px`,
+                "--pc": "#fff",
+                "--sw": `${((index % 2 ? 1 : -1) * 40)}px`,
+                "--dur": "12s",
+                "--del": `${-index}s`,
+                "--an": "rise",
+              }}
+            >
+              <svg viewBox="0 0 24 24">
+                <use href="#p-star" />
+              </svg>
+            </span>
+          ))}
+        </div>
+        <RoteiroScene id="scene2" sceneKey={themeKey} />
         <div className="wrap rh-in">
           <div className="rh-tx">
-            <p className="kick">{isPreviewMode ? "prévia do plano para" : "seu roteiro salvo para"}</p>
-            <h1 className="lh1">{form.destination}</h1>
+            <p className="kick">
+              {isPreviewMode ? `prévia do plano · ${theme.adjective}` : `roteiro salvo · ${theme.adjective}`}
+            </p>
+            <h1 className="lh1">
+              {destinationTitle}, do seu <em>jeito</em>
+            </h1>
             <p className="ltag">
-              {form.days} dias ({form.startDate} a {form.endDate}) • {recommendationInfo}
+              {form.days} {form.days === 1 ? "dia" : "dias"} ({form.startDate} a {form.endDate}) ·{" "}
+              {recommendationInfo}
             </p>
             <div className="lmeta">
+              <span>
+                <LegacyIcon name="pin" />
+                {form.destination}
+              </span>
               <span>
                 <LegacyIcon name="calendar" />
                 {form.days} dias
@@ -138,17 +371,18 @@ export default function ItineraryResults({
               <button className="btn line" type="button" onClick={onCopy}>
                 Copiar resumo
               </button>
-              {isPreviewMode && (
+              {isPreviewMode ? (
                 <button className="btn line" type="button" onClick={onPromptLogin}>
                   Entrar para salvar no banco
                 </button>
-              )}
+              ) : null}
             </div>
           </div>
           <div className="rh-col" aria-hidden="true">
             {theme.hero.map((image, index) => (
               <figure className={`pht p${index + 1}`} key={image}>
                 <img src={roteiroImage(image)} alt="" />
+                <figcaption>{theme.captions?.[index] || theme.label}</figcaption>
               </figure>
             ))}
             <LegacyIcon name="plane" className="pln" />
@@ -156,56 +390,170 @@ export default function ItineraryResults({
         </div>
       </section>
 
-      <section className="lsec w" id="rcustos">
+      <nav className="lnav" aria-label="Seções do roteiro">
         <div className="wrap">
-          <StepHeader icon="dollar" badge="Investimento">
-            Orçamento <em className="hl">planejado</em>
-          </StepHeader>
-          <div className="cost-result">
-            <div className="lcard">
-              <small>Por pessoa</small>
-              <b>{brl(totals.perPerson)}</b>
+          <ul>
+            {navItems.map(([href, icon, label]) => (
+              <li key={href}>
+                <a href={href} className={activeNavSection === href ? "on" : ""}>
+                  <LegacyIcon name={icon} />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+
+      <div className="stats-band">
+        <div className="wrap">
+          <div className="stats4" style={{ marginTop: 0 }}>
+            <div className="st4">
+              <span className="ib">
+                <LegacyIcon name="calendar" />
+              </span>
+              <div>
+                <b>{form.days}</b>
+                <small>Dias de viagem</small>
+              </div>
             </div>
-            <div className="lcard">
-              <small>Média por dia</small>
-              <b>{brl(totals.perDay)}</b>
+            <div className="st4">
+              <span className="ib">
+                <LegacyIcon name="pin" />
+              </span>
+              <div>
+                <b>{totalStopsCount}</b>
+                <small>Paradas alocadas</small>
+              </div>
             </div>
-            <div className="lcard">
-              <small>Total do grupo</small>
-              <b>{brl(totals.group)}</b>
+            <div className="st4">
+              <span className="ib">
+                <LegacyIcon name="dollar" />
+              </span>
+              <div>
+                <b>{brl(totals.perPerson)}</b>
+                <small>Por pessoa</small>
+              </div>
+            </div>
+            <div className="st4">
+              <span className="ib">
+                <LegacyIcon name="users" />
+              </span>
+              <div>
+                <b>{brl(totals.group)}</b>
+                <small>Total do grupo</small>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+
+      <section className="lsec w" id="rcustos">
+        <div className="wrap">
+          <StepHeader
+            icon="dollar"
+            badge="Investimento"
+            lead="Resumo financeiro da viagem com base nos valores informados."
+          >
+            Orçamento <em className="hl">planejado</em>
+          </StepHeader>
+          <div className="rc3">
+            <div className="k big" style={{ "--i": 0 }}>
+              <small>Total por pessoa</small>
+              <b>{brl(totals.perPerson)}</b>
+              <p>seu orçamento</p>
+            </div>
+            <div className="k" style={{ "--i": 1 }}>
+              <small>Média por dia</small>
+              <b>{brl(totals.perDay)}</b>
+              <p>{form.days} dias</p>
+            </div>
+            <div className="k" style={{ "--i": 2 }}>
+              <small>Total do grupo</small>
+              <b>{brl(totals.group)}</b>
+              <p>grupo ({form.group})</p>
+            </div>
+            <div className="k" style={{ "--i": 3 }}>
+              <small>Referência de diárias</small>
+              <b>{brl(stayEstimated)}</b>
+              <p>{stayTypeMeta.name} ({form.days} diárias)</p>
+            </div>
+          </div>
+          <p className="vd">
+            {totals.perPerson <= 0
+              ? "Preencha valores no passo de Orçamento para comparar se as diárias cabem no teto planejado."
+              : budgetDiff >= 0
+                ? "Seu planejamento está equilibrado dentro do orçamento total por pessoa."
+                : "Considere ajustar hospedagem ou passeios pagos para manter o teto desejado."}
+          </p>
+        </div>
       </section>
 
-      {stay && (
-        <section className="lsec" id="rficar">
-          <div className="wrap">
-            <StepHeader icon="r-bed" badge="Hospedagem">
-              Sua <em className="hl">hospedagem</em>
-            </StepHeader>
-            <article className="stay-result lcard">
-              <img src={roteiroImage(stay.image)} alt={stay.name} />
-              <div>
-                <span className="badge">{stay.name}</span>
-                <h3>{stay.name} (referência)</h3>
-                <p>{stay.description}</p>
-                <ul>
-                  {stay.benefits.map((benefit) => (
-                    <li key={benefit}>
-                      <LegacyIcon name="check" />
-                      {benefit}
-                    </li>
-                  ))}
-                </ul>
-                <b>
-                  {brl(stay.price * form.days)} estimados pelas {form.days} diárias
-                </b>
+      <section className="lsec" id="rficar">
+        <div className="wrap">
+          <StepHeader icon="r-bed" badge="Hospedagem">
+            Sua <em className="hl">hospedagem</em>
+          </StepHeader>
+          <div className="opts">
+            <article className="op" style={{ "--i": 0 }} aria-pressed="true">
+              <span className="bdg sg">
+                {form.stay ? "Sua escolha" : "Sugestão para o perfil"}
+              </span>
+              <span className="hd">
+                <LegacyIcon name="r-bed" />
+                {stayTypeMeta.name}
+              </span>
+              <b>{chosenStay.name}</b>
+              <small>{stayTypeMeta.description}</small>
+              <span className="pr">{brl(chosenStay.price)} por diária</span>
+              <small>
+                {form.days} diárias = {brl(stayEstimated)}
+              </small>
+              <div className="acf">
+                <button
+                  type="button"
+                  className="btn sm ghost"
+                  onClick={() =>
+                    onDetail?.({
+                      title: chosenStay.name,
+                      subtitle: `${stayTypeMeta.name} · ${chosenStay.neighborhood || "Centro"}`,
+                      description: stayTypeMeta.description,
+                      image: stayTypeMeta.image,
+                      gallery: stayTypeMeta.gallery,
+                      chips: stayTypeMeta.benefits,
+                      rows: [
+                        `Diária estimada: ${brl(chosenStay.price)}`,
+                        `${form.days} diárias: ${brl(stayEstimated)}`,
+                      ],
+                    })
+                  }
+                >
+                  Ver fotos
+                </button>
               </div>
             </article>
+            {stayOptions
+              .filter((o) => o.name !== chosenStay.name)
+              .slice(0, 2)
+              .map((alt, idx) => (
+                <article className="op" key={alt.id} style={{ "--i": idx + 1 }}>
+                  <span className="hd">
+                    <LegacyIcon name="r-bed" />
+                    Alternativa · {stayTypeMeta.name}
+                  </span>
+                  <b>{alt.name}</b>
+                  <small>
+                    Nota {String(alt.rating).replace(".", ",")} · {alt.neighborhood}
+                  </small>
+                  <span className="pr">{brl(alt.price)} por diária</span>
+                  <small>
+                    {form.days} diárias = {brl(alt.price * form.days)}
+                  </small>
+                </article>
+              ))}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="lsec w" id="rdias">
         <div className="wrap">
@@ -224,7 +572,11 @@ export default function ItineraryResults({
                 role="tab"
                 key={day.day}
                 aria-selected={index === activeDay}
-                onClick={() => onDay(index)}
+                onClick={() => {
+                  onDay(index);
+                  setSimIndex(0);
+                  setSelectedStopIdx(0);
+                }}
               >
                 {day.dateLabel}
               </button>
@@ -234,27 +586,34 @@ export default function ItineraryResults({
           <div className="day-result">
             {active.items.length === 0 && (
               <div className="lcard">
-                <p style={{ margin: 0 }}>Sem atrações alocadas para este dia. Você pode aproveitar para descanso livre.</p>
+                <p style={{ margin: 0 }}>
+                  Sem atrações alocadas para este dia. Você pode aproveitar para descanso livre.
+                </p>
               </div>
             )}
             {active.items.map((item, index) => (
-              <article className="day-item" key={`${item.id || item.locId || item.name}-${index}`}>
+              <article
+                className="day-item"
+                key={`${item.id || item.locId || item.name}-${index}`}
+              >
                 <span className="clock">{item.hours}</span>
                 <span className="line" />
-                <div style={{ flex: 1 }}>
-                  <small>
+                <div className="it" style={{ flex: 1 }}>
+                  <span className="bdg">
                     {item.group} {item.city ? `· ${item.city}, ${item.state}` : ""}
-                  </small>
-                  <h3>{item.name}</h3>
-                  {item.description && <p>{item.description}</p>}
-                  <p>{item.priceLabel}</p>
+                  </span>
+                  <b>{item.name}</b>
+                  {item.description ? <small style={{ display: "block", marginBottom: 4 }}>{item.description}</small> : null}
+                  <small>{item.priceLabel}</small>
 
                   {editingId === item.id && !isPreviewMode ? (
                     <form
                       className="itinerary-item-edit"
                       onSubmit={(e) => handleSaveItem(e, item)}
                     >
-                      {itemError && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{itemError}</p>}
+                      {itemError && (
+                        <p style={{ color: "#b91c1c", fontWeight: 700 }}>{itemError}</p>
+                      )}
                       <div className="itinerary-item-edit__row">
                         <label>
                           Data
@@ -330,67 +689,284 @@ export default function ItineraryResults({
           </div>
         </div>
         <div className="rib" aria-hidden="true">
-          <div className="trk" />
+          <div className="trk">
+            {[...ribbonItems, ...ribbonItems, ...ribbonItems].map((word, idx) => (
+              <span key={`${word}-${idx}`}>{word}</span>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="lsec" id="rmapa">
         <div className="wrap">
-          <StepHeader icon="map" badge="Mapa" lead="Representação ilustrativa das paradas do dia selecionado.">
+          <StepHeader
+            icon="map"
+            badge="Mapa"
+            lead="Toque em um ponto do mapa para ver detalhes. Trajeto ilustrativo das paradas do dia."
+          >
             Seu trajeto <em className="hl">no mapa</em>
           </StepHeader>
 
-          <div className="sim-toolbar">
+          <div className="mtool">
+            <div className="dtabs" role="tablist">
+              {itinerary.map((day, idx) => (
+                <button
+                  key={day.day}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeDay}
+                  onClick={() => {
+                    onDay(idx);
+                    setSimIndex(0);
+                    setSelectedStopIdx(0);
+                    setSimPlaying(false);
+                  }}
+                >
+                  Dia {day.day}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               className="btn sm"
-              disabled={itemsCount === 0}
+              disabled={mapStops.length <= 1}
               onClick={() => {
-                setSimIndex(0);
+                if (!simPlaying) {
+                  setSimIndex(0);
+                  setSelectedStopIdx(0);
+                }
                 setSimPlaying((prev) => !prev);
               }}
             >
+              <LegacyIcon name="play" />
               {simPlaying ? "Pausar simulação" : "Simular meu dia"}
             </button>
-            {active.items[safeSimIndex] && (
-              <span className="badge">
-                Parada {safeSimIndex + 1}/{itemsCount}: {active.items[safeSimIndex].name}
-              </span>
-            )}
           </div>
 
-          <div className="route-map rv in">
-            <svg viewBox="0 0 900 430" aria-label="Mapa ilustrativo do trajeto">
-              <rect width="900" height="430" rx="28" fill="var(--ts)" />
-              <path
-                d="M80 340C210 190 320 310 430 170S660 70 820 170"
-                fill="none"
-                stroke="var(--t)"
-                strokeWidth="12"
-                strokeDasharray="14 14"
-                strokeLinecap="round"
-              />
-              {active.items.map((item, index) => {
-                const cx = 100 + index * Math.min(220, 650 / Math.max(active.items.length - 1, 1));
-                const cy = 310 - (index % 2) * 150;
-                const isCurrent = index === safeSimIndex;
-                return (
-                  <g
-                    key={`${item.name}-${index}`}
-                    transform={`translate(${cx} ${cy})`}
-                    style={{ cursor: "pointer" }}
-                    onClick={() => setSimIndex(index)}
+          <div className="rmap2">
+            <div className="mapw2">
+              <svg viewBox="0 0 640 400" role="img" aria-label="Mapa ilustrativo do dia">
+                <rect
+                  width="640"
+                  height="400"
+                  fill={themeKey === "historia" ? "#F3E4C8" : "#F4F1E6"}
+                />
+                {themeKey === "praias" ? (
+                  <>
+                    <path d="M420 400C470 320 560 300 640 260V400Z" fill="#8FDCEB" />
+                    <path
+                      d="M450 400C500 340 570 325 640 295"
+                      stroke="#fff"
+                      strokeWidth="3"
+                      fill="none"
+                      opacity=".7"
+                    />
+                  </>
+                ) : (
+                  <path
+                    d="M0 330C120 300 200 360 330 335S560 300 640 340V400H0Z"
+                    fill="#A9DDF0"
+                  />
+                )}
+                {[
+                  [60, 40, 90, 60],
+                  [250, 300, 110, 50],
+                  [470, 60, 80, 70],
+                ].map(([x, y, w, h], idx) => (
+                  <rect key={idx} x={x} y={y} width={w} height={h} rx="26" fill="#BFE6C4" />
+                ))}
+                {[
+                  [95, 95, 52, 34],
+                  [175, 130, 48, 28],
+                  [275, 90, 56, 36],
+                  [350, 215, 58, 32],
+                  [460, 160, 50, 34],
+                  [130, 235, 54, 30],
+                ].map(([x, y, w, h], idx) => (
+                  <rect key={idx} x={x} y={y} width={w} height={h} rx="5" fill="#fff" opacity=".9" />
+                ))}
+                <g stroke="#fff" strokeWidth="14" strokeLinecap="round" fill="none">
+                  <path d="M-10 190H650" />
+                  <path d="M200-10V410" />
+                  <path d="M430-10V410" />
+                  <path d="M-10 70L210 200" />
+                </g>
+                <g stroke="#E3DCC4" strokeWidth="2" fill="none">
+                  <path d="M-10 190H650" />
+                  <path d="M200-10V410" />
+                  <path d="M430-10V410" />
+                </g>
+                {[
+                  [40, 22, "CENTRO"],
+                  [300, 120, "BOULEVARD"],
+                  [520, 230, "ORLA / PARQUE"],
+                ].map(([x, y, text]) => (
+                  <text
+                    key={text}
+                    x={x}
+                    y={y}
+                    style={{
+                      font: "900 12px var(--body)",
+                      fill: "#9A9378",
+                      letterSpacing: "1.5px",
+                    }}
                   >
-                    {isCurrent && <circle r="36" fill="var(--yellow)" opacity="0.45" />}
-                    <circle r="25" fill={isCurrent ? "var(--orange)" : "var(--td)"} />
-                    <text textAnchor="middle" dominantBaseline="central" fill="#fff" fontWeight="900">
-                      {index + 1}
-                    </text>
+                    {text}
+                  </text>
+                ))}
+                <g transform="translate(600 40)">
+                  <circle r="17" fill="#fff" stroke="#0F172A" strokeWidth="2" />
+                  <path d="M0-11L5 3H-5Z" fill="#E8222B" />
+                  <text y="14" style={{ font: "900 9px var(--body)", textAnchor: "middle" }}>
+                    N
+                  </text>
+                </g>
+                <g transform="translate(24 380)">
+                  <path d="M0 0H70" stroke="#0F172A" strokeWidth="3" />
+                  <text x="0" y="-6" style={{ font: "800 10px var(--body)" }}>
+                    500 m
+                  </text>
+                </g>
+
+                {routePathD ? (
+                  <>
+                    <path
+                      d={routePathD}
+                      fill="none"
+                      stroke={theme.accent || "#0B5BFF"}
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      opacity=".9"
+                    />
+                    <path
+                      d={routePathD}
+                      className="route"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2"
+                    />
+                  </>
+                ) : null}
+
+                {mapStops.map((stop, idx) => {
+                  const isActiveStop = idx === selectedStopIdx || idx === safeSimIndex;
+                  const midStop = idx > 0 ? mapStops[idx - 1] : null;
+                  const midX = midStop ? Math.round((midStop.x + stop.x) / 2) : 0;
+                  const midY = midStop ? Math.round((midStop.y + stop.y) / 2) : 0;
+                  return (
+                    <g key={`${stop.name}-${idx}`}>
+                      {midStop ? (
+                        <g transform={`translate(${midX} ${midY})`}>
+                          <rect
+                            x="-24"
+                            y="-10"
+                            width="48"
+                            height="20"
+                            rx="10"
+                            fill="#fff"
+                            stroke="#0F172A"
+                            strokeWidth="1.5"
+                          />
+                          <text
+                            y="1"
+                            style={{
+                              font: "800 10px var(--body)",
+                              textAnchor: "middle",
+                              dominantBaseline: "central",
+                              fill: "#0F172A",
+                            }}
+                          >
+                            {6 + idx * 3} min
+                          </text>
+                        </g>
+                      ) : null}
+                      <g
+                        className={`mk ${isActiveStop ? "on" : ""}`}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={stop.name}
+                        transform={`translate(${stop.x} ${stop.y})`}
+                        onClick={() => {
+                          setSelectedStopIdx(idx);
+                          onDetail?.({
+                            title: stop.name,
+                            subtitle: `${stop.kind} · ${stop.hours}`,
+                            description: stop.description,
+                            image: stop.image,
+                            rows: [
+                              stop.priceLabel ? `Valor: ${stop.priceLabel}` : null,
+                              stop.hours ? `Horário: ${stop.hours}` : null,
+                            ].filter(Boolean),
+                          });
+                        }}
+                      >
+                        <circle className="ring" r="26" />
+                        <circle
+                          className="c"
+                          r="17"
+                          fill={stop.color}
+                          stroke="#fff"
+                          strokeWidth="3"
+                        />
+                        {stop.isHome ? (
+                          <use
+                            href="#r-bed"
+                            x="-9"
+                            y="-9"
+                            width="18"
+                            height="18"
+                            fill="none"
+                            stroke="#fff"
+                            strokeWidth="2"
+                          />
+                        ) : (
+                          <text>{idx}</text>
+                        )}
+                      </g>
+                    </g>
+                  );
+                })}
+
+                {simPlaying && currentTravelerStop ? (
+                  <g transform={`translate(${currentTravelerStop.x} ${currentTravelerStop.y})`}>
+                    <circle r="10" fill="#fff" stroke="#0F172A" strokeWidth="3" />
+                    <circle r="4" fill="#E8222B" />
                   </g>
-                );
-              })}
-            </svg>
+                ) : null}
+              </svg>
+              {(simPlaying || safeSimIndex > 0) && currentTravelerStop ? (
+                <div className="mclock">
+                  {currentTravelerStop.timeLabel} · {currentTravelerStop.name}
+                </div>
+              ) : null}
+            </div>
+
+            <ol className="mstops">
+              {mapStops.map((stop, idx) => (
+                <li
+                  key={`${stop.name}-${idx}`}
+                  className={`ms ${idx === selectedStopIdx ? "on" : ""}`}
+                  style={{ "--c": stop.color }}
+                  onClick={() => setSelectedStopIdx(idx)}
+                >
+                  <span className="mn">
+                    {stop.isHome ? <LegacyIcon name="r-bed" /> : idx}
+                  </span>
+                  <div>
+                    <b>{stop.name}</b>
+                    <small>
+                      {stop.kind} · {stop.hours}
+                      {stop.priceLabel ? ` · ${stop.priceLabel}` : ""}
+                    </small>
+                  </div>
+                  {stop.timeLabel ? <span className="mt">{stop.timeLabel}</span> : null}
+                </li>
+              ))}
+            </ol>
           </div>
+          <p className="demo-note">
+            Toque em um ponto do mapa para abrir detalhes. Mapa ilustrativo com posições estimadas.
+          </p>
         </div>
       </section>
 
@@ -399,60 +975,172 @@ export default function ItineraryResults({
           <StepHeader
             icon="clock"
             badge="Horários"
-            lead="Deslize o controle de horário para simular seu ritmo ao longo do dia."
+            lead="Deslize o controle de horário para simular cada momento do dia."
           >
             Quando <em className="hl">ir a cada lugar</em>
           </StepHeader>
 
-          <div className="lcard clock-scrubber">
-            <div className="clock-scrubber__head">
-              <div>
-                <strong>{String(clockHour).padStart(2, "0")}:00</strong> ·{" "}
-                <span className="badge">{activePeriod}</span>
+          <div className="hl2">
+            <div className="clk">
+              <div className="ckTop">
+                <svg className="adial" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="56" fill="#fff" stroke="#0F172A" strokeWidth="4" />
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <line
+                      key={i}
+                      x1="60"
+                      y1="10"
+                      x2="60"
+                      y2={i % 3 ? "15" : "20"}
+                      stroke="#0F172A"
+                      strokeWidth={i % 3 ? "2" : "4"}
+                      transform={`rotate(${i * 30} 60 60)`}
+                    />
+                  ))}
+                  <line
+                    x1="60"
+                    y1="60"
+                    x2="60"
+                    y2="32"
+                    stroke="#0F172A"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    transform={`rotate(${(clockMinutes / 2) % 360} 60 60)`}
+                  />
+                  <line
+                    x1="60"
+                    y1="60"
+                    x2="60"
+                    y2="19"
+                    stroke={theme.accent || "#0B5BFF"}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    transform={`rotate(${(clockMinutes % 60) * 6} 60 60)`}
+                  />
+                  <circle cx="60" cy="60" r="5" fill={theme.contrast || "#FF6B00"} />
+                </svg>
+                <div>
+                  <small>{clockLive ? "Agora" : "Horário simulado"}</small>
+                  <div className="t">
+                    <i />
+                    {formatClockHHMM(clockMinutes)}
+                  </div>
+                </div>
               </div>
-              <button
-                type="button"
-                className="btn ghost xs"
-                onClick={() => setClockPlaying((v) => !v)}
-              >
-                {clockPlaying ? "Pausar relógio" : "Reproduzir o dia"}
-              </button>
-            </div>
-            <input
-              type="range"
-              min={6}
-              max={22}
-              value={clockHour}
-              aria-label="Simular hora do dia"
-              onChange={(e) => {
-                setClockPlaying(false);
-                setClockHour(Number(e.target.value));
-              }}
-            />
-          </div>
 
-          <div className="schedule-table lcard">
-            <table>
+              <div className="cnow">
+                {currentActivity ? (
+                  <>
+                    <b>Em andamento</b>
+                    {currentActivity.name}
+                  </>
+                ) : (
+                  <>
+                    <b>Livre</b>
+                    Nenhuma atividade programada neste horário
+                  </>
+                )}
+              </div>
+              <div className="cnext">
+                {nextActivity ? (
+                  <>
+                    <b>Próxima</b>
+                    {nextActivity.name} começa em {formatStartsIn(nextActivity.startMin - clockMinutes)}
+                  </>
+                ) : (
+                  <>
+                    <b>Próxima</b>
+                    Sem mais atividades programadas hoje
+                  </>
+                )}
+              </div>
+
+              <input
+                type="range"
+                min={0}
+                max={1439}
+                step={5}
+                value={clockMinutes}
+                aria-label="Escolher horário do dia"
+                onChange={(e) => {
+                  setClockPlaying(false);
+                  setClockLive(false);
+                  setClockMinutes(Number(e.target.value));
+                }}
+              />
+
+              <div className="b24">
+                {clockWindows.map((w) => (
+                  <s
+                    key={w.id}
+                    style={{
+                      left: `${(w.startMin / 14.4).toFixed(2)}%`,
+                      width: `${(Math.min(w.endMin - w.startMin, 1440 - w.startMin) / 14.4).toFixed(2)}%`,
+                      "--c": w.color,
+                    }}
+                  />
+                ))}
+                <em style={{ left: `${(clockMinutes / 14.4).toFixed(2)}%` }} />
+              </div>
+
+              <div className="tks">
+                <span>0h</span>
+                <span>6h</span>
+                <span>12h</span>
+                <span>18h</span>
+                <span>24h</span>
+              </div>
+
+              <div className="lact">
+                <button
+                  className="btn sm"
+                  type="button"
+                  onClick={() => {
+                    setClockPlaying(false);
+                    const now = new Date();
+                    setClockMinutes(now.getHours() * 60 + now.getMinutes());
+                    setClockLive(true);
+                  }}
+                >
+                  Agora
+                </button>
+                <button
+                  className="btn sm ghost"
+                  type="button"
+                  onClick={() => {
+                    setClockLive(false);
+                    if (!clockPlaying) setClockMinutes(6 * 60);
+                    setClockPlaying((v) => !v);
+                  }}
+                >
+                  {clockPlaying ? "Pausar relógio" : "Reproduzir o dia"}
+                </button>
+              </div>
+            </div>
+
+            <table className="hrt">
               <tbody>
-                {itinerary.flatMap((day) =>
-                  day.items.map((item, idx) => {
-                    const matchesPeriod = String(item.description || "")
-                      .toLowerCase()
-                      .includes(activePeriod.toLowerCase());
+                {clockWindows.length > 0 ? (
+                  clockWindows.map((w) => {
+                    const adjMin =
+                      clockMinutes < w.startMin && w.endMin > 1440
+                        ? clockMinutes + 1440
+                        : clockMinutes;
+                    const isOpen = adjMin >= w.startMin && adjMin < w.endMin;
                     return (
-                      <tr
-                        key={`${day.day}-${item.id || item.locId || item.name}-${idx}`}
-                        className={matchesPeriod ? "schedule-row--active" : ""}
-                      >
-                        <td>{day.dateLabel}</td>
-                        <td>
-                          <b>{item.name}</b>
-                          {item.description ? <small style={{ display: "block", color: "var(--muted)" }}>{item.description}</small> : null}
+                      <tr key={w.id}>
+                        <td>{w.name}</td>
+                        <td>{String(w.hours).replace(/[–-]/, " às ")}</td>
+                        <td className={`stt ${isOpen ? "st-o" : "st-c"}`}>
+                          {isOpen ? "Aberto" : "Fechado"}
                         </td>
-                        <td>{item.hours}</td>
                       </tr>
                     );
                   })
+                ) : (
+                  <tr>
+                    <td>Adicione ou gere atrações para acompanhar os horários.</td>
+                  </tr>
                 )}
               </tbody>
             </table>
@@ -466,17 +1154,23 @@ export default function ItineraryResults({
             Como <em className="hl">se mover</em>
           </StepHeader>
           <div className="opts">
-            {(form.transports.length ? form.transports : ["A pé", "Aplicativo"]).map((transport, index) => (
-              <article className="op" key={transport}>
-                <span className="hd">
-                  <LegacyIcon name="r-bus" />
-                  {transport}
-                </span>
-                <b>{index ? "Trechos mais longos" : "Centro e atrações próximas"}</b>
-                <small>{index ? "Deslocamento conforme região" : "Ideal para passeios próximos"}</small>
-                <span className="pr">{transport === "A pé" ? "Grátis" : "Conforme opção escolhida"}</span>
-              </article>
-            ))}
+            {(form.transports.length ? form.transports : ["A pé", "Aplicativo"]).map(
+              (transport, index) => (
+                <article className="op" key={transport} style={{ "--i": index }}>
+                  <span className="hd">
+                    <LegacyIcon name="r-bus" />
+                    {transport}
+                  </span>
+                  <b>{index ? "Trechos mais longos" : "Centro e atrações próximas"}</b>
+                  <small>
+                    {index ? "Deslocamento conforme região" : "Ideal para passeios próximos"}
+                  </small>
+                  <span className="pr">
+                    {transport === "A pé" ? "Grátis" : "Conforme opção escolhida"}
+                  </span>
+                </article>
+              )
+            )}
           </div>
         </div>
       </section>
@@ -485,27 +1179,163 @@ export default function ItineraryResults({
         <div className="wrap">
           <StepHeader
             icon="shield"
-            badge="Orientações"
-            lead="Contatos úteis de emergência e recomendações gerais."
+            badge="Guia local"
+            lead="Serviços essenciais e contatos úteis perto da hospedagem (referências ilustrativas)."
           >
-            Saúde e <em className="hl">segurança</em>
+            Mercados, saúde e <em className="hl">segurança</em>
           </StepHeader>
-          <div className="guide-grid">
-            <article className="lcard">
-              <h3>
-                <LegacyIcon name="heart" />
-                Emergência no Brasil
-              </h3>
-              <p>SAMU: 192 · Bombeiros: 193</p>
-              <p>Polícia Militar: 190</p>
-            </article>
-            <article className="lcard">
-              <h3>
-                <LegacyIcon name="shield" />
-                Segurança e planejamento
-              </h3>
-              <p>Confirme horários de funcionamento em feriados nos sites oficiais dos locais.</p>
-            </article>
+
+          <h3 className="gtt">
+            <LegacyIcon name="home" />
+            Mercados perto da hospedagem
+          </h3>
+          <div className="gf" role="group" aria-label="Filtrar pagamentos aceitos">
+            {VOUCHERS.map((voucher) => {
+              const pressed = selectedVouchers.includes(voucher);
+              return (
+                <button
+                  type="button"
+                  className="cp"
+                  key={voucher}
+                  aria-pressed={pressed}
+                  onClick={() =>
+                    setSelectedVouchers((curr) =>
+                      curr.includes(voucher)
+                        ? curr.filter((x) => x !== voucher)
+                        : [...curr, voucher]
+                    )
+                  }
+                >
+                  {voucher}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="gcs">
+            {filteredMarkets.map((m) => (
+              <button
+                type="button"
+                className="gc"
+                key={m.name}
+                onClick={() =>
+                  onDetail?.({
+                    title: m.name,
+                    subtitle: "Mercado perto da hospedagem",
+                    svgKind: "mk",
+                    chips: m.accepts.map((v) => `${v} aceito`),
+                    rows: [
+                      `Distância: ${m.meters} m a pé`,
+                      `Funcionamento: ${m.hours}`,
+                    ],
+                  })
+                }
+              >
+                <span className="gth">
+                  <GuideIllustration kind="mk" />
+                </span>
+                <span className="gb">
+                  <span className="hd">
+                    <LegacyIcon name="home" />
+                    Mercado
+                  </span>
+                  <b>{m.name}</b>
+                  <small>
+                    {m.meters} m a pé · {m.hours}
+                  </small>
+                  <span className="bds">
+                    {VOUCHERS.map((v) => (
+                      <i key={v} className={m.accepts.includes(v) ? "on" : ""}>
+                        {v}
+                      </i>
+                    ))}
+                  </span>
+                </span>
+                <span className="gmore">Ver detalhes</span>
+              </button>
+            ))}
+          </div>
+
+          <h3 className="gtt">
+            <LegacyIcon name="heart" />
+            Saúde e segurança
+          </h3>
+          <div className="gcs">
+            <button
+              type="button"
+              className="gc"
+              onClick={() =>
+                onDetail?.({
+                  title: `UPA 24h ${destinationTitle}`,
+                  subtitle: "Atendimento público gratuito (SUS)",
+                  description: "Atendimento de urgência e emergência 24 horas.",
+                  svgKind: "sa",
+                  chips: ["24 horas", "SUS", "Emergência 192"],
+                  rows: ["SAMU: ligue 192", "Bombeiros: ligue 193"],
+                })
+              }
+            >
+              <span className="gth">
+                <GuideIllustration kind="sa" />
+              </span>
+              <span className="gb">
+                <span className="hd">
+                  <LegacyIcon name="heart" />
+                  Saúde 24h
+                </span>
+                <b>UPA / Pronto Atendimento</b>
+                <small>Rede pública · 24h</small>
+              </span>
+              <span className="gmore">Ver detalhes</span>
+            </button>
+
+            <button
+              type="button"
+              className="gc"
+              onClick={() =>
+                onDetail?.({
+                  title: `Delegacia de Atendimento ao Turista`,
+                  subtitle: `Região central de ${destinationTitle}`,
+                  description: "Confirme o endereço oficial da unidade policial local antes de viajar.",
+                  svgKind: "se",
+                  chips: ["Polícia Militar 190", "Registro de ocorrência"],
+                  rows: ["Emergência policial: 190"],
+                })
+              }
+            >
+              <span className="gth">
+                <GuideIllustration kind="se" />
+              </span>
+              <span className="gb">
+                <span className="hd">
+                  <LegacyIcon name="shield" />
+                  Segurança
+                </span>
+                <b>Delegacia mais próxima</b>
+                <small>Região central de {destinationTitle}</small>
+              </span>
+              <span className="gmore">Ver detalhes</span>
+            </button>
+          </div>
+
+          <div className="sos" style={{ marginTop: "1rem" }}>
+            <div>
+              <b>190</b>
+              Polícia
+            </div>
+            <div>
+              <b>192</b>
+              SAMU
+            </div>
+            <div>
+              <b>193</b>
+              Bombeiros
+            </div>
+          </div>
+
+          <div className="tipbox" style={{ marginTop: "1.6rem" }}>
+            <LegacyIcon name="r-bulb" />
+            <span>{THEME_TIPS[themeKey] || THEME_TIPS.neutro}</span>
           </div>
         </div>
       </section>
