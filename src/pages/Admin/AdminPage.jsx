@@ -1,65 +1,144 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
+import { AdminDonutChart, AdminRatingBars } from "../../features/admin/AdminCharts";
+import { AdminConfirmModal, AdminRejectModal } from "../../features/admin/AdminModals";
+import { buildPlacesCsv, buildUsersCsv, computeAdminStats } from "../../features/admin/adminMetrics";
 import { resolveAssetUrl } from "../../services/apiClient";
 import { categoriesService } from "../../services/categoriesService";
+import { feedbacksService } from "../../services/feedbacksService";
 import { placesService } from "../../services/placesService";
 import { usersService } from "../../services/usersService";
 import "./AdminPage.css";
+
+function downloadCsv(filename, csvText) {
+  const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+const TABS = [
+  { id: "geral", label: "Visão geral" },
+  { id: "locais", label: "Locais" },
+  { id: "usuarios", label: "Usuários e Nativos" },
+  { id: "categorias", label: "Categorias" },
+  { id: "feedbacks", label: "Avaliações" },
+  { id: "denuncias", label: "Denúncias" },
+  { id: "relatorios", label: "Relatórios" },
+];
 
 export default function AdminPage() {
   const { user, loading: authLoading } = useAuth();
   const { openModal } = useModal();
   const navigate = useNavigate();
 
-  const [tab, setTab] = useState("locais");
+  const [tab, setTab] = useState("geral");
   const [statusFilter, setStatusFilter] = useState("EM_AVALIACAO");
-  const [places, setPlaces] = useState([]);
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [userQuery, setUserQuery] = useState("");
+  const [onlyNativeRequests, setOnlyNativeRequests] = useState(false);
+  const [feedbackQuery, setFeedbackQuery] = useState("");
+
+  const [allPlaces, setAllPlaces] = useState([]);
   const [categories, setCategories] = useState([]);
   const [users, setUsers] = useState([]);
+  const [feedbacks, setFeedbacks] = useState([]);
+
   const [newCategoryName, setNewCategoryName] = useState("");
-  const [rejectDrafts, setRejectDrafts] = useState({});
+  const [editingCatId, setEditingCatId] = useState(null);
+  const [editingCatName, setEditingCatName] = useState("");
+
+  const [rejectTarget, setRejectTarget] = useState(null);
+  const [confirmTarget, setConfirmTarget] = useState(null);
+  const [busyAction, setBusyAction] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
 
   const isAdmin = user?.role === "ADMIN";
 
-  const loadData = useCallback(async () => {
+  const loadAllAdminData = useCallback(async () => {
     if (!isAdmin) return;
     setLoading(true);
     setError("");
     try {
-      if (tab === "locais") {
-        const data = await placesService.getAdminPlaces(statusFilter || undefined);
-        setPlaces(Array.isArray(data) ? data : []);
-      } else if (tab === "categorias") {
-        const data = await categoriesService.getAll();
-        setCategories(Array.isArray(data) ? data : []);
-      } else if (tab === "usuarios") {
-        const data = await usersService.getAll();
-        setUsers(Array.isArray(data) ? data : []);
-      }
+      const [placesData, catsData, usersData, feedsData] = await Promise.all([
+        placesService.getAdminPlaces(),
+        categoriesService.getAll(),
+        usersService.getAll(),
+        feedbacksService.getAll().catch(() => []),
+      ]);
+      setAllPlaces(Array.isArray(placesData) ? placesData : []);
+      setCategories(Array.isArray(catsData) ? catsData : []);
+      setUsers(Array.isArray(usersData) ? usersData : []);
+      setFeedbacks(Array.isArray(feedsData) ? feedsData : []);
     } catch (err) {
       setError(err.message || "Erro ao carregar dados administrativos.");
     } finally {
       setLoading(false);
     }
-  }, [isAdmin, statusFilter, tab]);
+  }, [isAdmin]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      loadData();
+      loadAllAdminData();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [loadData]);
+  }, [loadAllAdminData]);
+
+  const stats = useMemo(
+    () => computeAdminStats({ places: allPlaces, users, categories, feedbacks }),
+    [allPlaces, categories, feedbacks, users]
+  );
+
+  const filteredPlaces = useMemo(() => {
+    const q = placeQuery.trim().toLowerCase();
+    return allPlaces.filter((pl) => {
+      if (statusFilter && pl.status !== statusFilter) return false;
+      if (!q) return true;
+      return `${pl.name} ${pl.city} ${pl.state} ${pl.creatorName} ${pl.categoryName}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [allPlaces, placeQuery, statusFilter]);
+
+  const pendingQueue = useMemo(
+    () => allPlaces.filter((pl) => pl.status === "EM_AVALIACAO").slice(0, 6),
+    [allPlaces]
+  );
+
+  const filteredUsers = useMemo(() => {
+    const q = userQuery.trim().toLowerCase();
+    return users.filter((u) => {
+      if (onlyNativeRequests && !(u.nativeRequested && u.role === "USUARIO")) return false;
+      if (!q) return true;
+      return `${u.name} ${u.email} ${u.cep || ""} ${u.role}`.toLowerCase().includes(q);
+    });
+  }, [onlyNativeRequests, userQuery, users]);
+
+  const filteredFeedbacks = useMemo(() => {
+    const q = feedbackQuery.trim().toLowerCase();
+    return feedbacks.filter((fb) => {
+      if (!q) return true;
+      return `${fb.placeName || ""} ${fb.userName || ""} ${fb.commentary || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [feedbackQuery, feedbacks]);
 
   if (authLoading) {
     return (
       <div className="admin-page">
-        <div className="admin-container">
-          <div className="admin-panel">Verificando permissões...</div>
+        <div className="adm-card adm-gate">
+          <h2>Verificando permissões...</h2>
+          <p className="adm-muted">Validando sessão administrativa no servidor.</p>
         </div>
       </div>
     );
@@ -68,14 +147,14 @@ export default function AdminPage() {
   if (!user) {
     return (
       <div className="admin-page">
-        <div className="admin-container">
-          <div className="admin-panel">
-            <h2>Acesso restrito a administradores</h2>
-            <p>Faça login com uma conta ADMIN para moderar locais, categorias e usuários.</p>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => openModal("entrar")}>
-              Entrar na conta
-            </button>
-          </div>
+        <div className="adm-card adm-gate">
+          <h2>Acesso restrito a administradores</h2>
+          <p className="adm-muted" style={{ marginBottom: 16 }}>
+            Entre com uma conta ADMIN para moderar locais, categorias, avaliações e usuários.
+          </p>
+          <button type="button" className="adm-btn adm-btn--secondary" onClick={() => openModal("entrar")}>
+            Entrar na conta
+          </button>
         </div>
       </div>
     );
@@ -84,127 +163,273 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="admin-page">
-        <div className="admin-container">
-          <div className="admin-panel">
-            <h2>Permissão insuficiente</h2>
-            <p>Seu perfil atual ({user.role}) não possui acesso administrativo.</p>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => navigate("/")}>
-              Voltar para a Home
-            </button>
-          </div>
+        <div className="adm-card adm-gate">
+          <h2>Permissão insuficiente</h2>
+          <p className="adm-muted" style={{ marginBottom: 16 }}>
+            Seu perfil atual ({user.role}) não possui acesso administrativo.
+          </p>
+          <button type="button" className="adm-btn adm-btn--secondary" onClick={() => navigate("/")}>
+            Voltar para a Home
+          </button>
         </div>
       </div>
     );
   }
 
-  const handleStatusChange = async (placeId, nextStatus) => {
+  const handleStatusChange = async (placeId, nextStatus, reason = null) => {
+    setBusyAction(true);
     setError("");
     setFeedback("");
     try {
-      const reason = nextStatus === "REJEITADO" ? rejectDrafts[placeId] || "" : null;
       await placesService.updateStatus(placeId, nextStatus, reason);
+      setRejectTarget(null);
       setFeedback(`Status do local #${placeId} atualizado para ${nextStatus}.`);
-      await loadData();
+      await loadAllAdminData();
     } catch (err) {
       setError(err.message || "Erro ao atualizar status do local.");
-    }
-  };
-
-  const handleDeletePlace = async (placeId) => {
-    setError("");
-    setFeedback("");
-    try {
-      await placesService.remove(placeId);
-      setFeedback(`Local #${placeId} removido.`);
-      await loadData();
-    } catch (err) {
-      setError(err.message || "Erro ao excluir local.");
+    } finally {
+      setBusyAction(false);
     }
   };
 
   const handleCreateCategory = async (e) => {
     e.preventDefault();
     if (!newCategoryName.trim()) return;
+    setBusyAction(true);
     setError("");
     setFeedback("");
     try {
       await categoriesService.create({ name: newCategoryName.trim() });
       setNewCategoryName("");
       setFeedback("Categoria criada com sucesso.");
-      await loadData();
+      await loadAllAdminData();
     } catch (err) {
       setError(err.message || "Erro ao criar categoria.");
+    } finally {
+      setBusyAction(false);
     }
   };
 
-  const handleDeleteCategory = async (catId) => {
+  const handleSaveCategory = async (catId) => {
+    if (!editingCatName.trim()) return;
+    setBusyAction(true);
     setError("");
     setFeedback("");
     try {
-      await categoriesService.remove(catId);
-      setFeedback("Categoria removida.");
-      await loadData();
+      await categoriesService.update(catId, { name: editingCatName.trim() });
+      setEditingCatId(null);
+      setEditingCatName("");
+      setFeedback(`Categoria #${catId} atualizada.`);
+      await loadAllAdminData();
     } catch (err) {
-      setError(err.message || "Erro ao remover categoria.");
+      setError(err.message || "Erro ao renomear categoria.");
+    } finally {
+      setBusyAction(false);
     }
   };
 
   const handleRoleUpdate = async (userId, nextRole) => {
+    setBusyAction(true);
     setError("");
     setFeedback("");
     try {
       await usersService.updateRole(userId, nextRole);
       setFeedback(`Perfil do usuário #${userId} atualizado para ${nextRole}.`);
-      await loadData();
+      await loadAllAdminData();
     } catch (err) {
-      setError(err.message || "Erro ao alterar role do usuário.");
+      setError(err.message || "Erro ao alterar perfil do usuário.");
+    } finally {
+      setBusyAction(false);
     }
   };
 
+  const handleConfirmDelete = async () => {
+    if (!confirmTarget) return;
+    setBusyAction(true);
+    setError("");
+    setFeedback("");
+    try {
+      if (confirmTarget.type === "place") {
+        await placesService.remove(confirmTarget.id);
+        setFeedback(`Local #${confirmTarget.id} removido.`);
+      } else if (confirmTarget.type === "category") {
+        await categoriesService.remove(confirmTarget.id);
+        setFeedback(`Categoria #${confirmTarget.id} removida.`);
+      } else if (confirmTarget.type === "user") {
+        await usersService.remove(confirmTarget.id);
+        setFeedback(`Usuário #${confirmTarget.id} excluído.`);
+      } else if (confirmTarget.type === "feedback") {
+        await feedbacksService.remove(confirmTarget.id);
+        setFeedback(`Avaliação #${confirmTarget.id} removida.`);
+      }
+      setConfirmTarget(null);
+      await loadAllAdminData();
+    } catch (err) {
+      setError(err.message || "Não foi possível concluir a exclusão.");
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const badgeCountForTab = (tabId) => {
+    if (tabId === "locais") return stats.pendingPlaces;
+    if (tabId === "usuarios") return stats.nativeRequests;
+    if (tabId === "categorias") return stats.totalCategories;
+    if (tabId === "feedbacks") return stats.totalFeedbacks;
+    return null;
+  };
+
+  const activeTabLabel = TABS.find((t) => t.id === tab)?.label || "Painel";
+
   return (
     <div className="admin-page">
-      <div className="admin-container">
-        <div className="admin-header">
-          <div>
-            <h1>Painel Administrativo</h1>
-            <p>Aprovação de locais culturais, gerenciamento de categorias e aprovação de perfis Nativo.</p>
+      <div className="admin-shell">
+        <aside className="admin-sidebar" aria-label="Menu administrativo">
+          <div className="admin-brand">
+            <strong>Rota Cultural</strong>
+            <span>Área do administrador</span>
           </div>
-          <button type="button" className="admin-btn admin-btn--secondary" onClick={loadData}>
-            Atualizar dados
-          </button>
-        </div>
 
-        <div className="admin-tabs">
-          <button
-            type="button"
-            className={`admin-tab ${tab === "locais" ? "admin-tab--active" : ""}`}
-            onClick={() => setTab("locais")}
-          >
-            Moderação de Locais
-          </button>
-          <button
-            type="button"
-            className={`admin-tab ${tab === "categorias" ? "admin-tab--active" : ""}`}
-            onClick={() => setTab("categorias")}
-          >
-            Categorias
-          </button>
-          <button
-            type="button"
-            className={`admin-tab ${tab === "usuarios" ? "admin-tab--active" : ""}`}
-            onClick={() => setTab("usuarios")}
-          >
-            Usuários e Nativos
-          </button>
-        </div>
+          <nav id="admin-sidebar-nav" className="admin-nav">
+            {TABS.map((item) => {
+              const count = badgeCountForTab(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="admin-nav__btn"
+                  aria-current={tab === item.id ? "page" : undefined}
+                  onClick={() => setTab(item.id)}
+                >
+                  <span>{item.label}</span>
+                  {count !== null && <span className="admin-nav__count">{count}</span>}
+                </button>
+              );
+            })}
+          </nav>
 
-        {error && <div className="admin-alert admin-alert--error">{error}</div>}
-        {feedback && <div className="admin-alert admin-alert--success">{feedback}</div>}
+          <div className="admin-sidebar__footer">
+            <button
+              type="button"
+              className="adm-btn adm-btn--ghost"
+              onClick={() => navigate("/explorar")}
+            >
+              Ver catálogo público
+            </button>
+          </div>
+        </aside>
 
-        <div className="admin-panel">
-          {tab === "locais" && (
+        <main className="admin-main">
+          <div className="admin-topbar">
+            <div>
+              <span className="admin-topbar__badge">Moderação &amp; Governança</span>
+              <h1>{activeTabLabel}</h1>
+            </div>
+            <div className="admin-topbar__actions">
+              <span className="admin-user-chip">
+                <i>{String(user.name || "A").charAt(0).toUpperCase()}</i>
+                {user.name}
+              </span>
+              <button
+                type="button"
+                className="adm-btn adm-btn--secondary"
+                onClick={loadAllAdminData}
+                disabled={loading}
+              >
+                {loading ? "Atualizando..." : "Atualizar dados"}
+              </button>
+            </div>
+          </div>
+
+          {error && <div className="adm-alert adm-alert--error">{error}</div>}
+          {feedback && <div className="adm-alert adm-alert--success">{feedback}</div>}
+
+          {tab === "geral" && (
             <>
-              <div className="admin-filters">
+              <div className="adm-kpis">
+                <div className="adm-kpi">
+                  <small>Total de locais</small>
+                  <strong>{stats.totalPlaces}</strong>
+                </div>
+                <div className="adm-kpi">
+                  <small>Em avaliação</small>
+                  <strong>{stats.pendingPlaces}</strong>
+                </div>
+                <div className="adm-kpi">
+                  <small>Aprovados</small>
+                  <strong>{stats.approvedPlaces}</strong>
+                </div>
+                <div className="adm-kpi">
+                  <small>Rejeitados</small>
+                  <strong>{stats.rejectedPlaces}</strong>
+                </div>
+                <div className="adm-kpi">
+                  <small>Pedidos de Nativo</small>
+                  <strong>{stats.nativeRequests}</strong>
+                </div>
+                <div className="adm-kpi">
+                  <small>Avaliações reais</small>
+                  <strong>{stats.totalFeedbacks}</strong>
+                </div>
+              </div>
+
+              <div className="adm-two">
+                <AdminDonutChart title="Locais por status" segments={stats.statusBreakdown} />
+                <AdminDonutChart title="Locais por categoria" segments={stats.categoryBreakdown} />
+              </div>
+
+              <section className="adm-card">
+                <h3 className="adm-card__title">Fila rápida de aprovação ({stats.pendingPlaces})</h3>
+                {pendingQueue.length === 0 ? (
+                  <p className="adm-muted">Nenhum local aguardando avaliação neste momento.</p>
+                ) : (
+                  <div className="adm-list">
+                    {pendingQueue.map((pl) => (
+                      <div className="adm-item" key={pl.id}>
+                        <div className="adm-item__info">
+                          <h3>
+                            #{pl.id} — {pl.name}
+                          </h3>
+                          <p>
+                            {pl.city} - {pl.state} • {pl.categoryName || "Cultural"} • Por {pl.creatorName}
+                          </p>
+                        </div>
+                        <div className="adm-item__actions">
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--ghost"
+                            onClick={() => navigate(`/local/${pl.id}`)}
+                          >
+                            Visualizar
+                          </button>
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--approve"
+                            disabled={busyAction}
+                            onClick={() => handleStatusChange(pl.id, "APROVADO")}
+                          >
+                            Aprovar
+                          </button>
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--red"
+                            disabled={busyAction}
+                            onClick={() => setRejectTarget(pl)}
+                          >
+                            Rejeitar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {tab === "locais" && (
+            <section className="adm-card">
+              <div className="adm-toolbar">
                 {[
                   { label: "Em avaliação", value: "EM_AVALIACAO" },
                   { label: "Aprovados", value: "APROVADO" },
@@ -214,196 +439,400 @@ export default function AdminPage() {
                   <button
                     key={opt.label}
                     type="button"
-                    className={`admin-tab ${statusFilter === opt.value ? "admin-tab--active" : ""}`}
+                    className="adm-chip"
+                    aria-pressed={statusFilter === opt.value}
                     onClick={() => setStatusFilter(opt.value)}
                   >
                     {opt.label}
                   </button>
                 ))}
+                <input
+                  type="search"
+                  className="adm-input"
+                  style={{ marginLeft: "auto", minWidth: 220 }}
+                  placeholder="Buscar local, cidade ou autor..."
+                  value={placeQuery}
+                  onChange={(e) => setPlaceQuery(e.target.value)}
+                />
               </div>
 
-              {loading && <p>Carregando locais...</p>}
-              {!loading && places.length === 0 && <p>Nenhum local encontrado para este filtro.</p>}
-
-              <div className="admin-list">
-                {places.map((pl) => (
-                  <div className="admin-item" key={pl.id}>
-                    <div className="admin-item__info" style={{ flex: "1 1 420px" }}>
-                      <h3>
-                        #{pl.id} — {pl.name}{" "}
-                        <span className={`rc-status-pill rc-status-pill--${pl.status}`}>{pl.status}</span>
-                      </h3>
-                      <p>
-                        {pl.city} - {pl.state} • Categoria: {pl.categoryName || "Sem categoria"} • Criado por:{" "}
-                        {pl.creatorName}
-                      </p>
-                      <p>{pl.description}</p>
-                      {(pl.coverImage || (Array.isArray(pl.images) && pl.images.length > 0)) && (
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-                          {(Array.isArray(pl.images) && pl.images.length > 0
-                            ? pl.images.map((img) => ({ id: img.id, url: resolveAssetUrl(img.url) }))
-                            : [{ id: "cover", url: resolveAssetUrl(pl.coverImage) }]
-                          )
-                            .slice(0, 4)
-                            .map((photo) => (
-                              <img
-                                key={photo.id}
-                                src={photo.url}
-                                alt={pl.name}
-                                style={{
-                                  width: 72,
-                                  height: 54,
-                                  objectFit: "cover",
-                                  borderRadius: 6,
-                                  border: "1px solid #d1d5db",
-                                }}
-                              />
-                            ))}
+              {filteredPlaces.length === 0 ? (
+                <p className="adm-muted">Nenhum local encontrado para os filtros atuais.</p>
+              ) : (
+                <div className="adm-list">
+                  {filteredPlaces.map((pl) => {
+                    const photos =
+                      Array.isArray(pl.images) && pl.images.length > 0
+                        ? pl.images.map((img) => ({ id: img.id, url: resolveAssetUrl(img.url) }))
+                        : pl.coverImage
+                        ? [{ id: "cover", url: resolveAssetUrl(pl.coverImage) }]
+                        : [];
+                    return (
+                      <div className="adm-item" key={pl.id}>
+                        <div className="adm-item__info">
+                          <h3>
+                            #{pl.id} — {pl.name}{" "}
+                            <span className={`rc-status-pill rc-status-pill--${pl.status}`}>{pl.status}</span>
+                          </h3>
+                          <p>
+                            {pl.city} - {pl.state} • Categoria: {pl.categoryName || "Sem categoria"} • Por{" "}
+                            {pl.creatorName}
+                          </p>
+                          <p>{pl.description}</p>
+                          {photos.length > 0 && (
+                            <div className="adm-thumbs">
+                              {photos.slice(0, 4).map((photo) => (
+                                <img key={photo.id} src={photo.url} alt={pl.name} loading="lazy" />
+                              ))}
+                            </div>
+                          )}
+                          {pl.rejectionReason && (
+                            <p style={{ color: "#b91c1c", fontWeight: 800 }}>
+                              Motivo atual: {pl.rejectionReason}
+                            </p>
+                          )}
                         </div>
-                      )}
-                      {pl.rejectionReason && (
-                        <p style={{ color: "#b91c1c" }}>Motivo atual: {pl.rejectionReason}</p>
-                      )}
-                    </div>
 
-                    <div className="admin-item__actions" style={{ flexDirection: "column", alignItems: "flex-end" }}>
-                      <div className="admin-item__actions">
-                        <button
-                          type="button"
-                          className="admin-btn admin-btn--secondary"
-                          onClick={() => navigate(`/local/${pl.id}`)}
-                        >
-                          Visualizar
-                        </button>
-                        {pl.status !== "APROVADO" && (
+                        <div className="adm-item__actions">
                           <button
                             type="button"
-                            className="admin-btn admin-btn--approve"
-                            onClick={() => handleStatusChange(pl.id, "APROVADO")}
+                            className="adm-btn adm-btn--ghost"
+                            onClick={() => navigate(`/local/${pl.id}`)}
                           >
-                            Aprovar
+                            Visualizar
                           </button>
+                          {pl.status !== "APROVADO" && (
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--approve"
+                              disabled={busyAction}
+                              onClick={() => handleStatusChange(pl.id, "APROVADO")}
+                            >
+                              Aprovar
+                            </button>
+                          )}
+                          {pl.status !== "REJEITADO" && (
+                            <button
+                              type="button"
+                              className="adm-btn"
+                              disabled={busyAction}
+                              onClick={() => setRejectTarget(pl)}
+                            >
+                              Rejeitar
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--red"
+                            disabled={busyAction}
+                            onClick={() =>
+                              setConfirmTarget({
+                                type: "place",
+                                id: pl.id,
+                                title: `Excluir local #${pl.id}`,
+                                message: `Deseja excluir permanentemente "${pl.name}" e todas as suas imagens e avaliações?`,
+                                confirmLabel: "Excluir local",
+                              })
+                            }
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
+          {tab === "usuarios" && (
+            <section className="adm-card">
+              <div className="adm-toolbar">
+                <input
+                  type="search"
+                  className="adm-input"
+                  style={{ minWidth: 240 }}
+                  placeholder="Buscar por nome, e-mail ou CEP..."
+                  value={userQuery}
+                  onChange={(e) => setUserQuery(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="adm-chip"
+                  aria-pressed={onlyNativeRequests}
+                  onClick={() => setOnlyNativeRequests((v) => !v)}
+                >
+                  Somente solicitações de Nativo ({stats.nativeRequests})
+                </button>
+              </div>
+
+              <div className="adm-list">
+                {filteredUsers.map((u) => (
+                  <div className="adm-item" key={u.id}>
+                    <div className="adm-item__info">
+                      <h3>
+                        #{u.id} — {u.name}{" "}
+                        {u.nativeRequested && u.role === "USUARIO" && (
+                          <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
+                            Solicitou NATIVO
+                          </span>
                         )}
+                      </h3>
+                      <p>
+                        {u.email} • Perfil atual: <strong>{u.role}</strong>
+                        {u.cep ? ` • CEP ${u.cep}` : ""}
+                      </p>
+                    </div>
+                    <div className="adm-item__actions">
+                      <select
+                        className="adm-select"
+                        aria-label={`Papel de ${u.name}`}
+                        value={u.role}
+                        disabled={u.id === user.id || busyAction}
+                        onChange={(e) => handleRoleUpdate(u.id, e.target.value)}
+                      >
+                        <option value="USUARIO">USUARIO</option>
+                        <option value="NATIVO">NATIVO</option>
+                        <option value="ADMIN">ADMIN</option>
+                      </select>
+                      {u.nativeRequested && u.role === "USUARIO" && (
                         <button
                           type="button"
-                          className="admin-btn admin-btn--danger"
-                          onClick={() => handleDeletePlace(pl.id)}
+                          className="adm-btn adm-btn--approve"
+                          disabled={busyAction}
+                          onClick={() => handleRoleUpdate(u.id, "NATIVO")}
+                        >
+                          Aprovar Nativo
+                        </button>
+                      )}
+                      {u.id !== user.id && (
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--red"
+                          disabled={busyAction}
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: "user",
+                              id: u.id,
+                              title: `Excluir usuário #${u.id}`,
+                              message: `Remover a conta de "${u.name}" (${u.email})? Locais e viagens vinculados também serão removidos.`,
+                              confirmLabel: "Excluir usuário",
+                            })
+                          }
                         >
                           Excluir
                         </button>
-                      </div>
-
-                      {pl.status !== "REJEITADO" && (
-                        <div className="admin-item__actions">
-                          <input
-                            type="text"
-                            className="admin-select"
-                            placeholder="Motivo da rejeição (opcional)"
-                            value={rejectDrafts[pl.id] || ""}
-                            onChange={(e) =>
-                              setRejectDrafts((prev) => ({ ...prev, [pl.id]: e.target.value }))
-                            }
-                          />
-                          <button
-                            type="button"
-                            className="admin-btn admin-btn--reject"
-                            onClick={() => handleStatusChange(pl.id, "REJEITADO")}
-                          >
-                            Rejeitar
-                          </button>
-                        </div>
                       )}
                     </div>
                   </div>
                 ))}
               </div>
-            </>
+            </section>
           )}
 
           {tab === "categorias" && (
-            <>
-              <form className="admin-form-inline" onSubmit={handleCreateCategory}>
+            <section className="adm-card">
+              <form className="adm-toolbar" onSubmit={handleCreateCategory}>
                 <input
                   type="text"
+                  className="adm-input"
                   required
                   maxLength={75}
                   placeholder="Nova categoria cultural..."
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
                 />
-                <button type="submit" className="admin-btn admin-btn--approve">
+                <button type="submit" className="adm-btn adm-btn--approve" disabled={busyAction}>
                   + Adicionar categoria
                 </button>
               </form>
 
-              <div className="admin-list">
+              <div className="adm-list">
                 {categories.map((cat) => (
-                  <div className="admin-item" key={cat.id}>
-                    <div className="admin-item__info">
-                      <h3>
-                        #{cat.id} — {cat.name}
-                      </h3>
+                  <div className="adm-item" key={cat.id}>
+                    <div className="adm-item__info">
+                      {editingCatId === cat.id ? (
+                        <div className="adm-item__actions">
+                          <input
+                            type="text"
+                            className="adm-input"
+                            maxLength={75}
+                            value={editingCatName}
+                            onChange={(e) => setEditingCatName(e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--approve"
+                            disabled={busyAction}
+                            onClick={() => handleSaveCategory(cat.id)}
+                          >
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn--ghost"
+                            onClick={() => setEditingCatId(null)}
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      ) : (
+                        <h3>
+                          #{cat.id} — {cat.name}
+                        </h3>
+                      )}
                     </div>
-                    <div className="admin-item__actions">
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn--danger"
-                        onClick={() => handleDeleteCategory(cat.id)}
-                      >
-                        Excluir
-                      </button>
-                    </div>
+
+                    {editingCatId !== cat.id && (
+                      <div className="adm-item__actions">
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--ghost"
+                          onClick={() => {
+                            setEditingCatId(cat.id);
+                            setEditingCatName(cat.name);
+                          }}
+                        >
+                          Renomear
+                        </button>
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--red"
+                          disabled={busyAction}
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: "category",
+                              id: cat.id,
+                              title: `Excluir categoria #${cat.id}`,
+                              message: `Excluir "${cat.name}"? Locais ligados ficarão sem categoria.`,
+                              confirmLabel: "Excluir categoria",
+                            })
+                          }
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
-            </>
+            </section>
           )}
 
-          {tab === "usuarios" && (
-            <div className="admin-list">
-              {loading && <p>Carregando usuários...</p>}
-              {users.map((u) => (
-                <div className="admin-item" key={u.id}>
-                  <div className="admin-item__info">
-                    <h3>
-                      #{u.id} — {u.name}{" "}
-                      {u.nativeRequested && u.role === "USUARIO" && (
-                        <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
-                          Solicitou NATIVO
-                        </span>
-                      )}
-                    </h3>
-                    <p>
-                      {u.email} • Perfil atual: <strong>{u.role}</strong>
-                    </p>
-                  </div>
-                  <div className="admin-item__actions">
-                    <select
-                      className="admin-select"
-                      value={u.role}
-                      disabled={u.id === user.id}
-                      onChange={(e) => handleRoleUpdate(u.id, e.target.value)}
-                    >
-                      <option value="USUARIO">USUARIO</option>
-                      <option value="NATIVO">NATIVO</option>
-                      <option value="ADMIN">ADMIN</option>
-                    </select>
-                    {u.nativeRequested && u.role === "USUARIO" && (
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn--approve"
-                        onClick={() => handleRoleUpdate(u.id, "NATIVO")}
-                      >
-                        Aprovar Nativo
-                      </button>
-                    )}
-                  </div>
+          {tab === "feedbacks" && (
+            <section className="adm-card">
+              <div className="adm-toolbar">
+                <input
+                  type="search"
+                  className="adm-input"
+                  style={{ minWidth: 240 }}
+                  placeholder="Filtrar avaliações por local, autor ou texto..."
+                  value={feedbackQuery}
+                  onChange={(e) => setFeedbackQuery(e.target.value)}
+                />
+              </div>
+
+              {filteredFeedbacks.length === 0 ? (
+                <p className="adm-muted">Nenhuma avaliação encontrada.</p>
+              ) : (
+                <div className="adm-list">
+                  {filteredFeedbacks.map((fb) => (
+                    <div className="adm-item" key={fb.id}>
+                      <div className="adm-item__info">
+                        <h3>
+                          {fb.placeName || `Local #${fb.locId}`} · ★ {Number(fb.assessment || 0).toFixed(1)}
+                        </h3>
+                        <p>
+                          Autor: <strong>{fb.userName || `Usuário #${fb.userId}`}</strong>
+                        </p>
+                        {fb.commentary && <p>{fb.commentary}</p>}
+                      </div>
+                      <div className="adm-item__actions">
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--ghost"
+                          onClick={() => navigate(`/local/${fb.locId}`)}
+                        >
+                          Abrir local
+                        </button>
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--red"
+                          disabled={busyAction}
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: "feedback",
+                              id: fb.id,
+                              title: `Remover avaliação #${fb.id}`,
+                              message: `Deseja excluir a avaliação de ${fb.userName || "usuário"}?`,
+                              confirmLabel: "Remover avaliação",
+                            })
+                          }
+                        >
+                          Remover
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+            </section>
           )}
-        </div>
+
+          {tab === "denuncias" && (
+            <section className="adm-card">
+              <h3 className="adm-card__title">Fila de denúncias</h3>
+              <div className="adm-alert adm-alert--info" style={{ marginBottom: 0 }}>
+                Recurso sem suporte no backend atual (<code>rc-service</code> não expõe endpoints de denúncias).
+                A moderação de conteúdo ativo continua disponível nas abas <strong>Locais</strong> e{" "}
+                <strong>Avaliações</strong>.
+              </div>
+            </section>
+          )}
+
+          {tab === "relatorios" && (
+            <>
+              <div className="adm-toolbar">
+                <button
+                  type="button"
+                  className="adm-btn"
+                  onClick={() => downloadCsv("rotacultural-locais.csv", buildPlacesCsv(allPlaces))}
+                >
+                  Exportar Locais (.csv)
+                </button>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--secondary"
+                  onClick={() => downloadCsv("rotacultural-usuarios.csv", buildUsersCsv(users))}
+                >
+                  Exportar Usuários (.csv)
+                </button>
+              </div>
+
+              <div className="adm-two">
+                <AdminRatingBars places={stats.topRatedPlaces} />
+                <AdminDonutChart title="Distribuição por status" segments={stats.statusBreakdown} />
+              </div>
+            </>
+          )}
+        </main>
       </div>
+
+      <AdminRejectModal
+        key={rejectTarget?.id || "none"}
+        place={rejectTarget}
+        busy={busyAction}
+        onConfirm={(placeId, reason) => handleStatusChange(placeId, "REJEITADO", reason)}
+        onClose={() => setRejectTarget(null)}
+      />
+
+      <AdminConfirmModal
+        request={confirmTarget}
+        busy={busyAction}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setConfirmTarget(null)}
+      />
     </div>
   );
 }

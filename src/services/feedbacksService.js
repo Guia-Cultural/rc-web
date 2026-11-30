@@ -1,6 +1,9 @@
 import { apiRequest } from "./apiClient";
 
 export const feedbacksService = {
+  getAll() {
+    return apiRequest("/feedbacks");
+  },
   getByPlace(locId) {
     return apiRequest(`/feedbacks/place/${locId}`);
   },
