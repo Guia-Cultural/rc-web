@@ -74,7 +74,7 @@ export default function OtherPlacesSection({ places, allPlaces = [], filters, on
           {places.map((item) => (
             <article className="dcard rv" key={item.id}>
               <div className="dim">
-                <img src={item.cardUrl} alt={item.name} />
+                <img src={item.cardUrl} alt={item.name} loading="lazy" />
                 <span>{item.paid ? item.priceLabel : "Grátis"}</span>
               </div>
               <div className="db">

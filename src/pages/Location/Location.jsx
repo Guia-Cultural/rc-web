@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminSection from "../../features/local/components/AdminSection";
 import { ResidentTipsSection, VisitorRoutesSection } from "../../features/local/components/CommunitySections";
@@ -10,6 +10,7 @@ import LocalHero from "../../features/local/components/LocalHero";
 import LocalNavigation from "../../features/local/components/LocalNavigation";
 import OtherPlacesSection from "../../features/local/components/OtherPlacesSection";
 import ReviewsSection from "../../features/local/components/ReviewsSection";
+import { themes } from "../../features/local/data/localData";
 import useLocalPage from "../../features/local/hooks/useLocalPage";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { useModal } from "../../context/ModalContext";
@@ -21,8 +22,22 @@ export default function Location() {
   const page = useLocalPage();
   const { openModal } = useModal();
   const navigate = useNavigate();
+  const [scrollPct, setScrollPct] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
 
   useRevealOnScroll(rootRef, page.place?.id || "loading");
+
+  useEffect(() => {
+    const onScroll = () => {
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      setScrollPct(Math.min(100, Math.round((window.scrollY / maxScroll) * 100)));
+      setShowTop(window.scrollY > 400);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   if (page.loading) {
     return (
@@ -71,7 +86,7 @@ export default function Location() {
         onShare={page.share}
         onChoosePlace={page.choosePlace}
       />
-      <LocalNavigation />
+      <LocalNavigation progress={scrollPct} />
       <InformationSection place={page.place} />
       <GallerySection place={page.place} onOpen={page.setLightbox} />
       <HoursSection place={page.place} />
@@ -108,14 +123,47 @@ export default function Location() {
           onRegister={() => page.setModal("place")}
         />
       )}
-      <button
-        type="button"
-        id="toTop"
-        aria-label="Voltar ao topo"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      >
-        <LegacyIcon name="chev-r" />
-      </button>
+      <aside className="loc-style-panel" aria-label="Temas visuais">
+        <button
+          type="button"
+          className="btn sm"
+          onClick={() => setStyleOpen((v) => !v)}
+          aria-expanded={styleOpen}
+        >
+          <LegacyIcon name="palette" />
+          Tema: {themes[page.place.theme]?.label || "Padrão"}
+        </button>
+        {styleOpen && (
+          <div className="loc-style-panel__grid">
+            {Object.entries(themes).map(([key, item]) => (
+              <button
+                key={key}
+                type="button"
+                className="loc-style-panel__chip"
+                style={{ "--chip-c": item.color, "--chip-d": item.dark }}
+                aria-pressed={page.place.theme === key}
+                onClick={() => {
+                  page.setThemeOverride(key);
+                  setStyleOpen(false);
+                }}
+              >
+                <i />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </aside>
+      {showTop && (
+        <button
+          type="button"
+          id="toTop"
+          aria-label="Voltar ao topo"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          <LegacyIcon name="chev-r" />
+        </button>
+      )}
       {page.lightbox !== null && (
         <Lightbox
           place={page.place}

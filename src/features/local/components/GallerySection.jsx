@@ -27,7 +27,7 @@ export default function GallerySection({ place, onOpen }) {
               onClick={() => onOpen(index)}
               aria-label={`Ampliar foto ${index + 1}`}
             >
-              <img src={photo.url} alt={`${place.name}, foto ${index + 1}`} />
+              <img src={photo.url} alt={`${place.name}, foto ${index + 1}`} loading="lazy" />
               <span>{photo.name || `${place.name} (${index + 1})`}</span>
             </button>
           ))}

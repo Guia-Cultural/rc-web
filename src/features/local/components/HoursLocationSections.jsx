@@ -1,7 +1,29 @@
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import SectionHeader from "./SectionHeader";
 
+function parseBusinessHoursStatus(text = "") {
+  const lower = String(text).toLowerCase();
+  if (lower.includes("24h") || lower.includes("24 horas")) {
+    return { label: "Aberto 24h", isOpen: true };
+  }
+  const match = lower.match(/(\d{1,2})\s*(?::|h)\s*(\d{2})?\s*(?:às|as|-|–|a)\s*(\d{1,2})\s*(?::|h)\s*(\d{2})?/);
+  if (!match) return null;
+  const openMin = Number(match[1]) * 60 + Number(match[2] || 0);
+  const closeMin = Number(match[3]) * 60 + Number(match[4] || 0);
+  const now = new Date();
+  const currentMin = now.getHours() * 60 + now.getMinutes();
+  const isOpen = closeMin >= openMin
+    ? currentMin >= openMin && currentMin <= closeMin
+    : currentMin >= openMin || currentMin <= closeMin;
+  return {
+    label: isOpen ? "Aberto agora (referência de horário)" : "Fechado neste horário (referência)",
+    isOpen,
+  };
+}
+
 export function HoursSection({ place }) {
+  const statusInfo = parseBusinessHoursStatus(place.businessHours);
+
   return (
     <section className="lsec w" id="horarios">
       <div className="wrap">
@@ -10,9 +32,9 @@ export function HoursSection({ place }) {
         </SectionHeader>
         <div className="l2">
           <div className="lcard t rv">
-            <div className="live open">
+            <div className={`live ${statusInfo ? (statusInfo.isOpen ? "open" : "closed") : "open"}`}>
               <i />
-              <b>Horário de funcionamento informado</b>
+              <b>{statusInfo ? statusInfo.label : "Horário de funcionamento informado"}</b>
             </div>
             <p style={{ marginTop: 12, fontSize: "1.05rem", fontWeight: 700 }}>{place.businessHours}</p>
             <p className="demo-note">
