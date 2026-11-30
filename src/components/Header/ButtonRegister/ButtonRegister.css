@@ -24,14 +24,15 @@
 
 .button-register {
   background: transparent;
-  border: 1px solid #ffffff;
-  border-radius: 40px;
-  padding: 9px 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  padding: 8px 18px;
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
-  display: flex;
-  gap: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: auto;
 }
 
@@ -45,8 +46,8 @@
 .button-register__text {
   color: var(--button-register-color);
   font-family: var(--body);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .button-register:hover {

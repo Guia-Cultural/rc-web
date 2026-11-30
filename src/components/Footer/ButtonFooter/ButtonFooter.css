@@ -7,12 +7,12 @@
 ========================================================================== */
 
 :root {
-  --button-footer-bg: #111a3a;
+  --button-footer-bg: #0E1A3D;
   --button-footer-color: #ffffff;
-  --button-footer-shadow: 0 12px 20px -10px rgba(17, 26, 58, 0.5);
+  --button-footer-shadow: 0 12px 20px -10px rgba(14, 26, 61, 0.5);
   --button-footer-font: var(--body);
-  --button-footer-font-size: 15px;
-  --button-footer-font-weight: 800;
+  --button-footer-font-size: 0.95rem;
+  --button-footer-font-weight: 900;
 }
 
 /* ==========================================================================

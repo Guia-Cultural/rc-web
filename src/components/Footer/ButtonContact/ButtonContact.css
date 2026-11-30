@@ -7,12 +7,12 @@
 ========================================================================== */
 
 :root {
-  --button-contact-bg: #ffcc00;
-  --button-contact-color: #000000;
+  --button-contact-bg: #FFC107;
+  --button-contact-color: #0E1A3D;
   --button-contact-shadow: 0 10px 18px -10px rgba(255, 193, 7, 0.9);
-  --button-contact-font: var(--body);
-  --button-contact-font-size: 17px;
-  --button-contact-font-weight: 800;
+  --button-contact-font: var(--inter, var(--body));
+  --button-contact-font-size: 16px;
+  --button-contact-font-weight: 700;
 }
 
 /* ==========================================================================

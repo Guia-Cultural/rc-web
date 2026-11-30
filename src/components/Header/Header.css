@@ -3,16 +3,16 @@
 ========================================================================== */
 :root {
   --header-txt-color: #ffffff;
-  --header-bg: #111a3a;                   
-  --header-txt-color-destaque: #ffcc00;
-  --header-color-line-active: #ffcc00;    
-  --header-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); 
+  --header-bg: #101B3B;
+  --header-txt-color-destaque: #FFC107;
+  --header-color-line-active: #FFC107;
+  --header-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
 
 
   /* Fonts */
   --header-font-nunito: 'Nunito';
-  --header-font-size-link: 16px;
-  --header-font-weight-bold: 700;
+  --header-font-size-link: 15.5px;
+  --header-font-weight-bold: 800;
 }
 
 
@@ -23,12 +23,12 @@
 .header {
   background-color: var(--header-bg);
   width: 100%;
-  padding: 1rem 2rem;
-  box-sizing: border-box; 
-  position: sticky;  /* Deixa a barra grudada no topo enquanto a página rola */
+  padding: 0 2rem;
+  box-sizing: border-box;
+  position: sticky;
   top: 0;
-  z-index: 50; 
-  transition: box-shadow 0.3s ease;
+  z-index: 50;
+  transition: box-shadow 0.3s ease, background-color 0.25s ease;
 }
 
 /* Modificador: entra quando o usuário começa a rolar a página */
@@ -66,12 +66,13 @@
 /* Esse cara serve para alinhar a logo, o menu e os botões na mesma linha */
 .header__container {
   display: flex;
-  justify-content: space-between; 
-  align-items: center;            
-  gap: 1.5rem;                     
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
   width: 100%;
-  max-width: 1200px;               
-  margin: 0 auto;                 
+  max-width: 1380px;
+  min-height: 76px;
+  margin: 0 auto;
 }
 
 
@@ -85,7 +86,7 @@
 }
 
 .header__logo-img {
-  height: 60px;
+  height: 46px;
   width: auto;
 }
 
@@ -96,28 +97,23 @@
 
 .header__nav {
   display: flex;
-  gap: 1.5rem; /* Cria um espacinho igual entre cada palavra do menu */
+  gap: 2.1rem;
 }
 
 .header__link {
   color: var(--header-txt-color);
   text-decoration: none;
-
   font-family: var(--header-font-nunito);
   font-size: var(--header-font-size-link);
   font-weight: var(--header-font-weight-bold);
-
-  /* Como a borda já existe, só que invisível: assim o menu não "pula" 3px
-     quando o link vira ativo */
   padding: 8px 0;
-  border-bottom: 3px solid transparent;
-  transition: color 0.2s ease, border-color 0.2s ease; /* Faz a cor mudar suavemente quando passa o mouse */
+  background: linear-gradient(var(--header-color-line-active), var(--header-color-line-active)) 0 100% / 0 3px no-repeat;
+  transition: color 0.2s ease, background-size 0.25s ease;
 }
 
-
-/* Para a seção que estiver visível no momento */
+.header__link:hover,
 .header__link--active {
-  border-bottom-color: var(--header-color-line-active); /* Acende aquela bordinha charmosa embaixo da palavra */
+  background-size: 100% 3px;
 }
 
 

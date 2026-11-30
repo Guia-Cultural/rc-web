@@ -35,6 +35,21 @@ a {
   text-decoration: none;
 }
 
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure {
+  margin: 0;
+}
+
+dialog {
+  padding: 0;
+  border: 0;
+}
+
 section {
   position: relative;
 }

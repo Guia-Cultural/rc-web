@@ -215,9 +215,9 @@
 ========================================================================== */
 
 .momentos__background-path { fill: var(--momentos-gallery-shape); }
-.momentos__image--one { object-position: 50% 55%; }
-.momentos__image--two { object-position: 50% 60%; }
-.momentos__image--three { object-position: 50% 55%; }
+.momentos__image--one { object-position: 50% 55%; --momentos-rotation: -6deg; --momentos-delay: 0s; }
+.momentos__image--two { object-position: 50% 60%; --momentos-rotation: 1deg; --momentos-delay: -1.5s; }
+.momentos__image--three { object-position: 50% 55%; --momentos-rotation: 4deg; --momentos-delay: -3s; }
 .momentos__image--four { --momentos-rotation: 8deg; --momentos-delay: -4.5s; }
 
 /* ==========================================================================
