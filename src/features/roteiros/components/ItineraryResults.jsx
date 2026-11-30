@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import { roteiroImage } from "../data/images";
@@ -6,11 +7,19 @@ import StepHeader from "./StepHeader";
 
 const brl = (value) => `R$ ${Math.round(Number(value || 0)).toLocaleString("pt-BR")}`;
 
+function resolvePeriodLabel(hour) {
+  if (hour < 12) return "Manhã";
+  if (hour < 17) return "Tarde";
+  if (hour < 19) return "Fim de tarde";
+  return "Noite";
+}
+
 export default function ItineraryResults({
   form,
   theme,
   totals,
   itinerary,
+  activeTrip,
   activeDay,
   onDay,
   onEdit,
@@ -18,10 +27,83 @@ export default function ItineraryResults({
   isPreviewMode,
   recommendationInfo,
   onPromptLogin,
+  onUpdateItem,
+  onDeleteItem,
 }) {
   const navigate = useNavigate();
   const stay = stays.find((item) => item.id === form.stay);
   const active = itinerary[activeDay] || itinerary[0] || { day: 1, dateLabel: "Dia 1", items: [] };
+
+  const [editingId, setEditingId] = useState(null);
+  const [editDay, setEditDay] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [itemBusy, setItemBusy] = useState(false);
+  const [itemError, setItemError] = useState("");
+
+  const [simPlaying, setSimPlaying] = useState(false);
+  const [simIndex, setSimIndex] = useState(0);
+  const [clockHour, setClockHour] = useState(10);
+  const [clockPlaying, setClockPlaying] = useState(false);
+
+  const itemsCount = active.items.length;
+
+  useEffect(() => {
+    if (!simPlaying || itemsCount <= 1) return undefined;
+    const timer = window.setInterval(() => {
+      setSimIndex((prev) => (prev + 1) % itemsCount);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [itemsCount, simPlaying]);
+
+  useEffect(() => {
+    if (!clockPlaying) return undefined;
+    const timer = window.setInterval(() => {
+      setClockHour((prev) => (prev >= 22 ? 6 : prev + 1));
+    }, 900);
+    return () => window.clearInterval(timer);
+  }, [clockPlaying]);
+
+  const safeSimIndex = itemsCount ? simIndex % itemsCount : 0;
+  const activePeriod = resolvePeriodLabel(clockHour);
+
+  const startEditItem = (item) => {
+    setEditingId(item.id);
+    setEditDay(active.dateIso || form.startDate);
+    setEditDescription(item.description || "");
+    setItemError("");
+  };
+
+  const handleSaveItem = async (event, item) => {
+    event.preventDefault();
+    if (!onUpdateItem) return;
+    setItemBusy(true);
+    setItemError("");
+    try {
+      await onUpdateItem(item.id, {
+        day: editDay,
+        locId: item.locId,
+        description: editDescription.trim(),
+      });
+      setEditingId(null);
+    } catch (err) {
+      setItemError(err.message || "Não foi possível atualizar a parada.");
+    } finally {
+      setItemBusy(false);
+    }
+  };
+
+  const handleRemoveItem = async (item) => {
+    if (!onDeleteItem || !item?.id) return;
+    setItemBusy(true);
+    setItemError("");
+    try {
+      await onDeleteItem(item.id);
+    } catch (err) {
+      setItemError(err.message || "Não foi possível remover a parada.");
+    } finally {
+      setItemBusy(false);
+    }
+  };
 
   return (
     <div id="resultado">
@@ -156,7 +238,7 @@ export default function ItineraryResults({
               </div>
             )}
             {active.items.map((item, index) => (
-              <article className="day-item" key={`${item.locId || item.name}-${index}`}>
+              <article className="day-item" key={`${item.id || item.locId || item.name}-${index}`}>
                 <span className="clock">{item.hours}</span>
                 <span className="line" />
                 <div style={{ flex: 1 }}>
@@ -166,15 +248,81 @@ export default function ItineraryResults({
                   <h3>{item.name}</h3>
                   {item.description && <p>{item.description}</p>}
                   <p>{item.priceLabel}</p>
-                  {item.locId && (
-                    <button
-                      type="button"
-                      className="btn ghost xs"
-                      style={{ marginTop: 6 }}
-                      onClick={() => navigate(`/local/${item.locId}`)}
+
+                  {editingId === item.id && !isPreviewMode ? (
+                    <form
+                      className="itinerary-item-edit"
+                      onSubmit={(e) => handleSaveItem(e, item)}
                     >
-                      Ver detalhes do local
-                    </button>
+                      {itemError && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{itemError}</p>}
+                      <div className="itinerary-item-edit__row">
+                        <label>
+                          Data
+                          <input
+                            type="date"
+                            required
+                            min={activeTrip?.startDate || form.startDate}
+                            max={activeTrip?.endDate || form.endDate}
+                            value={editDay}
+                            onChange={(e) => setEditDay(e.target.value)}
+                          />
+                        </label>
+                        <label style={{ flex: 1 }}>
+                          Período / observação
+                          <input
+                            type="text"
+                            maxLength={500}
+                            value={editDescription}
+                            onChange={(e) => setEditDescription(e.target.value)}
+                            placeholder="Ex.: Manhã — visita guiada"
+                          />
+                        </label>
+                      </div>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        <button type="submit" className="btn xs" disabled={itemBusy}>
+                          {itemBusy ? "Salvando..." : "Salvar"}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn ghost xs"
+                          onClick={() => setEditingId(null)}
+                          disabled={itemBusy}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                      {item.locId && (
+                        <button
+                          type="button"
+                          className="btn ghost xs"
+                          onClick={() => navigate(`/local/${item.locId}`)}
+                        >
+                          Ver detalhes do local
+                        </button>
+                      )}
+                      {!isPreviewMode && item.id && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn ghost xs"
+                            onClick={() => startEditItem(item)}
+                          >
+                            Editar parada
+                          </button>
+                          <button
+                            type="button"
+                            className="btn ghost xs"
+                            disabled={itemBusy}
+                            onClick={() => handleRemoveItem(item)}
+                          >
+                            Remover
+                          </button>
+                        </>
+                      )}
+                    </div>
                   )}
                 </div>
               </article>
@@ -188,9 +336,29 @@ export default function ItineraryResults({
 
       <section className="lsec" id="rmapa">
         <div className="wrap">
-          <StepHeader icon="map" badge="Mapa" lead="Representação visual das paradas do dia selecionado.">
+          <StepHeader icon="map" badge="Mapa" lead="Representação ilustrativa das paradas do dia selecionado.">
             Seu trajeto <em className="hl">no mapa</em>
           </StepHeader>
+
+          <div className="sim-toolbar">
+            <button
+              type="button"
+              className="btn sm"
+              disabled={itemsCount === 0}
+              onClick={() => {
+                setSimIndex(0);
+                setSimPlaying((prev) => !prev);
+              }}
+            >
+              {simPlaying ? "Pausar simulação" : "Simular meu dia"}
+            </button>
+            {active.items[safeSimIndex] && (
+              <span className="badge">
+                Parada {safeSimIndex + 1}/{itemsCount}: {active.items[safeSimIndex].name}
+              </span>
+            )}
+          </div>
+
           <div className="route-map rv in">
             <svg viewBox="0 0 900 430" aria-label="Mapa ilustrativo do trajeto">
               <rect width="900" height="430" rx="28" fill="var(--ts)" />
@@ -202,19 +370,25 @@ export default function ItineraryResults({
                 strokeDasharray="14 14"
                 strokeLinecap="round"
               />
-              {active.items.map((item, index) => (
-                <g
-                  key={`${item.name}-${index}`}
-                  transform={`translate(${100 + index * Math.min(220, 650 / Math.max(active.items.length - 1, 1))} ${
-                    310 - (index % 2) * 150
-                  })`}
-                >
-                  <circle r="25" fill="var(--td)" />
-                  <text textAnchor="middle" dominantBaseline="central" fill="#fff" fontWeight="900">
-                    {index + 1}
-                  </text>
-                </g>
-              ))}
+              {active.items.map((item, index) => {
+                const cx = 100 + index * Math.min(220, 650 / Math.max(active.items.length - 1, 1));
+                const cy = 310 - (index % 2) * 150;
+                const isCurrent = index === safeSimIndex;
+                return (
+                  <g
+                    key={`${item.name}-${index}`}
+                    transform={`translate(${cx} ${cy})`}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setSimIndex(index)}
+                  >
+                    {isCurrent && <circle r="36" fill="var(--yellow)" opacity="0.45" />}
+                    <circle r="25" fill={isCurrent ? "var(--orange)" : "var(--td)"} />
+                    <text textAnchor="middle" dominantBaseline="central" fill="#fff" fontWeight="900">
+                      {index + 1}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
           </div>
         </div>
@@ -222,22 +396,63 @@ export default function ItineraryResults({
 
       <section className="lsec w" id="rhor">
         <div className="wrap">
-          <StepHeader icon="clock" badge="Horários">
+          <StepHeader
+            icon="clock"
+            badge="Horários"
+            lead="Deslize o controle de horário para simular seu ritmo ao longo do dia."
+          >
             Quando <em className="hl">ir a cada lugar</em>
           </StepHeader>
+
+          <div className="lcard clock-scrubber">
+            <div className="clock-scrubber__head">
+              <div>
+                <strong>{String(clockHour).padStart(2, "0")}:00</strong> ·{" "}
+                <span className="badge">{activePeriod}</span>
+              </div>
+              <button
+                type="button"
+                className="btn ghost xs"
+                onClick={() => setClockPlaying((v) => !v)}
+              >
+                {clockPlaying ? "Pausar relógio" : "Reproduzir o dia"}
+              </button>
+            </div>
+            <input
+              type="range"
+              min={6}
+              max={22}
+              value={clockHour}
+              aria-label="Simular hora do dia"
+              onChange={(e) => {
+                setClockPlaying(false);
+                setClockHour(Number(e.target.value));
+              }}
+            />
+          </div>
+
           <div className="schedule-table lcard">
             <table>
               <tbody>
                 {itinerary.flatMap((day) =>
-                  day.items.map((item, idx) => (
-                    <tr key={`${day.day}-${item.locId || item.name}-${idx}`}>
-                      <td>{day.dateLabel}</td>
-                      <td>
-                        <b>{item.name}</b>
-                      </td>
-                      <td>{item.hours}</td>
-                    </tr>
-                  ))
+                  day.items.map((item, idx) => {
+                    const matchesPeriod = String(item.description || "")
+                      .toLowerCase()
+                      .includes(activePeriod.toLowerCase());
+                    return (
+                      <tr
+                        key={`${day.day}-${item.id || item.locId || item.name}-${idx}`}
+                        className={matchesPeriod ? "schedule-row--active" : ""}
+                      >
+                        <td>{day.dateLabel}</td>
+                        <td>
+                          <b>{item.name}</b>
+                          {item.description ? <small style={{ display: "block", color: "var(--muted)" }}>{item.description}</small> : null}
+                        </td>
+                        <td>{item.hours}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

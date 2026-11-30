@@ -50,21 +50,37 @@ export default function Roteiros() {
               <div className="lcard" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }}>
                   <div>
-                    <span className="badge">Salvos no banco</span>
+                    <span className="badge">Salvos no banco (Trip + Itinerary)</span>
                     <h2 style={{ margin: "6px 0 0", fontSize: "1.35rem" }}>Meus roteiros anteriores</h2>
                   </div>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                   {builder.savedTrips.map((trip) => (
-                    <button
+                    <div
                       key={trip.id}
-                      type="button"
-                      className="cp"
-                      aria-pressed={builder.activeTrip?.id === trip.id}
-                      onClick={() => builder.loadSavedTrip(trip.id)}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                     >
-                      {trip.destination} ({trip.startDate} · {trip.itineraryCount || 0} paradas)
-                    </button>
+                      <button
+                        type="button"
+                        className="cp"
+                        aria-pressed={builder.activeTrip?.id === trip.id}
+                        onClick={() => builder.loadSavedTrip(trip.id)}
+                      >
+                        {trip.destination} ({trip.startDate} · {trip.itineraryCount || 0} paradas)
+                      </button>
+                      <button
+                        type="button"
+                        className="btn ghost xs"
+                        aria-label={`Excluir viagem ${trip.destination}`}
+                        onClick={() => {
+                          if (window.confirm(`Excluir a viagem "${trip.destination}" e todas as paradas salvas?`)) {
+                            builder.deleteSavedTrip(trip.id);
+                          }
+                        }}
+                      >
+                        Excluir
+                      </button>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -113,6 +129,7 @@ export default function Roteiros() {
           theme={theme}
           totals={builder.totals}
           itinerary={builder.itinerary}
+          activeTrip={builder.activeTrip}
           activeDay={builder.activeDay}
           onDay={builder.setActiveDay}
           onEdit={() => document.querySelector("#destino")?.scrollIntoView({ behavior: "smooth" })}
@@ -120,6 +137,8 @@ export default function Roteiros() {
           isPreviewMode={builder.isPreviewMode}
           recommendationInfo={builder.recommendationInfo}
           onPromptLogin={builder.promptLoginToSave}
+          onUpdateItem={builder.updateItineraryItem}
+          onDeleteItem={builder.deleteItineraryItem}
         />
       ) : null}
 
@@ -130,7 +149,9 @@ export default function Roteiros() {
           <b>{builder.form.destination || "Seu roteiro"}</b>
           <small>
             {builder.form.destination
-              ? `${builder.form.days} dias · ${builder.form.group || "defina o perfil"}`
+              ? `${builder.form.days} dias · ${builder.form.attractions.length} locais · R$ ${Math.round(
+                  builder.totals.perPerson
+                ).toLocaleString("pt-BR")}`
               : "Comece escolhendo o destino"}
           </small>
         </span>

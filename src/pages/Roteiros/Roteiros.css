@@ -137,6 +137,67 @@
   border-bottom: 1px solid rgba(16, 27, 59, .1);
 }
 
+.roteiros-page .itinerary-item-edit {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+
+.roteiros-page .itinerary-item-edit__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.roteiros-page .itinerary-item-edit label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.roteiros-page .itinerary-item-edit input {
+  padding: 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.roteiros-page .sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.roteiros-page .clock-scrubber {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.roteiros-page .clock-scrubber__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.roteiros-page .clock-scrubber input[type="range"] {
+  width: 100%;
+  accent-color: var(--t);
+}
+
+.roteiros-page .schedule-row--active {
+  background: var(--ts);
+}
+
 @media (max-width: 760px) {
   .roteiros-page .cost-result,
   .roteiros-page .guide-grid,

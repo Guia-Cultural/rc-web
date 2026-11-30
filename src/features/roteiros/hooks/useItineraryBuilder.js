@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { useModal } from "../../../context/ModalContext";
@@ -101,11 +101,15 @@ export default function useItineraryBuilder() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const toastTimerRef = useRef(null);
 
   const showToast = useCallback((msg) => {
+    window.clearTimeout(toastTimerRef.current);
     setToast(msg);
-    window.setTimeout(() => setToast(""), 3000);
+    toastTimerRef.current = window.setTimeout(() => setToast(""), 3000);
   }, []);
+
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
   useEffect(() => {
     let active = true;
@@ -455,6 +459,53 @@ export default function useItineraryBuilder() {
     openModal("entrar");
   };
 
+  const deleteSavedTrip = async (tripId) => {
+    if (!isAuthenticated || !tripId) return;
+    setError("");
+    try {
+      await tripsService.remove(tripId);
+      if (activeTrip?.id === tripId) {
+        setActiveTrip(null);
+        setPersistedDays([]);
+        setGenerated(false);
+        setActiveDay(0);
+      }
+      showToast(`Viagem #${tripId} excluída.`);
+      await refreshSavedTrips();
+    } catch (err) {
+      setError(err.message || "Não foi possível excluir a viagem.");
+    }
+  };
+
+  const updateItineraryItem = async (itemId, { day, locId, description }) => {
+    if (!isAuthenticated || !activeTrip?.id || !itemId) return;
+    setError("");
+    const updatedItems = await (async () => {
+      await itinerariesService.update(itemId, {
+        tripId: activeTrip.id,
+        day,
+        locId,
+        description,
+      });
+      return itinerariesService.getByTrip(activeTrip.id);
+    })();
+    const daysCount = diffDaysInclusive(activeTrip.startDate, activeTrip.endDate);
+    setPersistedDays(groupDaysFromItems(Array.isArray(updatedItems) ? updatedItems : [], activeTrip.startDate, daysCount));
+    showToast("Parada do roteiro atualizada.");
+    await refreshSavedTrips();
+  };
+
+  const deleteItineraryItem = async (itemId) => {
+    if (!isAuthenticated || !activeTrip?.id || !itemId) return;
+    setError("");
+    await itinerariesService.remove(itemId);
+    const items = await itinerariesService.getByTrip(activeTrip.id);
+    const daysCount = diffDaysInclusive(activeTrip.startDate, activeTrip.endDate);
+    setPersistedDays(groupDaysFromItems(Array.isArray(items) ? items : [], activeTrip.startDate, daysCount));
+    showToast("Parada removida do roteiro.");
+    await refreshSavedTrips();
+  };
+
   return {
     form,
     update,
@@ -466,6 +517,9 @@ export default function useItineraryBuilder() {
     savedTrips,
     activeTrip,
     loadSavedTrip,
+    deleteSavedTrip,
+    updateItineraryItem,
+    deleteItineraryItem,
     loadingCatalog,
     submitting,
     generated,
