@@ -848,16 +848,25 @@ export function initializeHomeInteractions({
     });
 
   fixRib();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fixRib);
-  }
   let rz = null;
+  let active = true;
   const onResize = () => {
     window.clearTimeout(rz);
     rz = window.setTimeout(fixRib, 200);
   };
   window.addEventListener("resize", onResize);
-  cleanups.push(() => window.removeEventListener("resize", onResize));
+  cleanups.push(() => {
+    active = false;
+    window.removeEventListener("resize", onResize);
+    window.clearTimeout(rz);
+    window.clearTimeout(showToast.timeoutId);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (active) fixRib();
+    });
+  }
 
   return () => {
     cleanups.forEach((fn) => {

@@ -7,6 +7,14 @@ import { COMMUNITY_IMAGES } from "../data/communityImages.js";
 export function initializeCommunityInteractions(root, authUser = null) {
   if (!root) return () => {};
 
+  const cleanups = [];
+  const on = (el, evt, handler) => {
+    if (!el) return;
+    el.addEventListener(evt, handler);
+    cleanups.push(() => el.removeEventListener(evt, handler));
+  };
+  let toastTimer = null;
+
 // ============================================================
 // DADOS BASE
 // ============================================================
@@ -22,7 +30,7 @@ const ic=n=>`<svg class="community-icon" aria-hidden="true"><use href="#i-${n}"/
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ini=n=>n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const ago=t=>{const m=Math.max(1,Math.floor((Date.now()-t)/6e4));if(m<60)return`há ${m} min`;const h=Math.floor(m/60);if(h<24)return`há ${h}h`;const d=Math.floor(h/24);if(d<7)return`há ${d}d`;if(d<30)return`há ${Math.floor(d/7)} sem`;if(d<365)return`há ${Math.floor(d/30)} meses`;return`há ${Math.floor(d/365)} ano${d>=730?'s':''}`};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('is-visible');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('is-visible'),2800)};
+const toast=m=>{const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('is-visible'),2800)};
 
 // ============================================================
 // PERFIL E TEMA DA CONTA
@@ -82,13 +90,17 @@ const CAP={like:'As histórias mais curtidas pela comunidade.',cm:'As conversas 
 const RC=[['#FF6B00','#fff'],['#1455F1','#fff'],['#27D118','#000']];
 
 // ============================================================
-// NAVBAR · conta
+// NAVBAR · conta (elementos opcionais quando o Header global está ativo)
 // ============================================================
 function refUser(){
- $('#navav').textContent=$('#meav').textContent=ini(full());$('#navnm').textContent=P.nome;$('#mename').textContent=full();
+ const navAv=$('#navav'),meAv=$('#meav'),navNm=$('#navnm'),meName=$('#mename');
+ if(navAv)navAv.textContent=ini(full());
+ if(meAv)meAv.textContent=ini(full());
+ if(navNm)navNm.textContent=P.nome;
+ if(meName)meName.textContent=full();
  const a=$('#cav'),n=$('#cnome');if(a)a.textContent=ini(full());if(n)n.textContent=full()}
-$('#burger').onclick=()=>$('#links').classList.toggle('is-open');
-$('#login').onclick=()=>$('#out').classList.remove('is-visible');
+on($('#burger'),'click',()=>$('#links')?.classList.toggle('is-open'));
+on($('#login'),'click',()=>$('#out')?.classList.remove('is-visible'));
 
 // ============================================================
 // FORMULÁRIO EM ETAPAS
@@ -248,15 +260,15 @@ function renderConta(){const s=SECS.find(x=>x[0]===contaSec);
  $('#cico').innerHTML=ic(s[2]);$('#ctit').textContent=s[1];$('#cmain').innerHTML=VIEWS[contaSec]();aplicaTema();refUser()}
 function openConta(sec){if(sec)contaSec=sec;contaEl.hidden=false;document.body.style.overflow='hidden';renderConta()}
 function closeConta(){if(contaEl.hidden)return;contaEl.hidden=true;if(!openId)document.body.style.overflow=''}
-$('#abtn').onclick=()=>openConta('dados');
-contaEl.addEventListener('click',e=>{
+on($('#abtn'),'click',()=>openConta('dados'));
+on(contaEl,'click',e=>{
  if(e.target===contaEl||e.target.closest('#cx'))return closeConta();
  const s=e.target.closest('[data-sec]');if(s){contaSec=s.dataset.sec;return renderConta()}
  const t=e.target.closest('[data-tema]');if(t){temaK=t.dataset.tema;try{localStorage.setItem(TK,temaK)}catch{/* A troca de tema continua ativa durante esta sessão. */}return aplicaTema()}
- if(e.target.closest('[data-go]')){closeConta();return $('#escrever').scrollIntoView()}
- if(e.target.closest('[data-forgot]'))return toast('Link de redefinição enviado para '+P.email);
- if(e.target.closest('[data-sair]')){closeConta();$('#out').classList.add('is-visible')}});
-contaEl.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(e.target.closest('[data-go]')){closeConta();return $('#escrever')?.scrollIntoView()}
+ if(e.target.closest('[data-forgot]'))return toast('Use a recuperação ou edição de perfil na conta principal.');
+ if(e.target.closest('[data-sair]')){closeConta();$('#out')?.classList.add('is-visible')}});
+on(contaEl,'submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='fdados'){const nome=$('#d-nome').value.trim(),em=$('#d-email').value.trim();
   erro('nome',nome?'':'Informe seu nome.');erro('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?'':'Informe um e-mail válido.');if(!nome||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return;
   P={nome,sobrenome:$('#d-sob').value.trim(),email:em,end:$('#d-end').value.trim(),cidade:$('#d-cid').value.trim(),uf:$('#d-uf').value.trim().toUpperCase()};
@@ -266,8 +278,8 @@ contaEl.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 // ============================================================
 // CLIQUES GERAIS (curtir, salvar, excluir, abrir história)
 // ============================================================
-root.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!rmodal.hidden)closeR();else if(!contaEl.hidden)closeConta();else if(openId)closeM()});
-root.addEventListener('click',e=>{
+on(root,'keydown',e=>{if(e.key!=='Escape')return;if(!rmodal.hidden)closeR();else if(!contaEl.hidden)closeConta();else if(openId)closeM()});
+on(root,'click',e=>{
  const cl=e.target.closest('[data-cl]');if(cl){const k=cl.dataset.cl;S.cl[k]?delete S.cl[k]:S.cl[k]=1;save();refM();return}
  const b=e.target.closest('[data-a]');
  if(b){const id=+b.closest('[data-id]').dataset.id,p=S.posts.find(x=>x.id===id),a=b.dataset.a;
@@ -276,25 +288,25 @@ root.addEventListener('click',e=>{
   if(a==='del'&&confirm('Excluir esta história?')){S.posts=S.posts.filter(x=>x.id!==id);save();closeM();upd();toast('História excluída')}
   return}
  const o=e.target.closest('[data-open]');if(o)openM(+o.dataset.open)});
-root.addEventListener('submit',e=>{const f=e.target.closest('[data-f]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;
+on(root,'submit',e=>{const f=e.target.closest('[data-f]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;
  S.posts.find(x=>x.id===+f.dataset.f).cm.push({a:P.nome,t:v,l:0,ts:Date.now()});save();upd();toast('Comentário enviado')});
 
 // janelas do rodapé
 const dlg=$('#dlg'),db=$('#db'),EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FAQ=[['O Rota Cultural é gratuito?','Sim. Explorar destinos, filtrar locais e participar da comunidade não custam nada.'],['Como funcionam os destaques?','Os rankings mostram as histórias mais curtidas, comentadas e salvas, além da seleção feita pela equipe Rota Cultural.'],['Posso excluir minha história?','Sim, a qualquer momento, pelo botão “Excluir” dos seus próprios posts.'],['Os preços e horários estão atualizados?','Os valores são referenciais. Confirme sempre no canal oficial da atração antes de ir.']];
-function view(k){dlg.showModal();
+function view(k){if(!dlg||!db)return;dlg.showModal();
  if(k==='faq')db.innerHTML=`<h2>Perguntas frequentes</h2><p class="community-section__lead" style="margin:.4rem 0 1rem">As dúvidas mais comuns sobre a comunidade.</p>${FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}`;
  else if(k==='terms')db.innerHTML=`<h2>Termos de uso</h2><p class="community-section__lead" style="margin:.4rem 0 1rem">Resumo das regras da comunidade.</p><details open><summary>Conteúdo</summary><p>Fale de experiências reais, sem divulgar dados pessoais. Conteúdo ofensivo pode ser removido.</p></details><details open><summary>Privacidade</summary><p>Usamos seus dados apenas para operar sua conta e melhorar sua experiência.</p></details>`;
  else db.innerHTML=`<h2>Fale conosco</h2><p class="community-section__lead" style="margin:.4rem 0 1rem">Conte como podemos ajudar. Respondemos por e-mail.</p><form id="cf2" novalidate><div class="community-form__field"><label>E-mail<input class="community-form__input" name="e" type="email" autocomplete="email"></label><div class="community-form__error" data-x="e"></div></div><div class="community-form__field"><label>Mensagem<textarea class="community-form__input" name="m"></textarea></label><div class="community-form__error" data-x="m"></div></div><button class="community-button community-button--blue" type="submit">Enviar mensagem</button></form>`}
-root.addEventListener('click',e=>{if(e.target.closest('[data-action=close-dialog]')){dlg.close();return}const d=e.target.closest('[data-dlg]');if(d){e.preventDefault();view(d.dataset.dlg)}if(e.target===dlg)dlg.close()});
-dlg.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));let bad=false;
+on(root,'click',e=>{if(e.target.closest('[data-action=close-dialog]')){dlg?.close();return}const d=e.target.closest('[data-dlg]');if(d){e.preventDefault();view(d.dataset.dlg)}if(dlg&&e.target===dlg)dlg.close()});
+on(dlg,'submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));let bad=false;
  const s=(k,m)=>{f.querySelector(`[data-x=${k}]`).textContent=m||'';if(m)bad=true};s('e',EM.test(v.e)?'':'Informe um e-mail válido.');s('m',v.m.trim().length<10?'Escreva ao menos 10 caracteres.':'');if(bad)return;
- db.innerHTML=`<h2>Mensagem enviada!</h2><p class="community-section__lead" style="margin:.4rem 0 1rem">Responderemos em <b>${esc(v.e)}</b>.</p><button class="community-button community-button--blue" data-action="close-dialog">Fechar</button>`});
+ if(db)db.innerHTML=`<h2>Mensagem enviada!</h2><p class="community-section__lead" style="margin:.4rem 0 1rem">Responderemos em <b>${esc(v.e)}</b>.</p><button class="community-button community-button--blue" data-action="close-dialog">Fechar</button>`});
 
 // ============================================================
 // ENTRADA
 // ============================================================
-$$('.community-marquee .community-marquee__track').forEach(t=>{t.innerHTML+=t.innerHTML;t.innerHTML+=t.innerHTML});// repete os nomes para o loop não ter falha
+$$('.community-marquee .community-marquee__track').forEach(t=>{if(!t.dataset.duped){t.dataset.duped='1';t.innerHTML+=t.innerHTML;t.innerHTML+=t.innerHTML;}});
 $$('img[data-i]').forEach(i=>i.src=IMG[i.dataset.i]);
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('is-visible');io.unobserve(en.target)}}),{threshold:.15}):null;
 $$('.community-reveal,.community-rule-card').forEach(el=>io?io.observe(el):el.classList.add('is-visible'));
@@ -303,6 +315,8 @@ if(location.hash.startsWith('#post-')){const id=+location.hash.slice(6);if(S.pos
 
 
   return () => {
+    cleanups.forEach((fn) => fn());
+    clearTimeout(toastTimer);
     if (io) io.disconnect();
     document.body.style.overflow = "";
   };

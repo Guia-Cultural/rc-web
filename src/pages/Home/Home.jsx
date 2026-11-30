@@ -134,7 +134,7 @@ export default function Home() {
   ]);
 
   return (
-    <>
+    <div className="home-page" style={{ overflowX: "clip" }}>
       <IconSprite />
       <main>
         <Hero />
@@ -146,6 +146,6 @@ export default function Home() {
         <Recomendacao />
       </main>
       <Overlays />
-    </>
+    </div>
   );
 }
