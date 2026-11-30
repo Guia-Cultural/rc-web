@@ -798,8 +798,9 @@ button.op:hover{translate:-3px -3px;box-shadow:8px 8px 0 var(--t)}
 #topo[data-reg] .uf[aria-pressed=true]{fill:var(--rs);fill-opacity:1}
 
 .scene{position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden}
-.scene .sky{position:absolute;left:0;right:0;top:140px;height:min(42vh,360px)}
+.scene .sky{position:absolute;left:0;right:0;top:210px;height:min(42vh,360px);opacity:.48}
 .scene .gnd{position:absolute;left:0;right:0;bottom:0;height:min(46vh,420px)}
+.res .scene .sky{top:70px;opacity:.75}
 .scene svg{width:100%;height:100%;display:block}
 .sc-cl{animation:cloudx 44s linear infinite}
 .sc-w{animation:wavx 7s linear infinite}
@@ -829,7 +830,7 @@ button.op:hover{translate:-3px -3px;box-shadow:8px 8px 0 var(--t)}
 @keyframes wzIn{from{opacity:0;translate:36px 0}to{opacity:1;translate:0 0}}
 .wz-h{display:grid;gap:.25rem;justify-items:start}
 #app .wz .title{font:900 clamp(1.9rem,4vw,3rem)/1.1 var(--body);letter-spacing:-1.2px;color:#fff;margin:.35rem 0 .2rem;text-shadow:0 3px 18px rgba(0,0,0,.25)}
-#app .wz .hl{background:#FFD21F!important;color:#10204A!important;padding:0 .25em;border-radius:14px;font:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#app .wz .title .hl,.wz .hl{background:#FFD21F!important;background-size:100% 100%!important;color:#10204A!important;padding:.04em .28em;border-radius:14px;font:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .wz .lead{font:600 1.08rem/1.5 var(--body);color:rgba(255,255,255,.92);max-width:60ch;margin:0}
 .rhero .lbl{color:#fff}
 .wz button:not(.btn),.wz .ac,.wz .op,.wz .cost,.wz .lcard,.wz .cpanel,.wz .smy div{color:var(--navy)}

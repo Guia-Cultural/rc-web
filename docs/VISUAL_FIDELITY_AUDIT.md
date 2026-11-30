@@ -119,6 +119,29 @@
 
 ---
 
-## 3. Verificação Pendente Pós-Implementação (`Etapa 2 After`)
+## 3. Verificação Pós-Implementação (`Etapa 2 After` — 30/11/2026)
 
-*(Esta seção será atualizada na Fase 7 após implementar as correções das Fases 2–6, capturar `docs/screenshots/etapa2-after/` em Desktop/Tablet/Mobile e executar a suíte E2E expandida.)*
+Todas as fases visuais e funcionais da Etapa 2 foram implementadas na branch `integration/mvp-visual-api-final`, validadas localmente contra `rc-service` (`fix/places-mysql-pagination` na porta `8081`) e capturadas em `docs/screenshots/etapa2-after/` (`20` capturas em Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844`, scrolls intermediários e modais).
+
+### Status de Resolução (P0 / P1 / P2)
+
+- **Chrome Global & Home (`934048a`)**: **Resolvido**.
+  - Removido `display: flex` global em `.section-heading` e destravado o reset `.text-highlight` em `Global.css`; restauradas as 6 faixas `.rib` incluindo `#endRib`, gradiente `#0a5fec -> #0770f0` + CTAs amarelos em `SobreNos`, alinhamento `Roteiros`/`Momentos`, confetti e confetes `#i-comment` + SVG leves no Footer + Header unificado `76px`/`1380px`.
+- **Explorar (`/explorar`, `99f7239`)**: **Resolvido**.
+  - Restaurada faixa amarela inclinada `-1.2deg` com ícones `#i-star`, exclusividade entre trilhos e grade (`"Ver grade completa"`), cards `.dc`-style (`24px` + `4px solid var(--c)` + coração flutuante), círculo decorativo `.exp-catalog::before`, rótulo transparente `"Página: ..."` quando `totalPages > 1` (ausência de `sort` no backend), modal rápido 2 colunas com categorias e lista completa de avaliações.
+- **Local (`/local/:id`, `c456c51`)**: **Resolvido**.
+  - Separados `#app` e `.location-page.js` com `--div` dinâmico para os 8 divisores SVG; substituído `#i-palette` quebrado pelo seletor `#styleP` com `#i-sparkles`; restaurado `#toTop.show`; `DialogShell` e `Lightbox` (`#lb`) usando `.showModal()`; contratos CSS completos (`.fx .pt`, `.rib .trk`, `.icard`, `.ficha`, `.stats4`, `.l2b`, `.live`/`.dotp`/`#lvT`/`.bar24`/`table.hrs`, `.rbar`/`.av2`/1..N `.rate`, `.fbc`/`.rcard`, `.plc`/`.dfil`).
+- **Roteiros (`/roteiros`, `33e4645`)**: **Resolvido**.
+  - Implementado assistente v4 em 9 etapas sobre `#wiz > .rhero#topo`, mapa SVG interativo do Brasil com 27 UFs (`#brmap`), cenários SVG regionais (`ne`, `sul`, `lit`, `norte`, `centro`) e 10 temas com transição `.wipe`, `DetailModal` 2 colunas (`showModal()`), `.rtoast.on`, nav sticky `.lnav`, `.stats4`, 4 cards `.rc3` + veredito `p.vd`, mapa de trajeto `.rmap2` + simulação animada, relógio analógico SVG `.clk`/`.adial` + barra 24h `.b24` + tabela `.hrt`, e guia local `#rguia` com ilustrações SVG e barra `.sos`, preservando `Trip` + `Itinerary` no MySQL.
+- **Admin (`/admin`, `9ee8a4f` + polish CSS)**: **Resolvido**.
+  - Restaurados ícones SVG dos 7 botões da sidebar, `aside::before`, destaque amarelo `"Cultural"`, contadores amarelos, rodapé mobile/tablet visível (`.admin-nav` com `flex-wrap`), `main::before`, `h2::before`, avatares `Caveat Brush`, tela `#gate` em azul-marinho, KPIs com `.ic`/manchas/`Caveat Brush`, donuts `170px` com `%` (`Locais por status`, `Usuários por perfil`, `Locais por categoria`), filtros de período (`7/30/90d/Tudo`) + barras de atividade sobre `dateCreate` real; removidos arquivos mortos em `src/features/Admin/templates/`.
+- **Comunidade (`/comunidade` e `/blog`, `9ee8a4f`)**: **Resolvido**.
+  - Corrigidos os 5 espaçamentos nos títulos com `.community-highlight` e 2 rótulos `(opcional)`, namespace `www.w3.org` do `<select>` em `Community.css`, prefixo `--community-*` em `communityInteractions.js`, colagem mobile `<=640px` em `CommunityHero.css` e removidos diretórios órfãos `Community/Header` e `Community/Footer`.
+
+### Evidências de Build, Testes e E2E
+- `npm ci`: concluído sem vulnerabilidades.
+- `npm run lint`: **0 erros e 0 warnings**.
+- `npm run build`: concluído em `7.16s` sem erros.
+- `node --test tests/frontend-utils.test.mjs`: **7/7 testes aprovados** (incluindo `localHours.js`, `brazilMapData.js` e `computeActivityTimeline`).
+- `capture-etapa2.mjs` (`etapa2-after/`): `20` screenshots capturados com `consoleErrors: []` e `failedRequests: []`.
+- `e2e-15-flows.mjs`: todos os cenários executados contra `127.0.0.1:4173` + `localhost:8081` com status **PASS** e `unexpectedErrors: []`.

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeAdminStats, buildPlacesCsv, buildUsersCsv } from "../src/features/Admin/adminMetrics.js";
+import {
+  computeActivityTimeline,
+  computeAdminStats,
+  buildPlacesCsv,
+  buildUsersCsv,
+} from "../src/features/Admin/adminMetrics.js";
+import { formatCountdown, formatMinutesToHHMM, parseBusinessHours } from "../src/features/local/utils/localHours.js";
+import { BUDGET_PRESETS, buildDividerMaskUrl, getRegionForUf } from "../src/features/roteiros/data/brazilMapData.js";
 import {
   formatPlacePrice,
   groupPlacesIntoRails,
@@ -135,4 +142,56 @@ test("adminMetrics compute KPIs and escape CSV values accurately", () => {
   assert.match(placesCsv, /"Museu ""Central"", SP"/);
   const usersCsv = buildUsersCsv([{ id: 2, name: "Ana", email: "ana@rc.com", role: "USUARIO", nativeRequested: true }]);
   assert.match(usersCsv, /2,Ana,ana@rc\.com,USUARIO,,sim/);
+
+  assert.deepEqual(
+    stats.roleBreakdown.map((r) => [r.label, r.value]),
+    [
+      ["Viajantes", 1],
+      ["Nativos", 0],
+      ["Administradores", 1],
+    ]
+  );
+
+  const timeline = computeActivityTimeline({
+    places: [
+      { dateCreate: "2026-11-28T10:00:00Z" },
+      { dateCreate: "2026-11-28T15:00:00Z" },
+      { dateCreate: "2026-10-01T10:00:00Z" },
+    ],
+    feedbacks: [{ createdAt: "2026-11-28T18:00:00Z" }],
+    daysWindow: 7,
+    referenceDate: new Date("2026-11-30T12:00:00Z"),
+  });
+  assert.equal(timeline.length, 1);
+  assert.equal(timeline[0].places, 2);
+  assert.equal(timeline[0].feedbacks, 1);
+});
+
+test("localHours parses business hours, countdowns, and HH:MM formatting", () => {
+  assert.equal(formatMinutesToHHMM(570), "09:30");
+  assert.equal(formatCountdown(3661), "01:01:01");
+
+  const wednesdayNoon = new Date("2026-11-25T12:00:00");
+  const openInfo = parseBusinessHours("Terça a Domingo, 09:00 às 18:00", wednesdayNoon);
+  assert.equal(openInfo.parsed, true);
+  assert.equal(openInfo.isOpen, true);
+  assert.equal(openInfo.scheduleRows.length, 7);
+  assert.equal(openInfo.scheduleRows[1].closed, true); // Segunda closed
+  assert.equal(openInfo.scheduleRows[3].isToday, true); // Quarta open
+
+  const day24h = parseBusinessHours("Aberto 24 horas", wednesdayNoon);
+  assert.equal(day24h.is24h, true);
+  assert.equal(day24h.isOpen, true);
+});
+
+test("brazilMapData resolves UF regions, divider SVG masks, and budget presets", () => {
+  assert.equal(getRegionForUf("BA"), "ne");
+  assert.equal(getRegionForUf("SP"), "lit");
+  assert.equal(getRegionForUf("RS"), "sul");
+  assert.equal(getRegionForUf("AM"), "norte");
+  assert.equal(getRegionForUf("MG"), "centro");
+  assert.equal(getRegionForUf("XX"), null);
+
+  assert.match(buildDividerMaskUrl("peaks"), /^url\("data:image\/svg\+xml,/);
+  assert.deepEqual(BUDGET_PRESETS["Econômico"], [80, 60, 30, 20]);
 });
