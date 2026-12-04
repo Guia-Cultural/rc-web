@@ -1,0 +1,32 @@
+:root{
+  --local-destinos-background-1:#fff;
+  --local-destinos-border-color-1:#000;
+  --local-destinos-text-color-1:#000;
+  --local-destinos-background-2:#000;
+  --local-destinos-text-color-2:#fff;
+  --local-destinos-background-3:#12B76A;
+  --local-destinos-background-4:#FF7A1A;
+  --local-destinos-background-5:#222;
+}
+/* O QUE FAZ: estilos do componente SecaoDestinosLocal — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoDestinosLocal
+   ============================================================ */
+.pagina-local .hint{font-size:.85rem;color:var(--brand-text-muted);font-weight:600}
+.pagina-local .dfil{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.4rem}
+.pagina-local .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.3rem}
+.pagina-local .tool{background:var(--local-destinos-background-1);border:3px solid var(--local-destinos-border-color-1);border-radius:30px;padding:.75rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;box-shadow:7px 7px 0 var(--theme-accent);margin-bottom:1.2rem;transition:box-shadow .9s var(--suave)}
+.pagina-local .tool .fi{display:flex;align-items:center;gap:.6rem;background:var(--theme-background);border-radius:999px;padding:.7rem 1.1rem;flex:1 1 240px}
+.pagina-local .tool .fi input{border:0;background:none;font:700 .95rem var(--body);width:100%;outline:none;color:var(--local-destinos-text-color-1)}
+.pagina-local .tool .fi .i{color:var(--local-destinos-text-color-1);opacity:.7}
+.pagina-local .tool .fs{position:relative;background:var(--theme-background);border-radius:999px;display:flex;align-items:center}
+.pagina-local .tool select{appearance:none;-webkit-appearance:none;border:0;background:none;font:800 .9rem var(--body);padding:.7rem 2.6rem .7rem 1.1rem;color:var(--local-destinos-text-color-1);cursor:pointer;outline:none}
+.pagina-local .tool .fs .i{position:absolute;right:.9rem;pointer-events:none}
+.pagina-local .seg{display:flex;border:2px solid var(--local-destinos-border-color-1);border-radius:999px;padding:3px;gap:2px}
+.pagina-local .seg button{border:0;background:none;padding:.45rem 1rem;border-radius:999px;font:900 .85rem var(--body);color:var(--local-destinos-text-color-1);cursor:pointer}
+.pagina-local .seg button[aria-pressed="true"]{background:var(--local-destinos-background-2);color:var(--local-destinos-text-color-2)}
+.pagina-local .seg .g[aria-pressed="true"]{background:var(--local-destinos-background-3)}
+.pagina-local .seg .o[aria-pressed="true"]{background:var(--local-destinos-background-4)}
+.pagina-local .tool .clr{background:var(--local-destinos-background-2);color:var(--local-destinos-text-color-2);border:0;border-radius:999px;padding:.7rem 1.2rem;font:900 .9rem var(--body);display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+.pagina-local .tool .clr:hover{background:var(--local-destinos-background-5)}
+.pagina-local .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.4rem}

@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — amazonia
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-amazonia{--fundo-tema:url('@/assets/image/roteiros/fundo_amazonia.jpg')}

@@ -1,0 +1,34 @@
+:root{
+  --regras-background-1:#fff;
+  --regras-text-color-1:#000;
+  --regras-border-color-1:#000;
+  --regras-shadow-color-1:#000;
+}
+/* O QUE FAZ: estilos do componente SecaoRegrasBlog — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoRegrasBlog
+   ============================================================ */
+.pagina-blog .pad{padding:6rem 0}
+.pagina-blog .pad{padding:5.5rem 0}
+.pagina-blog .regras{background:var(--regras-background-1);overflow:hidden}
+.pagina-blog .regras__grade{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;margin-top:2.6rem}
+.pagina-blog .regra{background:var(--c);color:var(--ct,var(--regras-text-color-1));border:3px solid var(--regras-border-color-1);border-radius:30px;padding:1.6rem 1.4rem 1.8rem;box-shadow:8px 8px 0 var(--regras-shadow-color-1);position:relative;
+ opacity:0;translate:var(--dx,0) 50px;scale:.9;transition:opacity .8s var(--suave) var(--d,0s),translate .8s var(--suave) var(--d,0s),scale .8s var(--suave) var(--d,0s)}
+.pagina-blog .regra.in{opacity:1;translate:0 0;scale:1}
+.pagina-blog .regra:hover{translate:0 -4px}
+.pagina-blog .regra__num{position:absolute;right:16px;top:8px;font:400 3.2rem/1 var(--brush);opacity:.25}
+.pagina-blog .regra__icone{width:56px;height:56px;border-radius:50%;background:var(--regras-background-1);color:var(--regras-text-color-1);border:3px solid var(--regras-border-color-1);display:grid;place-items:center;margin-bottom:1rem}
+.pagina-blog .regra__icone .i{width:1.6rem;height:1.6rem}
+.pagina-blog .regra h3{font:400 1.9rem/1 var(--brush);letter-spacing:0;color:inherit;margin:0 0 .5rem}
+.pagina-blog .regra p{margin:0;font-weight:700;font-size:.98rem;line-height:1.45}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoRegrasBlog
+   ============================================================ */
+@media (max-width:1000px){
+  .pagina-blog .regras__grade{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .pagina-blog .pad{padding:4rem 0}
+  .pagina-blog .regras__grade{grid-template-columns:1fr}
+}

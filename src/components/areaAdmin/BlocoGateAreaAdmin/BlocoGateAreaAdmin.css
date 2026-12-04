@@ -1,0 +1,22 @@
+:root{
+  --bloco-gate-area-background-1:#fff;
+  --bloco-gate-area-border-color-1:rgba(16,27,59,.06);
+  --bloco-gate-area-text-color-1:#fff;
+  --bloco-gate-area-shadow-color-1:rgba(16,27,59,.25);
+  --bloco-gate-area-shadow-color-2:rgba(255,193,7,.5);
+}
+/* O QUE FAZ: estilos do componente BlocoGateAreaAdmin — Bloco de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — BlocoGateAreaAdmin
+   ============================================================ */
+.pagina-area-admin .card{background:var(--bloco-gate-area-background-1);border:1px solid var(--bloco-gate-area-border-color-1);border-radius:var(--r);padding:1.4rem 1.5rem;box-shadow:var(--shadow);animation:areaAdmin-rise .5s var(--ease) both}
+.pagina-area-admin .btn{display:inline-flex;gap:.4rem;align-items:center;border:2px solid var(--brand-dark);background:var(--brand-dark);color:var(--bloco-gate-area-text-color-1);border-radius:99px;padding:.5rem 1.2rem;font-weight:800;transition:transform .4s var(--suave),box-shadow .4s var(--suave),background .4s var(--suave)}
+.pagina-area-admin .btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px var(--bloco-gate-area-shadow-color-1)}
+.pagina-area-admin .btn.y{background:var(--brand-primary);border-color:var(--brand-primary);color:var(--brand-dark)}
+.pagina-area-admin .btn.y:hover{box-shadow:0 8px 20px var(--bloco-gate-area-shadow-color-2)}
+.pagina-area-admin .btn.sm{padding:.3rem .85rem;font-size:.85rem}
+.pagina-area-admin .btn:disabled{opacity:.4;pointer-events:none}
+.pagina-area-admin .gate{min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--brand-dark)}
+.pagina-area-admin .gate .card{max-width:440px;text-align:center;display:grid;gap:.9rem;justify-items:center;background:var(--brand-surface);border-top:8px solid var(--brand-primary)}
+.pagina-area-admin .gate h1{font:400 2.6rem var(--brush);color:var(--brand-dark)}
+.pagina-area-admin .gate small{color:var(--brand-text-muted)}

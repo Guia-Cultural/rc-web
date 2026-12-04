@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — romanticos
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-romanticos{--fundo-tema:url('@/assets/image/roteiros/fundo_romanticos.jpg')}

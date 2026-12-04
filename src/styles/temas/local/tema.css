@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DA PÁGINA — local
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ */
+.temaLocal{--fundo-tema:url('@/assets/image/local/fundo.jpg')}

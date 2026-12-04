@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — praias
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-praias{--fundo-tema:url('@/assets/image/roteiros/fundo_praias.jpg')}

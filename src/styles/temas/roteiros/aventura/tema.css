@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DO ROTEIRO — aventura
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ aponte --fundo-tema para a imagem desta categoria */
+.temaRoteiro-aventura{--fundo-tema:url('@/assets/image/roteiros/fundo_aventura.jpg')}

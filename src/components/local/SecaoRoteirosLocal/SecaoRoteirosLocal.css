@@ -1,0 +1,9 @@
+/* O QUE FAZ: estilos do componente SecaoRoteirosLocal — Seção de conteúdo da página */
+/* ============================================================
+   VARIÁVEIS — SecaoRoteirosLocal
+   ============================================================ */
+
+/* ============================================================
+   ESTRUTURA — SecaoRoteirosLocal
+   ============================================================ */
+.pagina-local .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.4rem}

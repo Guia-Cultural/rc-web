@@ -1,0 +1,10 @@
+:root{
+  --local-aviso-text-color-1:#fff;
+  --local-aviso-background-1:#101B3B;
+}
+/* O QUE FAZ: estilos do componente AvisoLocal — Aviso curto (toast) que confirma uma ação ao usuário */
+/* ============================================================
+   ESTRUTURA — AvisoLocal
+   ============================================================ */
+.pagina-local .gtoast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 20px;background:var(--brand-dark);color:var(--local-aviso-text-color-1);padding:.7rem 1.3rem;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .51s var(--suave),translate .51s var(--suave);z-index:50;max-width:92vw;text-align:center}
+.pagina-local .gtoast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 20px;background:var(--local-aviso-background-1);color:var(--local-aviso-text-color-1);padding:.7rem 1.3rem;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .51s var(--suave),translate .51s var(--suave);z-index:70;max-width:92vw;text-align:center;font-family:var(--fonte-principal)}

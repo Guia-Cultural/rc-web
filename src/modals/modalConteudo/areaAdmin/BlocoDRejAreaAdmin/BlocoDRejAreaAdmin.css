@@ -1,0 +1,13 @@
+:root{
+  --bloco-d-rej-area-background-1:#fff;
+  --bloco-d-rej-area-text-color-1:#fff;
+  --bloco-d-rej-area-shadow-color-1:rgba(232,34,43,.3);
+}
+/* O QUE FAZ: estilos do componente BlocoDRejAreaAdmin — Bloco de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — BlocoDRejAreaAdmin
+   ============================================================ */
+.pagina-area-admin .btn.line{background:var(--bloco-d-rej-area-background-1);color:var(--brand-dark)}
+.pagina-area-admin .btn.red{background:var(--bloco-d-rej-area-background-1);border-color:var(--brand-danger);color:var(--brand-danger)}
+.pagina-area-admin .btn.red:hover{background:var(--brand-danger);color:var(--bloco-d-rej-area-text-color-1);box-shadow:0 8px 20px var(--bloco-d-rej-area-shadow-color-1)}
+.pagina-area-admin .err{color:var(--brand-danger);font-weight:800;font-size:.85rem;min-height:1.1em}

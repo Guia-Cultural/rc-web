@@ -1,0 +1,13 @@
+:root{
+  --home-roteiros-background-1:#fff;
+}
+/* O QUE FAZ: estilos do componente SecaoRoteirosHome — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoRoteirosHome
+   ============================================================ */
+.pagina-home .rt{background:var(--home-roteiros-background-1)}
+.pagina-home .rt-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:2.4rem}
+.pagina-home .rt{position:relative;overflow:hidden;background:var(--home-roteiros-background-1)}
+.pagina-home .rt .wrap{position:relative;z-index:1}
+.pagina-home .trail{position:relative;max-width:920px;margin:3.4rem auto 0;padding:.5rem 0 1rem}
+.pagina-home .rt-hd{display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap}

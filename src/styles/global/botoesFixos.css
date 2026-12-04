@@ -1,0 +1,11 @@
+/* ============================================================
+   BOTÕES QUE NÃO SOBEM NO HOVER
+   Botões dentro de barras de pesquisa e de cards ficam no lugar e só mudam de cor.
+   (O card em si pode subir; o botão do modal do card continua como está.)
+   ============================================================ */
+:is(.pagina-home, .pagina-blog, .pagina-explorar, .pagina-roteiros, .pagina-local, .pagina-area-admin)
+  :is(form:has(input), .tool, article, .pcard, .bx, .lcard, .fa-c, .pr-c, .vc, .cat)
+  :is(.btn, button, .fa-b, .go):hover {
+  translate: none;
+  transform: none;
+}

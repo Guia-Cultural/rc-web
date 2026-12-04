@@ -1,0 +1,9 @@
+/* ============================================================
+   LAYOUT PRINCIPAL
+   ============================================================ */
+.acesso-restrito{min-height:50vh;display:grid;place-content:center;text-align:center;gap:.6rem;padding:6rem 1rem 3rem;font-family:var(--fonte-principal)}
+.acesso-restrito h1{font-family:var(--fonte-destaque);font-size:2.4rem}
+
+/* Atalho "Pular para o conteúdo": aparece só quando recebe foco do teclado */
+.pular-conteudo{position:fixed;left:1rem;top:-4rem;z-index:100;padding:.7rem 1.1rem;border-radius:999px;background:var(--brand-primary);color:var(--brand-dark);font-weight:800;transition:top .4s var(--suave)}
+.pular-conteudo:focus{top:1rem}

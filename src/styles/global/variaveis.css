@@ -1,0 +1,12 @@
+/* ============================================================
+   VARIÁVEIS GLOBAIS — usadas por navbar, rodapé e janelas do layout
+   ============================================================ */
+:root{
+  --brand-primary:#FFC107;--brand-dark:#0E1A3D;--brand-dark-soft:#1E2847;--brand-surface:#FFF6D6;--brand-surface-soft:#FFF0B8;--brand-border-soft:#F5DC84;--brand-text-muted:#55627F;--brand-accent:#FF6B00;--brand-success:#12B76A;--brand-secondary:#0B5BFF;--brand-info:#00B8D9;--brand-highlight:#E91E8C;--brand-extra:#5B21B6;--brand-danger:#E8222B;--shadow:0 14px 34px -18px rgba(14,26,61,.45);--shadow-lg:0 26px 56px -22px rgba(14,26,61,.5);--ease:cubic-bezier(.2,.8,.2,1);--r:28px;--body:'Nunito',system-ui,sans-serif;--brush:'Caveat Brush','Segoe Script',cursive;color-scheme:light;
+  --brand-dark:#0F172A;--brand-secondary-dark:#0066CC;--brand-secondary-strong:#1455F1;
+  --brand-primary:#FFC107;--brand-surface-soft:#FFEFB5;--brand-surface:#FFFBEA;--brand-dark:#101B3B;--brand-accent:#FF7A1A;--brand-danger:#E8222B;--brand-secondary:#1F5FD9;--brand-success:#2FAE5E;--brand-text-muted:#5B6478;
+ --brush:'Caveat Brush','Segoe Print',cursive;--cond:'Anton','Impact',sans-serif;--body:'Nunito',system-ui,sans-serif;--lil:'Lilita One','Nunito',sans-serif;
+ --shadow:0 14px 34px rgba(16,27,59,.14);--ease:cubic-bezier(.2,.75,.2,1);
+  --r:24px;--r-sm:16px;--shadow:0 12px 32px rgba(16,27,59,.10);--shadow-lg:0 22px 46px rgba(16,27,59,.16);--brand-border-soft:#F0E7C2;
+  --theme-accent:#7BD389;--theme-dark:#2A7D3F;--theme-soft:#E3F6E7;--theme-background:#F3FBF4;transition:--theme-accent .9s,--theme-dark .9s,--theme-soft .9s,--theme-background .9s;
+}

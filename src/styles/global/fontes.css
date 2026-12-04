@@ -1,0 +1,13 @@
+/* ============================================================
+   FONTES GLOBAIS — Nunito e Caveat Brush (Inter não é usada)
+   ============================================================ */
+/* ▓▓ TROCAR FONTES ▓▓ Coloque os arquivos em src/assets/fontes e descomente os @font-face */
+/*
+@font-face{font-family:'Nunito';src:url('@/assets/fontes/Nunito-Variable.ttf') format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Caveat Brush';src:url('@/assets/fontes/CaveatBrush-Regular.ttf') format('truetype');font-display:swap}
+*/
+
+:root{
+  --fonte-principal:'Nunito',system-ui,sans-serif;
+  --fonte-destaque:'Caveat Brush','Nunito',cursive;
+}

@@ -1,0 +1,31 @@
+:root{
+  --cadastrar-background-1:rgba(16,27,59,.8);
+  --cadastrar-text-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente ModalCadastrarLocal — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalCadastrarLocal
+   ============================================================ */
+.pagina-local .pgrid{align-items:start}
+.pagina-local .pgrid label{align-content:start}
+.pagina-local .btn.xs{padding:.3rem .8rem;font-size:.82rem}
+.pagina-local .bigdlg{width:min(860px,96vw);max-height:92vh;overflow:auto}
+.pagina-local .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1rem;margin-bottom:1rem}
+.pagina-local .pgrid .full{grid-column:1/-1}
+.pagina-local .pgrid h4{font:900 1.05rem var(--body);margin-top:.6rem;grid-column:1/-1}
+.pagina-local .ldlg .pgrid label,.pagina-local .lform .pgrid label{margin:0}
+.pagina-local .days{display:grid;gap:.4rem}
+.pagina-local .ldlg .ckl,.pagina-local .lform .ckl{display:flex;flex-direction:row;gap:.5rem;align-items:center;font-weight:700;margin:0}
+.pagina-local .ldlg .ckl input,.pagina-local .lform .ckl input{width:auto;accent-color:var(--brand-dark)}
+.pagina-local .phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.6rem;margin-top:.6rem}
+.pagina-local .phs figure{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--theme-soft)}
+.pagina-local .phs img{width:100%;height:100%;object-fit:cover}
+.pagina-local .phs button{position:absolute;right:.3rem;top:.3rem;background:var(--cadastrar-background-1);color:var(--cadastrar-text-color-1);border:0;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;cursor:pointer}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalCadastrarLocal
+   ============================================================ */
+@media(max-width:560px){
+  .pagina-local .pgrid,.pagina-local .hbody .row2{grid-template-columns:1fr}
+  .pagina-local .day .ckl{grid-column:1/-1}
+}

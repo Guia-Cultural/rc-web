@@ -1,0 +1,84 @@
+:root{
+  --hero-blog-shadow-color-1:rgba(14,26,61,.5);
+  --hero-blog-text-color-1:#fff;
+  --hero-blog-border-color-1:#fff;
+  --hero-blog-background-1:#fff;
+  --hero-blog-background-2:#FF7A00;
+  --hero-blog-background-3:#EAF1FF;
+  --hero-blog-border-color-2:#000;
+  --hero-blog-color-1:#00B8D9;
+  --hero-blog-color-2:#FFC107;
+  --hero-blog-color-3:#FF6B00;
+  --hero-blog-icon-color-1:#000;
+}
+/* O QUE FAZ: estilos do componente CapaBlog — Abertura (hero) da página: título, chamada e ações principais */
+/* ============================================================
+   ESTRUTURA — CapaBlog
+   ============================================================ */
+.pagina-blog .wrap{max-width:1200px;margin:0 auto;padding:0 24px;position:relative}
+.pagina-blog .i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pagina-blog .badge{display:inline-flex;align-items:center;gap:8px;background:var(--brand-primary);color:var(--brand-dark);padding:8px 16px;border-radius:999px;font-weight:900;font-size:.8rem;letter-spacing:.4px;text-transform:uppercase}
+.pagina-blog .btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand-primary);color:var(--brand-dark);border:2px solid var(--brand-primary);border-radius:999px;padding:13px 26px;font-weight:900;font-size:.95rem;transition:translate .4s var(--suave),box-shadow .4s var(--suave),background .4s var(--suave)}
+.pagina-blog .btn:hover{translate:0 -3px;box-shadow:0 12px 20px -10px var(--hero-blog-shadow-color-1)}
+.pagina-blog .btn .i{transition:translate .42s var(--suave)}
+.pagina-blog .btn:hover .i{translate:4px 0}
+.pagina-blog .btn.line{background:transparent;color:var(--hero-blog-text-color-1);border-color:var(--hero-blog-border-color-1)}
+.pagina-blog .btn.blue{background:var(--brand-secondary);border-color:var(--brand-secondary);color:var(--hero-blog-text-color-1)}
+.pagina-blog .btn.ghost{background:var(--hero-blog-background-1);border-color:var(--brand-dark);color:var(--brand-dark)}
+.pagina-blog .btn.ghost:hover{background:var(--brand-dark);color:var(--hero-blog-text-color-1)}
+.pagina-blog .btn.wide{width:100%;justify-content:center;margin-top:.4rem}
+.pagina-blog .lead{font-size:1.12rem;font-weight:600;color:var(--brand-text-muted);max-width:56ch}
+.pagina-blog .rv{opacity:0;translate:0 26px;transition:opacity .8s var(--suave) var(--d,0s),translate .8s var(--suave) var(--d,0s)}
+.pagina-blog .rv.in{opacity:1;translate:0 0}
+.pagina-blog .btn.wide{width:100%;justify-content:center;margin-top:.4rem}
+.pagina-blog .dlg .ok2 .i{width:3rem;height:3rem;color:var(--brand-success)}
+.pagina-blog .rect{display:inline-block;padding:.02em .28em;border-radius:14px;color:var(--hero-blog-text-color-1);background:var(--rc,var(--hero-blog-background-2));-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pagina-blog .btn.blue{background:var(--brand-secondary-strong);border-color:var(--brand-secondary-strong);color:var(--hero-blog-text-color-1)}
+.pagina-blog .av{--s:36px;width:var(--s);height:var(--s);border-radius:32%;background:var(--brand-secondary-strong);color:var(--hero-blog-text-color-1);display:grid;place-items:center;font:400 calc(var(--s)*.5)/1 var(--brush);letter-spacing:.5px;flex:none;text-transform:uppercase}
+.pagina-blog .dlg .btn{width:100%;justify-content:center}
+.pagina-blog .hero{background:var(--hero-blog-background-3);overflow:hidden;padding:4rem 0 5.5rem}
+.pagina-blog .hero__circulo{position:absolute;right:-9%;top:-26%;width:48%;aspect-ratio:1;border-radius:50%;background:var(--brand-secondary-strong)}
+.pagina-blog .hero__grid{display:grid;grid-template-columns:1.05fr 1fr;gap:3rem;align-items:center;z-index:1}
+.pagina-blog .hero h1{animation:blog-up .7s .05s both}
+.pagina-blog .hero .lead{animation:blog-up .7s .15s both;margin:0 0 1.6rem}
+.pagina-blog .hero .badge{animation:blog-up .6s both}
+.pagina-blog .hero__acoes{display:flex;gap:.8rem;flex-wrap:wrap;animation:blog-up .7s .25s both}
+.pagina-blog .hero__stats{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:2rem;animation:blog-up .7s .35s both}
+.pagina-blog .stat{background:var(--hero-blog-background-1);border:3px solid var(--hero-blog-border-color-2);border-radius:20px;padding:.5rem 1.2rem .6rem;box-shadow:5px 5px 0 var(--c);text-align:center;min-width:104px}
+.pagina-blog .stat b{display:block;font:400 2.1rem/1.05 var(--brush)}
+.pagina-blog .stat small{font-weight:800;font-size:.76rem;color:var(--brand-text-muted);text-transform:uppercase;letter-spacing:.4px}
+.pagina-blog .colagem{position:relative;aspect-ratio:1/1.02;width:100%;max-width:560px;margin-inline:auto}
+.pagina-blog .colagem__foto{position:absolute;z-index:2;margin:0;animation:blog-flutua 5s ease-in-out infinite;animation-delay:var(--fd)}
+.pagina-blog .colagem__foto::before{content:"";position:absolute;inset:-14px -18px -12px -12px;background:var(--c);border-radius:34% 20% 30% 22%/26% 34% 22% 32%;rotate:var(--r)}
+.pagina-blog .colagem__foto img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:24px;border:5px solid var(--hero-blog-border-color-1);box-shadow:var(--shadow);rotate:var(--r)}
+.pagina-blog .colagem__foto--1{left:0;top:2%;width:43%;aspect-ratio:3/4;--r:-5deg;--c:var(--hero-blog-color-1);--fd:0s}
+.pagina-blog .colagem__foto--2{right:0;top:0;width:39%;aspect-ratio:1;--r:4deg;--c:var(--hero-blog-color-2);--fd:-2s}
+.pagina-blog .colagem__foto--3{right:5%;bottom:0;width:46%;aspect-ratio:4/3.3;--r:-3deg;--c:var(--hero-blog-color-3);--fd:-4s}
+.pagina-blog .colagem__bolha{position:absolute;z-index:1;background:var(--hero-blog-background-1);border:3px solid var(--hero-blog-border-color-2);border-radius:22px 22px 22px 6px;padding:.55rem .9rem;box-shadow:5px 5px 0 var(--c);display:flex;gap:.55rem;align-items:center;font-weight:800;font-size:.85rem}
+.pagina-blog .colagem__bolha--1{right:3%;top:45%}
+.pagina-blog .colagem__bolha--2{left:8%;top:67%}
+.pagina-blog .colagem__bolha .av{--s:30px;background:var(--brand-primary);color:var(--brand-dark)}
+.pagina-blog .colagem__curtidas{display:inline-flex;gap:4px;align-items:center;color:var(--brand-danger);font-weight:900}
+.pagina-blog .tile .i{width:1.6rem;height:1.6rem}
+.pagina-blog .hist__salvar[aria-pressed=true] .i{fill:var(--hero-blog-icon-color-1)}
+.pagina-blog .hm__salvar[aria-pressed=true] .i{fill:var(--hero-blog-icon-color-1)}
+.pagina-blog .com .av{--s:38px}
+.pagina-blog .com__curtir[aria-pressed=true] .i{fill:var(--brand-danger)}
+.pagina-blog .compor .av{--s:36px}
+.pagina-blog .conta__perfil .av{--s:96px;background:var(--theme-accent);color:var(--on);box-shadow:0 0 0 6px var(--band);margin:0 auto .9rem}
+.pagina-blog .conta__item .i{width:1.3rem;height:1.3rem;color:var(--theme-accent)}
+.pagina-blog .conta__item[aria-current=true] .i{color:var(--on)}
+.pagina-blog .conta__topo .i{width:1.6rem;height:1.6rem}
+.pagina-blog .vazio .btn{margin-top:.9rem}
+.pagina-blog .conta .btn.tema{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--on)}
+.pagina-blog .conta .btn.perigo{background:var(--hero-blog-background-1);border-color:var(--brand-danger);color:var(--brand-danger)}
+.pagina-blog .conta .btn.perigo:hover{background:var(--brand-danger);color:var(--hero-blog-text-color-1)}
+
+/* ============================================================
+   RESPONSIVIDADE — CapaBlog
+   ============================================================ */
+@media (max-width:1000px){
+  .pagina-blog .hero__grid,.pagina-blog .hf{grid-template-columns:1fr}
+  .pagina-blog .colagem{max-width:440px}
+  .pagina-blog .hero__circulo{width:70%}
+}

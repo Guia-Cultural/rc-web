@@ -1,0 +1,50 @@
+:root{
+  --destino-background-1:#fff;
+  --destino-background-2:rgba(14,26,61,.7);
+  --destino-background-3:rgba(0,0,0,.55);
+  --destino-background-4:rgba(0,0,0,.2);
+  --destino-shadow-color-1:rgba(0,0,0,.25);
+  --destino-background-5:rgba(255,255,255,.92);
+  --destino-background-6:rgba(0,0,0,.4);
+  --destino-background-7:rgba(255,255,255,.6);
+  --destino-background-8:#FFF3C4;
+  --destino-text-color-1:#3a4561;
+}
+/* O QUE FAZ: estilos do componente ModalDestinoExplorar — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalDestinoExplorar
+   ============================================================ */
+.pagina-explorar .xm{border:2px solid var(--brand-dark);border-radius:var(--r);padding:0;width:min(1040px,94vw);max-height:92vh;overflow:hidden;box-shadow:10px 10px 0 var(--brand-dark);color:var(--brand-dark);font-family:var(--body);background:var(--destino-background-1);margin:auto}
+.pagina-explorar .xm[open]{display:flex;animation:explorar-spring .35s cubic-bezier(.22,1,.36,1) both}
+.pagina-explorar .xm::backdrop{background:var(--destino-background-2);backdrop-filter:blur(4px)}
+.pagina-explorar .xm .ph{position:relative;flex:1 1 50%;background:var(--brand-dark);border-right:2px solid var(--brand-dark);min-height:420px}
+.pagina-explorar .xm .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pagina-explorar .xm .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--destino-background-3),transparent 45%,var(--destino-background-4));pointer-events:none}
+.pagina-explorar .xm .pr{left:1rem;right:auto;top:1rem;z-index:2;box-shadow:0 4px 12px var(--destino-shadow-color-1)}
+.pagina-explorar .xm .gc{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.pagina-explorar .xm .gc button{width:38px;height:38px;border-radius:50%;border:0;background:var(--destino-background-5);color:var(--brand-dark);display:grid;place-items:center}
+.pagina-explorar .xm .gd{display:flex;gap:.35rem;background:var(--destino-background-6);padding:.4rem .7rem;border-radius:999px}
+.pagina-explorar .xm .gd i{height:8px;width:8px;border-radius:8px;background:var(--destino-background-7);transition:width .42s var(--suave),background .42s var(--suave)}
+.pagina-explorar .xm .gd i.on{width:20px;background:var(--brand-primary)}
+.pagina-explorar .xm .info{flex:1 1 50%;overflow-y:auto;padding:1.8rem;display:grid;gap:1rem;align-content:start}
+.pagina-explorar .xm .x{position:absolute;right:1rem;top:1rem;z-index:4;width:38px;height:38px;border-radius:50%;border:2px solid var(--brand-dark);background:var(--destino-background-1);display:grid;place-items:center;transition:rotate .42s var(--suave)}
+.pagina-explorar .xm .x:hover{rotate:90deg}
+.pagina-explorar .xm .mt{display:flex;gap:.5rem;flex-wrap:wrap;padding-right:3rem}
+.pagina-explorar .xm .mt .tg{position:static;background:var(--cb)}
+.pagina-explorar .xm .rt{display:inline-flex;gap:.3rem;align-items:center;background:var(--destino-background-8);border-radius:999px;padding:.3rem .8rem;font-weight:900;font-size:.8rem}
+.pagina-explorar .xm h2{font:900 clamp(1.7rem,3vw,2.3rem)/1.1 var(--body);letter-spacing:-1px}
+.pagina-explorar .xm .loc{font-weight:800;color:var(--brand-accent);display:flex;gap:.35rem;align-items:center}
+.pagina-explorar .xm .ds{font-weight:600;color:var(--destino-text-color-1)}
+.pagina-explorar .xm .ac{display:grid;gap:.6rem}
+.pagina-explorar .xm .sg{border-top:1px solid var(--brand-border-soft);padding-top:1rem}
+.pagina-explorar .xm .sg h4{font:900 1.05rem var(--body);margin-bottom:.5rem}
+.pagina-explorar .xm .sg li{list-style:none;display:flex;gap:.55rem;font-weight:600;margin-bottom:.45rem}
+
+/* ============================================================
+   RESPONSIVIDADE — ModalDestinoExplorar
+   ============================================================ */
+@media(max-width:760px){
+  .pagina-explorar .xm[open]{flex-direction:column;overflow-y:auto}
+  .pagina-explorar .xm .ph{flex:none;min-height:240px;height:240px;border-right:0;border-bottom:2px solid var(--brand-dark)}
+  .pagina-explorar .xm .info{overflow:visible}
+}

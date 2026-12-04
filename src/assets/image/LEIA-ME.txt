@@ -1,0 +1,2 @@
+Estrutura: image/<pagina>/<Secao>/ guarda as fotos da seção e image/<pagina>/<Secao>/icons os ícones dela.
+logos/ guarda as logomarcas. Para trocar uma imagem, substitua o arquivo mantendo o nome.

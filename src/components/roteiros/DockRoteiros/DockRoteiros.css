@@ -1,0 +1,26 @@
+:root{
+  --dock-background-1:rgba(16,27,59,.94);
+  --dock-text-color-1:#fff;
+  --dock-shadow-color-1:rgba(0,0,0,.3);
+  --dock-background-2:rgba(255,255,255,.2);
+}
+/* O QUE FAZ: estilos do componente DockRoteiros — Barra fixa de ações do roteiro */
+/* ============================================================
+   ESTRUTURA — DockRoteiros
+   ============================================================ */
+.pagina-roteiros .btn.sm{padding:.4rem 1.1rem;font-size:.92rem}
+.pagina-roteiros .rdock{position:fixed;left:50%;bottom:18px;z-index:40;translate:-50% 160%;display:flex;align-items:center;gap:1rem;background:var(--dock-background-1);color:var(--dock-text-color-1);border-radius:999px;padding:.5rem .6rem .5rem 1.3rem;box-shadow:0 14px 34px var(--dock-shadow-color-1);backdrop-filter:blur(8px);transition:translate .8s var(--suave);max-width:calc(100% - 1.5rem)}
+.pagina-roteiros .rdock.show{translate:-50% 0}
+.pagina-roteiros .rdock .dk{display:grid;line-height:1.2;min-width:0}
+.pagina-roteiros .rdock b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.pagina-roteiros .rdock small{opacity:.8;font-weight:700}
+.pagina-roteiros .dkp{width:70px;height:8px;border-radius:9px;background:var(--dock-background-2);overflow:hidden;flex:none}
+.pagina-roteiros .dkp i{display:block;height:100%;width:0;background:var(--theme-accent);border-radius:inherit;transition:width .8s var(--suave)}
+.pagina-roteiros #dock{display:none}
+
+/* ============================================================
+   RESPONSIVIDADE — DockRoteiros
+   ============================================================ */
+@media(max-width:900px){
+  .pagina-roteiros .dkp{display:none}
+}

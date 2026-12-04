@@ -1,0 +1,23 @@
+:root{
+  --barra-filtros-background-1:rgba(255,251,234,.93);
+  --barra-filtros-border-color-1:#fff;
+  --barra-filtros-background-2:#fff;
+  --barra-filtros-text-color-1:#fff;
+  --barra-filtros-border-color-2:#E7D9A0;
+}
+/* O QUE FAZ: estilos do componente BarraFiltrosExplorar — Barra de apoio da página */
+/* ============================================================
+   ESTRUTURA — BarraFiltrosExplorar
+   ============================================================ */
+.pagina-explorar .fb{position:sticky;top:76px;z-index:20;background:var(--barra-filtros-background-1);backdrop-filter:blur(10px);border-bottom:1px solid var(--brand-border-soft);margin-top:1.8rem}
+.pagina-explorar .fb .wrap{width:min(1380px,100% - 4.4rem);display:flex;gap:.7rem 1rem;align-items:center;flex-wrap:wrap;padding:.85rem 0}
+.pagina-explorar .chips{display:flex;gap:.5rem;overflow-x:auto;flex:1 1 560px;scrollbar-width:none;padding:.2rem}
+.pagina-explorar .chip{--c:var(--brand-dark);display:inline-flex;align-items:center;gap:.4rem;border:2px solid color-mix(in srgb,var(--c) 35%,var(--barra-filtros-border-color-1));background:var(--barra-filtros-background-2);border-radius:999px;padding:.4rem .95rem;font:800 .88rem var(--body);white-space:nowrap;transition:background .4s var(--suave),color .4s var(--suave),translate .4s var(--suave)}
+.pagina-explorar .chip .i{color:var(--c)}
+.pagina-explorar .chip small{font-weight:900;opacity:.6}
+.pagina-explorar .chip:hover{translate:0 -3px}
+.pagina-explorar .chip[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--barra-filtros-text-color-1)}
+.pagina-explorar .chip[aria-pressed="true"] .i{color:var(--barra-filtros-text-color-1)}
+.pagina-explorar .fb select{font:800 .88rem var(--body);border:2px solid var(--barra-filtros-border-color-2);border-radius:999px;padding:.45rem 1rem;background:var(--barra-filtros-background-2);color:var(--brand-dark)}
+.pagina-explorar .fb select:focus-visible{outline:3px solid var(--brand-dark)}
+.pagina-explorar .chip:not([class*="cat-"]){--c:var(--brand-dark)}

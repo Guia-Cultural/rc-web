@@ -1,0 +1,151 @@
+:root{
+  --hero-home-background-1:#fff;
+  --hero-home-text-color-1:#fff;
+  --hero-home-shadow-color-1:rgba(14,26,61,.5);
+  --hero-home-color-1:#00B8D9;
+  --hero-home-shadow-color-2:rgba(14,26,61,.6);
+  --hero-home-border-color-1:#fff;
+  --hero-home-background-2:rgba(14,26,61,.82);
+  --hero-home-shadow-color-3:rgba(0,0,0,.25);
+  --hero-home-icon-color-1:#fff;
+  --hero-home-background-3:rgba(255,255,255,.5);
+  --hero-home-text-color-2:#0891B2;
+  --hero-home-text-color-3:#000;
+  --hero-home-shadow-color-4:rgba(0,0,0,.28);
+  --hero-home-text-color-4:#E0307E;
+}
+/* O QUE FAZ: estilos do componente CapaHome — Abertura (hero) da página: título, chamada e ações principais */
+/* ============================================================
+   ESTRUTURA — CapaHome
+   ============================================================ */
+.pagina-home .btn.ghost{background:var(--hero-home-background-1);border-color:var(--brand-dark);color:var(--brand-dark)}
+.pagina-home .btn.ghost:hover{background:var(--brand-dark);color:var(--hero-home-text-color-1)}
+.pagina-home .btn .i{transition:translate var(--t-medio) var(--suave)}
+.pagina-home .btn:hover .i{translate:4px 0}
+.pagina-home .aud .btn{margin-top:auto}
+.pagina-home .bp .ph{position:relative;border-radius:20px;overflow:hidden;min-height:128px}
+.pagina-home .dlg .ok2 .i{width:3rem;height:3rem;color:var(--brand-success)}
+.pagina-home .wrap{max-width:1200px;margin:0 auto;padding:0 24px;position:relative}
+.pagina-home .i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pagina-home .btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand-primary);color:var(--brand-dark);border:2px solid var(--brand-primary);border-radius:999px;padding:13px 26px;font-weight:900;font-size:.95rem;transition:translate var(--t-medio) var(--suave),box-shadow var(--t-medio) var(--suave),background var(--t-rapido) var(--suave),color var(--t-rapido) var(--suave),border-color var(--t-rapido) var(--suave)}
+.pagina-home .btn:hover{translate:0 -3px;box-shadow:0 12px 20px -10px var(--hero-home-shadow-color-1)}
+.pagina-home .btn .i{transition:translate var(--t-medio) var(--suave)}
+.pagina-home .btn:hover .i{translate:4px 0}
+.pagina-home .btn.blue{background:var(--brand-secondary);border-color:var(--brand-secondary);color:var(--hero-home-text-color-1)}
+.pagina-home .btn.ghost{background:var(--hero-home-background-1);border-color:var(--brand-dark);color:var(--brand-dark)}
+.pagina-home .btn.ghost:hover{background:var(--brand-dark);color:var(--hero-home-text-color-1)}
+.pagina-home .br,.pagina-home .hl{font-family:var(--brush);font-weight:400;font-style:normal;letter-spacing:0;background:linear-gradient(transparent 60%,var(--brand-primary) 60%);padding:0 .12em}
+.pagina-home .lead{font-size:1.12rem;font-weight:600;color:var(--brand-text-muted);max-width:56ch}
+.pagina-home .rv{opacity:0;translate:0 26px;transition:opacity .8s var(--suave) var(--d,0s),translate .8s var(--suave) var(--d,0s)}
+.pagina-home .rv.in{opacity:1;translate:0 0}
+.pagina-home .links a.on{border-color:var(--brand-primary)}
+.pagina-home .hero{--theme-outline:var(--hero-home-color-1);background:color-mix(in srgb,var(--theme-outline) 16%,var(--hero-home-background-1));overflow:hidden;padding:calc(76px + 3.4rem) 0 4.5rem;transition:background .8s var(--suave)}
+.pagina-home .hg{display:grid;grid-template-columns:1.05fr 1fr;gap:3rem;align-items:center}
+.pagina-home .hero h1{font-weight:900;font-size:clamp(2.3rem,5vw,4.1rem);line-height:1.02;letter-spacing:-2px;margin:1rem 0}
+.pagina-home .hero h1 .br{background:linear-gradient(transparent 58%,var(--theme-outline) 58%);transition:background .8s var(--suave);color:var(--brand-dark)}
+.pagina-home .hero .lead{min-height:3.4em;transition:opacity .68s var(--suave)}
+.pagina-home .themes{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.4rem 0}
+.pagina-home .themes b{width:100%;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;color:var(--brand-text-muted)}
+.pagina-home .hsearch{display:flex;gap:.5rem;background:var(--hero-home-background-1);border:2px solid var(--brand-dark);border-radius:999px;padding:.4rem;max-width:560px;box-shadow:0 14px 30px -18px var(--hero-home-shadow-color-2)}
+.pagina-home .hsearch input{flex:1;min-width:0;border:0;background:none;padding:.5rem 1rem;font:700 1rem var(--body);color:var(--brand-dark)}
+.pagina-home .hsearch input:focus{outline:0}
+.pagina-home .hsearch .btn{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--hero-home-text-color-1)}
+.pagina-home .hcta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem}
+.pagina-home .stage{position:relative;aspect-ratio:1/1.02;max-width:560px;width:100%;margin-inline:auto}
+.pagina-home .stage .bl{position:absolute;inset:4% 0 0 8%;background:var(--theme-outline);border-radius:46% 54% 42% 58%/52% 44% 56% 48%;transition:background .8s var(--suave);animation:home-morph 12s ease-in-out infinite}
+.pagina-home .stage figure{position:absolute;margin:0;inset:7% 14% 12% 3%;rotate:-3deg;animation:flutuarSuave 6.5s ease-in-out infinite}
+.pagina-home .stage .ph{position:absolute;inset:0;border-radius:30px;border:6px solid var(--hero-home-border-color-1);overflow:hidden;box-shadow:var(--shadow-lg)}
+.pagina-home .stage .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s var(--suave),scale 6s linear}
+.pagina-home .stage .ph img.off{opacity:0}
+.pagina-home .stage .ph img.on{scale:1.08}
+.pagina-home .stage figcaption{position:absolute;left:14px;bottom:14px;right:14px;z-index:2;background:var(--hero-home-background-2);color:var(--hero-home-text-color-1);border-radius:18px;padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;cursor:pointer;backdrop-filter:blur(6px)}
+.pagina-home .stage figcaption b{display:block;line-height:1.2}
+.pagina-home .stage figcaption small{opacity:.8;font-weight:700}
+.pagina-home .stage .ring{position:absolute;right:0;bottom:6%;width:124px;z-index:4;animation:home-spin 22s linear infinite;filter:drop-shadow(0 8px 12px var(--hero-home-shadow-color-3))}
+.pagina-home .stage .pl{position:absolute;right:-2%;top:-2%;width:46%;z-index:2;overflow:visible}
+.pagina-home .stage .pl path{animation:home-dash 2.4s linear infinite}
+.pagina-home .cat .go{position:absolute;right:12px;bottom:12px;z-index:2;width:38px;height:38px;border-radius:50%;background:var(--brand-primary);color:var(--brand-dark);display:grid;place-items:center;transition:rotate .51s var(--suave)}
+.pagina-home .cat:hover .go{rotate:-45deg}
+.pagina-home .fav[aria-pressed=true] .i{fill:var(--hero-home-icon-color-1)}
+.pagina-home .pl-c .ct{display:inline-flex;gap:6px;align-items:center;font-size:.78rem;font-weight:900;color:var(--brand-dark);background:var(--c);padding:3px 11px;border-radius:999px;align-self:flex-start}
+.pagina-home .pl-c .lc{display:flex;gap:6px;align-items:center;color:var(--brand-accent);font-weight:800;font-size:.85rem}
+.pagina-home .pl-c .btn{margin-top:auto;justify-content:center;padding:.55rem 1rem;font-size:.85rem}
+.pagina-home .tc .ph{height:190px;border-radius:20px;overflow:hidden}
+.pagina-home .tc .ph img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--suave)}
+.pagina-home .tc:hover .ph img{scale:1.06}
+.pagina-home .lc-c .ph{position:relative;height:180px;border-radius:20px;overflow:hidden}
+.pagina-home .lc-c .ph img{width:100%;height:100%;object-fit:cover}
+.pagina-home .lc-c .pin .i{rotate:45deg}
+.pagina-home .cn .dots i.on{width:34px;background:var(--brand-dark)}
+.pagina-home .plan h2 .br{background:linear-gradient(transparent 62%,var(--brand-accent) 62%)}
+.pagina-home .fcta .btn{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--hero-home-text-color-1)}
+.pagina-home .pdb .ct{display:inline-flex;gap:6px;align-items:center;font-size:.8rem;font-weight:900;background:var(--c);padding:4px 12px;border-radius:999px;align-self:flex-start}
+.pagina-home .pdb .lc{display:flex;gap:6px;align-items:center;color:var(--brand-accent);font-weight:800;margin:0}
+.pagina-home .tb.on i{animation:home-tbp 3.4s linear forwards}
+.pagina-home .hero::before{content:"";position:absolute;left:-8%;top:-34%;width:34%;aspect-ratio:1;border-radius:50%;background:var(--theme-outline);opacity:.2;transition:background .8s var(--suave)}
+.pagina-home .hero::after{content:"";position:absolute;right:34%;bottom:-16%;width:13%;aspect-ratio:1;border-radius:50%;background:var(--brand-primary);opacity:.95}
+.pagina-home .hero .hg{z-index:1}
+.pagina-home .hero h1{margin-top:0}
+.pagina-home .stage figcaption{left:-9%;bottom:9%;right:auto;width:min(310px,80%);display:block;background:var(--hero-home-background-1);color:var(--brand-dark);border:3px solid var(--brand-dark);border-radius:22px;padding:.8rem 1.05rem 1rem;box-shadow:6px 6px 0 var(--theme-outline);rotate:-3deg;backdrop-filter:none;transition:rotate var(--t-lento) var(--suave),translate var(--t-lento) var(--suave),box-shadow var(--t-lento) var(--suave),background .8s var(--suave)}
+.pagina-home .stage figcaption:hover,.pagina-home .stage figcaption:focus-visible{rotate:-1deg;translate:0 -3px;box-shadow:8px 8px 0 var(--theme-outline)}
+.pagina-home .stage figcaption .k{display:flex;gap:.4rem;align-items:center;margin-bottom:.45rem}
+.pagina-home .stage figcaption .ct{color:var(--hero-home-text-color-1);font-weight:900;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;padding:3px 11px;border-radius:999px;background:var(--theme-outline);transition:background .8s var(--suave)}
+.pagina-home .stage figcaption .pr{position:static;font-size:.72rem;padding:3px 11px}
+.pagina-home .stage figcaption b{display:block;font-weight:900;font-size:1.3rem;line-height:1.15;letter-spacing:-.3px}
+.pagina-home .stage figcaption .row{display:flex;justify-content:space-between;align-items:center;margin-top:.45rem}
+.pagina-home .stage figcaption .lc{display:flex;gap:6px;align-items:center;color:var(--brand-accent);font-weight:800;font-size:.9rem}
+.pagina-home .stage figcaption .go{width:38px;height:38px;border-radius:50%;background:var(--brand-primary);border:2px solid var(--brand-dark);display:grid;place-items:center;transition:rotate var(--t-medio) var(--suave),background var(--t-rapido) var(--suave)}
+.pagina-home .stage figcaption:hover .go{rotate:-45deg}
+.pagina-home .hseg{position:absolute;left:14px;right:14px;top:14px;z-index:3;display:flex;gap:6px}
+.pagina-home .hseg i{flex:1;height:5px;border-radius:9px;background:var(--hero-home-background-3);overflow:hidden;position:relative}
+.pagina-home .hseg i::after{content:"";position:absolute;inset:0;background:var(--hero-home-background-1);scale:0 1;transform-origin:left}
+.pagina-home .hseg i.dn::after{scale:1 1}
+.pagina-home .hseg i.on::after{animation:home-seg 6.5s linear forwards}
+.pagina-home .hseg.man i.on::after{animation:none;scale:1 1}
+.pagina-home .stage .ring{bottom:2%;right:-2%}
+.pagina-home .stage figure{inset:13% 14% 10% 3%}
+.pagina-home .br,.pagina-home .hl{font:inherit;background:none;padding:0;color:inherit}
+.pagina-home .hero h1 .br{background:none;color:var(--tt,var(--hero-home-text-color-2));transition:color .8s var(--suave)}
+.pagina-home .btn.blue{background:var(--brand-secondary-strong);border-color:var(--brand-secondary-strong);color:var(--hero-home-text-color-1)}
+.pagina-home .stage figcaption .pr{display:none}
+.pagina-home .cat .go{background:var(--ac,var(--brand-primary));color:var(--hero-home-text-color-3);border:2px solid var(--hero-home-border-color-1);box-shadow:0 5px 0 var(--hero-home-shadow-color-4)}
+.pagina-home .rt-p.on{flex:3.4;box-shadow:10px 10px 0 var(--c)}
+.pagina-home .rt-p.on img{scale:1.06}
+.pagina-home .rt-p.on .ic{rotate:-10deg}
+.pagina-home .rt-p .ic .i{width:1.6rem;height:1.6rem}
+.pagina-home .rt-p.on h3{font-size:2rem}
+.pagina-home .rt-p.on .more{max-height:240px;opacity:1}
+.pagina-home .rd-c .st .i{color:var(--brand-primary);fill:var(--brand-primary);width:1em;height:1em}
+.pagina-home .rd-c .go{display:inline-flex;gap:.4rem;align-items:center;font-weight:900;margin-top:.4rem;opacity:0;translate:0 10px;transition:opacity .59s var(--suave),translate .59s var(--suave)}
+.pagina-home .rd-c:hover .go,.pagina-home .rd-c:focus-visible .go{opacity:1;translate:0 0}
+.pagina-home .rd-pr .i{width:1.6rem;height:1.6rem;color:var(--c)}
+.pagina-home .rd-rv .i{color:var(--brand-primary);fill:var(--brand-primary);width:1em;height:1em}
+.pagina-home .tr-deco.go .cmp{position:absolute;left:var(--x);top:calc(50% - var(--s)/2);width:var(--s);height:var(--s);fill:none;stroke:currentColor;stroke-width:2;animation:home-slow 8s linear infinite;animation-delay:var(--dl)}
+.pagina-home .tr-s.r .tr-deco.go .cmp{left:auto;right:var(--x)}
+.pagina-home .dst .lead{color:var(--hero-home-text-color-1);opacity:.95;margin:0;max-width:56ch}
+.pagina-home .themes .th[aria-pressed=true]{background:var(--thc,var(--theme-outline));border-color:var(--thc,var(--theme-outline));color:var(--hero-home-text-color-1)}
+.pagina-home .themes .th[aria-pressed=true] .i{color:var(--hero-home-text-color-1)}
+.pagina-home .stage .ring{animation:none}
+.pagina-home .ringtxt{transform-box:view-box;transform-origin:100px 100px;animation:home-spin 22s linear infinite}
+.pagina-home .gb-pill .i{width:1.5cqw;height:1.5cqw}
+.pagina-home .rcd .lc{display:flex;gap:.3rem;align-items:center;font-weight:800;font-size:.86rem;color:var(--hero-home-text-color-4)}
+
+/* ============================================================
+   RESPONSIVIDADE — CapaHome
+   ============================================================ */
+@media (max-width:1000px){
+  .pagina-home .hg,.pagina-home .ag,.pagina-home .plg{grid-template-columns:1fr}
+  .pagina-home .stage{max-width:440px}
+  .pagina-home .stage figcaption{left:-2%}
+}
+@media (max-width:640px){
+  .pagina-home .hsearch{flex-wrap:wrap;border-radius:26px}
+  .pagina-home .hsearch .btn{width:100%;justify-content:center}
+  .pagina-home .stage figcaption{width:84%}
+}
+@media(max-width:900px){
+  .pagina-home .rt-p.on{height:380px}
+}
+@media(max-width:760px){
+  .pagina-home .gb-pill .i{width:1rem;height:1rem}
+}

@@ -1,0 +1,28 @@
+:root{
+  --cards-text-color-1:#fff;
+  --cards-text-color-2:rgba(255,255,255,.8);
+  --cards-background-1:#4ADE80;
+  --cards-background-2:#FF7A1A;
+}
+/* O QUE FAZ: estilos do componente SecaoCardsExplorar — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoCardsExplorar
+   ============================================================ */
+.pagina-explorar .sh{margin-bottom:2.6rem}
+.pagina-explorar .sh .title{font:900 clamp(2.3rem,4.6vw,3.5rem)/1.1 var(--body);letter-spacing:-1.5px;margin:.9rem 0 .7rem;color:var(--brand-dark)}
+.pagina-explorar .sh .lead{font:600 1.15rem/1.6 var(--body);color:var(--brand-text-muted);max-width:56ch}
+.pagina-explorar .sh .lead b{color:var(--brand-dark)}
+.pagina-explorar .xs2{padding:3.4rem 0 7rem;position:relative;overflow:hidden}
+.pagina-explorar .xs2::before{content:"";position:absolute;right:-110px;top:-110px;width:340px;height:340px;border-radius:50%;background:var(--brand-surface-soft)}
+.pagina-explorar .xs2 .wrap{width:min(1380px,100% - 4.4rem);z-index:1}
+.pagina-explorar .xs2 .sh{margin-bottom:1.8rem}
+.pagina-explorar .xs2 .sh .title{font-size:clamp(2rem,4vw,3rem)}
+.pagina-explorar .xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1.6rem}
+.pagina-explorar .more{display:flex;justify-content:center;margin-top:2.4rem}
+.pagina-explorar .cta{background:var(--brand-dark);color:var(--cards-text-color-1);border-radius:var(--r);padding:2.4rem clamp(1.4rem,4vw,3rem);margin-top:3.4rem;display:flex;flex-wrap:wrap;gap:1.4rem 2rem;align-items:center;justify-content:space-between}
+.pagina-explorar .cta h3{font:900 clamp(1.5rem,3vw,2.2rem)/1.15 var(--body)}
+.pagina-explorar .cta p{color:var(--cards-text-color-2);font-weight:600;margin-top:.3rem}
+.pagina-explorar h1,.pagina-explorar h2,.pagina-explorar h3,.pagina-explorar h4,.pagina-explorar .title,.pagina-explorar .lead,.pagina-explorar .badge,.pagina-explorar .btn{font-family:var(--body)}
+.pagina-explorar .bx{font:inherit;display:inline-block;color:var(--brand-dark);background:var(--brand-primary);padding:0 .2em;border-radius:.18em;rotate:-1.5deg}
+.pagina-explorar .bx.b2{background:var(--cards-background-1);rotate:1.2deg}
+.pagina-explorar .bx.b3{background:var(--cards-background-2);color:var(--cards-text-color-1);rotate:-1deg}

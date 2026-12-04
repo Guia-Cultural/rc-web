@@ -1,0 +1,64 @@
+:root{
+  --inspirar-background-1:#fff;
+  --inspirar-border-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente SecaoChamadaHome — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoChamadaHome
+   ============================================================ */
+.pagina-home .ang{background:var(--inspirar-background-1);overflow:hidden;padding-bottom:5rem}
+.pagina-home .ag{display:grid;grid-template-columns:1fr 1.15fr;gap:3rem;align-items:center}
+.pagina-home .tiles{position:relative;display:flex;gap:1rem;justify-content:center;align-items:center}
+.pagina-home .tiles::before{content:"";position:absolute;inset:-10% 8% -6% 22%;background:var(--brand-surface-soft);border-radius:60% 40% 55% 45%/50% 55% 45% 50%;z-index:0;animation:home-morph 14s ease-in-out infinite}
+.pagina-home .tiles img{position:relative;z-index:1;flex:1;min-width:0;height:300px;object-fit:cover;border-radius:24px;border:5px solid var(--inspirar-border-color-1);box-shadow:var(--shadow);rotate:var(--r);animation:home-float 6s ease-in-out infinite;animation-delay:var(--d)}
+.pagina-home .tiles .pl2{position:absolute;right:-4%;top:-14%;width:34%;z-index:2;overflow:visible}
+.pagina-home .tiles .pl2 path{animation:home-dash 2.4s linear infinite}
+.pagina-home .vid{position:relative;display:block;width:100%;border:0;padding:0;margin-top:3.4rem;border-radius:40px;overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:21/6}
+.pagina-home .vid img{width:100%;height:100%;object-fit:cover;transition:scale 1.2s var(--suave)}
+.pagina-home .vid:hover img{scale:1.03}
+.pagina-home .vid .pb{position:absolute;left:50%;top:50%;translate:-50% -50%;width:84px;height:84px;border-radius:50%;background:var(--brand-primary);display:grid;place-items:center;animation:pulsoPlay 2s ease-out infinite;transition:scale .51s var(--suave)}
+.pagina-home .vid:hover .pb{scale:1.08}
+.pagina-home .vid .pb .i{width:36px;height:36px;fill:var(--brand-dark);margin-left:5px}
+.pagina-home .plan h2 .br,.pagina-home .ang .title .br{background:none;color:var(--brand-secondary-dark)}
+.pagina-home .tiles{display:block;aspect-ratio:600/470;max-width:600px;width:100%;margin-inline:auto;position:relative}
+.pagina-home .tiles::before{display:none}
+.pagina-home .tiles .blobs{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.pagina-home .tiles img{position:absolute;z-index:1;flex:none;min-width:0;border:0;border-radius:22px;object-fit:cover;box-shadow:var(--shadow);height:auto}
+.pagina-home .tiles img.t1{left:1%;top:21%;width:24.5%;aspect-ratio:150/172}
+.pagina-home .tiles img.t2{left:27.5%;top:6%;width:26%;aspect-ratio:155/215}
+.pagina-home .tiles img.t3{left:56%;top:17%;width:22%;aspect-ratio:127/178}
+.pagina-home .tiles img.t4{left:79.5%;top:25%;width:20.5%;aspect-ratio:147/172}
+.pagina-home .tiles .pl2{right:-2%;top:-12%;width:36%}
+.pagina-home .tiles img.t1{top:37%}
+.pagina-home .tiles img.t2{top:22%}
+.pagina-home .tiles img.t3{top:33%}
+.pagina-home .tiles img.t4{top:42%}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoChamadaHome
+   ============================================================ */
+@media (max-width:640px){
+  .pagina-home .vid{aspect-ratio:16/9;border-radius:26px}
+}
+
+/* ============================================================
+   MOVIMENTO SUAVE — Para inspirar
+   ============================================================ */
+.pagina-home .ang{padding-top:6.5rem}
+.pagina-home .ag{gap:clamp(2.4rem,6vw,4.5rem)}
+.pagina-home .ang .title{text-wrap:balance}
+.pagina-home .ang .lead{text-wrap:pretty;max-width:46ch;margin-bottom:1.6rem}
+.pagina-home .tiles img{animation:flutuarSuave 6s ease-in-out infinite;animation-delay:var(--d)}
+.pagina-home .vid{margin-top:clamp(3.4rem,7vw,5.5rem)}
+.pagina-home .vid .pb{transition:scale var(--t-lento) var(--suave)}
+.pagina-home .vid:hover .pb{scale:1.12}
+@media (max-width:900px){
+  .pagina-home .ag{grid-template-columns:1fr;gap:3rem}
+  .pagina-home .ang .lead{max-width:56ch}
+  .pagina-home .tiles{max-width:480px}
+}
+@media (max-width:640px){
+  .pagina-home .ang{padding-top:5rem}
+  .pagina-home .vid .pb{width:64px;height:64px}
+  .pagina-home .vid .pb .i{width:28px;height:28px}
+}

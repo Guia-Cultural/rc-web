@@ -1,0 +1,30 @@
+:root{
+  --horarios-border-color-1:rgba(16,27,59,.07);
+  --horarios-background-1:#fff;
+  --horarios-text-color-1:#000;
+  --horarios-background-2:#2FAE5E;
+  --horarios-background-3:#E8222B;
+}
+/* O QUE FAZ: estilos do componente SecaoHorariosLocal — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoHorariosLocal
+   ============================================================ */
+.pagina-local .hrs{width:100%;border-collapse:collapse}
+.pagina-local .hrs td{padding:.75rem 1rem;font-weight:700;border-bottom:1px solid var(--horarios-border-color-1)}
+.pagina-local .hrs td:last-child{text-align:right}
+.pagina-local .hrs tr.today td{background:color-mix(in srgb,var(--theme-accent) 38%,var(--horarios-background-1));font-weight:900}
+.pagina-local .hrs tr.today td:first-child{border-radius:12px 0 0 12px}
+.pagina-local .hrs tr.today td:last-child{border-radius:0 12px 12px 0}
+.pagina-local .hrs .closed{color:var(--brand-text-muted)}
+.pagina-local .price-big{font:400 3rem/1 var(--brush);color:var(--theme-dark)}
+.pagina-local .price-big{font:900 2.6rem/1 var(--body);color:var(--horarios-text-color-1)}
+.pagina-local .live{display:flex;align-items:center;gap:1.1rem;background:var(--horarios-background-1);border-radius:20px;padding:1rem 1.3rem;margin-bottom:.8rem;box-shadow:var(--shadow);flex-wrap:wrap}
+.pagina-local .live .dotp{width:16px;height:16px;border-radius:50%;background:var(--horarios-background-2);animation:local-pulse 1.6s infinite;flex:none}
+.pagina-local .live.no .dotp{background:var(--horarios-background-3);animation-name:local-pulseR}
+.pagina-local .live small{display:block;font-weight:800;color:var(--brand-text-muted)}
+.pagina-local .live #lvT{display:block;font:900 clamp(1.8rem,3.4vw,2.5rem)/1.05 var(--body);font-variant-numeric:tabular-nums;color:var(--horarios-text-color-1);letter-spacing:-1px}
+.pagina-local .tl{margin:.4rem 0 1.2rem}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoHorariosLocal
+   ============================================================ */

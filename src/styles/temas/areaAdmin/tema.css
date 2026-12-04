@@ -1,0 +1,5 @@
+/* ============================================================
+   TEMA DA PÁGINA — areaAdmin
+   ============================================================ */
+/* ▓▓ TROCAR IMAGEM DE FUNDO ▓▓ */
+.temaAreaadmin{--fundo-tema:url('@/assets/image/areaAdmin/fundo.jpg')}

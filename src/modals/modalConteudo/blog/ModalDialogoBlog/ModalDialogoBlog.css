@@ -1,0 +1,27 @@
+:root{
+  --dialogo-shadow-color-1:rgba(16,27,59,.45);
+  --dialogo-background-1:#fff;
+  --dialogo-background-2:rgba(16,27,59,.6);
+  --dialogo-border-color-1:#E7E2D2;
+  --dialogo-shadow-color-2:rgba(255,193,7,.3);
+  --dialogo-text-color-1:#3b4660;
+}
+/* O QUE FAZ: estilos do componente ModalDialogoBlog — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalDialogoBlog
+   ============================================================ */
+.pagina-blog .dlg{border:0;border-radius:28px;padding:0;width:min(470px,92vw);max-height:90vh;overflow:auto;box-shadow:0 30px 80px var(--dialogo-shadow-color-1);color:var(--brand-dark);background:var(--dialogo-background-1);animation:blog-pop .4s var(--ease)}
+.pagina-blog .dlg::backdrop{background:var(--dialogo-background-2);backdrop-filter:blur(4px)}
+.pagina-blog .dbody{padding:2rem 2rem 1.8rem}
+.pagina-blog .dlg h2{font:900 1.7rem/1.1 var(--body);letter-spacing:-.5px}
+.pagina-blog .dlg label{display:block;font-weight:800;font-size:.9rem;margin-bottom:.7rem}
+.pagina-blog .dlg input,.pagina-blog .dlg textarea{width:100%;margin-top:.3rem;padding:.75rem 1rem;border:2px solid var(--dialogo-border-color-1);border-radius:14px;font:600 1rem var(--body);background:var(--dialogo-background-1);color:var(--brand-dark)}
+.pagina-blog .dlg input:focus,.pagina-blog .dlg textarea:focus{outline:0;border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--dialogo-shadow-color-2)}
+.pagina-blog .dlg details{border:2px solid var(--brand-border-soft);border-radius:16px;padding:.7rem 1rem;margin-bottom:.6rem}
+.pagina-blog .dlg summary{font-weight:900;cursor:pointer}
+.pagina-blog .dlg details p{margin-top:.4rem;font-weight:600;color:var(--dialogo-text-color-1)}
+.pagina-blog .dlg .ok2{text-align:center;padding:1.2rem 0}
+.pagina-blog .dlg h2{margin:0}
+.pagina-blog .dlg details{border:2px solid var(--brand-border-soft);border-radius:16px;padding:10px 16px;margin-bottom:8px}
+.pagina-blog .dlg summary{font-weight:900;cursor:pointer}
+.pagina-blog .dlg details p{margin:6px 0 0;font-weight:600;color:var(--dialogo-text-color-1)}

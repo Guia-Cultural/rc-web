@@ -1,0 +1,15 @@
+/* O QUE FAZ: estilos do componente FaixaRotativaExplorar — Faixa decorativa rotativa */
+/* ============================================================
+   VARIÁVEIS — FaixaRotativaExplorar
+   ============================================================ */
+
+/* ============================================================
+   ESTRUTURA — FaixaRotativaExplorar
+   ============================================================ */
+.pagina-explorar .mq{background:var(--brand-primary);color:var(--brand-dark);overflow:hidden;border-block:3px solid var(--brand-dark);rotate:-1.2deg;margin:-3.6rem -3% 0;position:relative;z-index:3}
+.pagina-explorar .mq div{display:flex;width:max-content;animation:explorar-mq 120s linear infinite;padding:.85rem 0}
+.pagina-explorar .mq span{display:inline-flex;align-items:center;gap:.7rem;font:900 1.2rem var(--body);padding:0 1.6rem;white-space:nowrap}
+
+/* ============================================================
+   RESPONSIVIDADE — FaixaRotativaExplorar
+   ============================================================ */

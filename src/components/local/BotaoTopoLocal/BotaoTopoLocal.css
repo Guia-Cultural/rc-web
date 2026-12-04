@@ -1,0 +1,16 @@
+:root{
+  --botao-topo-shadow-color-1:rgba(0,0,0,.3);
+}
+/* O QUE FAZ: estilos do componente BotaoTopoLocal — Botão de ação flutuante */
+/* ============================================================
+   ESTRUTURA — BotaoTopoLocal
+   ============================================================ */
+.pagina-local #to-top{position:fixed;right:1rem;bottom:1rem;z-index:35;width:48px;height:48px;border-radius:50%;border:0;background:var(--theme-accent);color:var(--brand-dark);display:grid;place-items:center;box-shadow:0 10px 24px var(--botao-topo-shadow-color-1);cursor:pointer;opacity:0;pointer-events:none;translate:0 12px;transition:opacity .51s var(--suave),translate .51s var(--suave),background .9s var(--suave)}
+.pagina-local #to-top .i{rotate:-90deg;width:1.4rem;height:1.4rem}
+
+/* ============================================================
+   RESPONSIVIDADE — BotaoTopoLocal
+   ============================================================ */
+@media(max-width:560px){
+  .pagina-local #to-top{bottom:5.6rem}
+}

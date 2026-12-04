@@ -1,0 +1,19 @@
+:root{
+  --ajuda-border-color-1:#fff;
+  --ajuda-background-1:#fff;
+  --ajuda-text-color-1:#33405c;
+}
+/* O QUE FAZ: estilos do componente ModalAjuda — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalAjuda
+   ============================================================ */
+.pagina-local .htabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.pagina-local .htabs button{border:2px solid color-mix(in srgb,var(--theme-accent) 45%,var(--ajuda-border-color-1));background:var(--ajuda-background-1);border-radius:999px;padding:.45rem 1rem;font:800 .9rem var(--body);cursor:pointer;color:var(--brand-dark)}
+.pagina-local .htabs button[aria-selected="true"]{background:var(--theme-accent);border-color:var(--theme-accent)}
+.pagina-local .hbody details{background:var(--theme-background);border-radius:var(--r-sm);padding:.1rem 1rem;margin-bottom:.6rem}
+.pagina-local .hbody summary{cursor:pointer;font-weight:800;padding:.8rem 0}
+.pagina-local .hbody details p{padding:0 0 .8rem;color:var(--ajuda-text-color-1);font-weight:600}
+.pagina-local .hbody h4{font:900 1.05rem var(--body);margin:1rem 0 .3rem}
+.pagina-local .hbody p,.pagina-local .hbody li{font-weight:600;color:var(--ajuda-text-color-1);line-height:1.7}
+.pagina-local .hbody ul,.pagina-local .hbody ol{padding-left:1.2rem}
+.pagina-local .hbody .row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}

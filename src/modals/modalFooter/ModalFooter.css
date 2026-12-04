@@ -1,0 +1,17 @@
+/* O QUE FAZ: estilos do componente ModalFooter — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   MODAIS DO FOOTER
+   ============================================================ */
+:root{--rodape-fundo:#fff;--rodape-texto:#101b3b;--rodape-borda:#e3e7f1;--rodape-destaque:#ffc107;--rodape-erro:#c62828;--rodape-peso-forte:800;--rodape-tamanho-texto:.95rem}
+.modal-rodape{width:min(520px,calc(100% - 2rem));border-radius:20px;background:var(--rodape-fundo);color:var(--rodape-texto);padding:1.6rem;font-family:var(--fonte-principal);font-size:var(--rodape-tamanho-texto)}
+.modal-rodape::backdrop{background:rgba(16,27,59,.6)}
+.modal-rodape h2{font-family:var(--fonte-destaque);font-size:1.7rem;margin-bottom:.3rem}
+.modal-rodape .subtitulo{opacity:.75;margin-bottom:1rem}
+.modal-rodape details{border:1px solid var(--rodape-borda);border-radius:12px;padding:.6rem .9rem;margin-bottom:.5rem}
+.modal-rodape summary{font-weight:var(--rodape-peso-forte);cursor:pointer}
+.modal-rodape label{display:block;font-weight:var(--rodape-peso-forte);margin-bottom:.7rem}
+.modal-rodape input,.modal-rodape textarea{display:block;width:100%;margin-top:.25rem;border:1.5px solid var(--rodape-borda);border-radius:10px;padding:.6rem .8rem}
+.modal-rodape .erro{display:block;color:var(--rodape-erro);font-size:.8rem;min-height:1em}
+.modal-rodape .botao-primario{width:100%;border:0;border-radius:999px;padding:.75rem;background:var(--rodape-destaque);color:#101b3b;font-weight:var(--rodape-peso-forte)}
+.modal-rodape .fechar{position:absolute;top:.6rem;right:.8rem;border:0;background:none;font-size:1.4rem}
+.modal-rodape .link{border:0;background:none;text-decoration:underline;font-weight:var(--rodape-peso-forte)}

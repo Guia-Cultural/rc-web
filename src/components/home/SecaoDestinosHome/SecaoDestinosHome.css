@@ -1,0 +1,94 @@
+:root{
+  --home-destinos-text-color-1:#fff;
+  --home-destinos-background-1:#fff;
+  --home-destinos-shadow-color-1:rgba(255,193,7,.45);
+  --home-destinos-border-color-1:#000;
+  --home-destinos-background-2:#FFF8DA;
+  --home-destinos-shadow-color-2:rgba(255,193,7,.35);
+  --home-destinos-background-3:#000;
+}
+/* O QUE FAZ: estilos do componente SecaoDestinosHome — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoDestinosHome
+   ============================================================ */
+.pagina-home .badge{display:inline-flex;align-items:center;gap:8px;background:var(--brand-primary);color:var(--brand-dark);padding:8px 16px;border-radius:999px;font-weight:900;font-size:.8rem;letter-spacing:.4px;text-transform:uppercase}
+.pagina-home .btn.dark{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--home-destinos-text-color-1)}
+.pagina-home .title{font-weight:900;font-size:clamp(2rem,4.6vw,3.6rem);line-height:1.05;letter-spacing:-1.5px;margin:.7rem 0}
+.pagina-home .sub-h{font-weight:900;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.5px;margin:5rem 0 0}
+.pagina-home .pad{padding:6rem 0}
+.pagina-home .exp{background:var(--home-destinos-background-1)}
+.pagina-home .exp .sh{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.pagina-home .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;margin-top:2.6rem;padding:1.4rem 0 .6rem}
+.pagina-home .tool{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;margin-top:3rem;scroll-margin-top:100px}
+.pagina-home .tool .sr{position:relative;left:auto;flex:1;min-width:230px}
+.pagina-home .tool .sr .i{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--brand-text-muted)}
+.pagina-home .fi{width:100%;border:2px solid var(--brand-dark);border-radius:999px;padding:.7rem 1.1rem;font:700 .95rem var(--body);background:var(--home-destinos-background-1);color:var(--brand-dark)}
+.pagina-home .sr .fi{padding-left:44px}
+.pagina-home .fi:focus{outline:0;box-shadow:0 0 0 4px var(--home-destinos-shadow-color-1)}
+.pagina-home select.fi{width:auto;appearance:none;padding-right:2.4rem;background:var(--home-destinos-background-1) url("../../../assets/image/home/icons/icone-secaodestinoshome-2.svg") no-repeat right 14px center}
+.pagina-home .seg{display:flex;border:2px solid var(--brand-dark);border-radius:999px;overflow:hidden;background:var(--home-destinos-background-1)}
+.pagina-home .seg button{border:0;background:none;padding:.65rem 1.1rem;font-weight:900;font-size:.9rem;transition:background .4s var(--suave)}
+.pagina-home .seg [aria-pressed=true]{background:var(--brand-dark);color:var(--home-destinos-text-color-1)}
+.pagina-home .tool .clr{border:0;background:none;font-weight:900;text-decoration:underline}
+.pagina-home .pcount{font-weight:700;color:var(--brand-text-muted);margin:1.2rem 0 1rem}
+.pagina-home .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.pagina-home .pmore{text-align:center;margin-top:2rem}
+.pagina-home .aud .badge{background:var(--home-destinos-background-1)}
+.pagina-home .exp .title .br{background:none;color:var(--brand-accent)}
+.pagina-home .tool{background:var(--home-destinos-background-1);border:3px solid var(--home-destinos-border-color-1);border-radius:30px;padding:.75rem;gap:.7rem;box-shadow:7px 7px 0 var(--brand-primary);align-items:center}
+.pagina-home .tool .sr .fi{background:var(--home-destinos-background-2);border:2px solid transparent;border-radius:999px;padding:.8rem 1.1rem .8rem 46px}
+.pagina-home .tool select.fi{background-color:var(--home-destinos-background-2);border:2px solid transparent;border-radius:999px;padding:.8rem 2.6rem .8rem 1.2rem;font-weight:800}
+.pagina-home .tool .fi:focus{border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--home-destinos-shadow-color-2)}
+.pagina-home .seg{border:2px solid var(--home-destinos-border-color-1);border-radius:999px;padding:3px;gap:3px;background:var(--home-destinos-background-1);overflow:visible}
+.pagina-home .seg button{border-radius:999px;padding:.6rem 1.2rem;transition:background .4s var(--suave),color .4s var(--suave),translate .4s var(--suave)}
+.pagina-home .seg button:hover{translate:0 -3px}
+.pagina-home .seg [data-v=all][aria-pressed=true]{background:var(--home-destinos-background-3);color:var(--home-destinos-text-color-1)}
+.pagina-home .seg [data-v=free][aria-pressed=true]{background:var(--brand-success);color:var(--home-destinos-text-color-1)}
+.pagina-home .seg [data-v=paid][aria-pressed=true]{background:var(--brand-accent);color:var(--home-destinos-text-color-1)}
+.pagina-home .tool .clr{display:inline-flex;gap:6px;align-items:center;background:var(--home-destinos-background-3);color:var(--home-destinos-text-color-1);border-radius:999px;padding:.7rem 1.2rem;text-decoration:none;font-weight:900;transition:translate .4s var(--suave),background .4s var(--suave)}
+.pagina-home .tool .clr:hover{translate:0 -3px;background:var(--brand-danger)}
+.pagina-home .pgrid.vj-g3{grid-template-columns:repeat(3,1fr)}
+.pagina-home .dst .title{color:var(--home-destinos-text-color-1);margin:.4rem 0 0}
+.pagina-home .dst .title span{background:var(--brand-primary);color:var(--brand-dark);border-radius:12px;padding:0 .2em}
+.pagina-home .pgrid.vj-g3{grid-template-columns:repeat(3,1fr)}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoDestinosHome
+   ============================================================ */
+@media (max-width:1000px){
+  .pagina-home .cats{grid-template-columns:repeat(2,1fr)}
+  .pagina-home .pgrid{grid-template-columns:repeat(2,1fr)}
+  .pagina-home .tool{border-radius:24px}
+}
+@media (max-width:640px){
+  .pagina-home .pad{padding:4rem 0}
+  .pagina-home .cats{grid-template-columns:1fr 1fr;gap:1rem}
+  .pagina-home .pgrid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .pagina-home .pgrid.vj-g3{grid-template-columns:repeat(2,1fr)}
+  .pagina-home .pgrid.vj-g3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:560px){
+  .pagina-home .pgrid.vj-g3{grid-template-columns:1fr}
+  .pagina-home .pgrid.vj-g3{grid-template-columns:1fr}
+}
+
+/* ============================================================
+   CARDS DE CATEGORIA — tamanho contido no responsivo
+   ============================================================ */
+.pagina-home .cats .cat{width:100%;max-width:270px;justify-self:center}
+@media (max-width:1100px){
+  .pagina-home .cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+  .pagina-home .cats .cat{max-width:220px}
+}
+@media (max-width:700px){
+  .pagina-home .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .pagina-home .cats .cat{max-width:190px;aspect-ratio:3/3.7}
+  .pagina-home .cat .tx b{font-size:1.2rem}
+  .pagina-home .cat .tx small{font-size:.72rem;padding-right:1.6rem}
+  .pagina-home .cat .tg{font-size:.7rem;padding:4px 9px}
+}
+.pagina-home .pl-c{transition:translate var(--t-lento) var(--suave),box-shadow var(--t-lento) var(--suave)}
+.pagina-home .pl-c:hover{translate:0 -4px}
+.pagina-home .pl-c:hover img{scale:1.04}

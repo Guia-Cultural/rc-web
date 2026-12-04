@@ -1,0 +1,10 @@
+:root{
+  --explorar-aviso-background-1:#101B3B;
+  --explorar-aviso-text-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente AvisoExplorar — Aviso curto (toast) que confirma uma ação ao usuário */
+/* ============================================================
+   ESTRUTURA — AvisoExplorar
+   ============================================================ */
+.pagina-explorar .gtoast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 20px;background:var(--explorar-aviso-background-1);color:var(--explorar-aviso-text-color-1);padding:.7rem 1.3rem;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .51s var(--suave),translate .51s var(--suave);z-index:70;max-width:92vw;text-align:center;font-family:var(--fonte-principal)}
+.pagina-explorar .gtoast.show{opacity:1;translate:-50% 0}

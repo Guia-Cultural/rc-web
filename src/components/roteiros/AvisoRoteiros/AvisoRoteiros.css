@@ -1,0 +1,13 @@
+:root{
+  --roteiros-aviso-background-1:#fff;
+  --roteiros-aviso-border-color-1:#0F172A;
+}
+/* O QUE FAZ: estilos do componente AvisoRoteiros — Aviso curto (toast) que confirma uma ação ao usuário */
+/* ============================================================
+   ESTRUTURA — AvisoRoteiros
+   ============================================================ */
+.pagina-roteiros .rtoast{position:fixed;left:50%;top:92px;translate:-50% -160%;z-index:60;background:var(--roteiros-aviso-background-1);color:var(--brand-dark);border:3px solid var(--roteiros-aviso-border-color-1);border-radius:999px;padding:.7rem 1.4rem;font-weight:900;box-shadow:6px 6px 0 var(--theme-accent);transition:translate .8s var(--suave)}
+.pagina-roteiros .rtoast.on{translate:-50% 0}
+.pagina-roteiros .rtoast{opacity:0;visibility:hidden;transition:translate .8s var(--suave),opacity .51s var(--suave),visibility .51s var(--suave)}
+.pagina-roteiros .rtoast.on{opacity:1;visibility:visible}
+.pagina-roteiros .rtoast{z-index:200}

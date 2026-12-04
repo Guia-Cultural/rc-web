@@ -1,0 +1,311 @@
+:root{
+  --assistente-shadow-color-1:rgba(255,193,7,.5);
+  --assistente-text-color-1:#fff;
+  --assistente-border-color-1:#fff;
+  --assistente-background-1:#fff;
+  --assistente-border-color-2:rgba(16,27,59,.06);
+  --assistente-border-color-3:#ddd;
+  --assistente-border-color-4:#F3B4B4;
+  --assistente-text-color-2:#a31d1d;
+  --assistente-text-color-3:#000;
+  --assistente-border-color-5:#000;
+  --assistente-background-2:#000;
+  --assistente-border-color-6:#0F172A;
+  --assistente-background-3:#0F172A;
+  --assistente-text-color-4:#FF7A1A;
+  --assistente-border-color-7:#E3D79B;
+  --assistente-text-color-5:#101B3B;
+  --assistente-background-4:#0E1A3D;
+  --assistente-background-5:#0B5BFF;
+  --assistente-background-6:rgba(255,255,255,.2);
+  --assistente-background-7:#FFC107;
+  --assistente-background-8:rgba(255,255,255,.16);
+  --assistente-border-color-8:rgba(255,255,255,.4);
+  --assistente-text-color-6:#FFC107;
+  --assistente-shadow-color-2:rgba(0,0,0,.25);
+  --assistente-text-color-7:#0E1A3D;
+  --assistente-text-color-8:rgba(255,255,255,.9);
+  --assistente-shadow-color-3:rgba(0,0,0,.3);
+  --assistente-color-1:#FFD9A0;
+  --assistente-color-2:#FF5A1F;
+  --assistente-background-9:#6B1A00;
+  --assistente-background-10:#D9480F;
+  --assistente-background-11:#FF9A3C;
+  --assistente-color-3:#E3F1FF;
+  --assistente-color-4:#5BC0FF;
+  --assistente-background-12:#0B2545;
+  --assistente-background-13:#1A5276;
+  --assistente-background-14:#9CC9E4;
+  --assistente-color-5:#D6F6F2;
+  --assistente-color-6:#FFE45E;
+  --assistente-background-15:#04516B;
+  --assistente-background-16:#0A8FA5;
+  --assistente-background-17:#7FE0D8;
+  --assistente-color-7:#C6F0C2;
+  --assistente-color-8:#B7F34D;
+  --assistente-background-18:#052E16;
+  --assistente-background-19:#14532D;
+  --assistente-background-20:#3F8F4A;
+  --assistente-color-9:#FFE9B0;
+  --assistente-color-10:#F4A300;
+  --assistente-background-21:#4A2E0A;
+  --assistente-background-22:#A8741A;
+  --assistente-background-23:#E7B24A;
+  --assistente-icon-color-1:rgba(255,255,255,.12);
+  --assistente-icon-color-2:rgba(255,255,255,.55);
+  --assistente-icon-color-3:#fff;
+  --assistente-text-color-9:#0F172A;
+  --assistente-text-color-10:#FFD21F;
+  --assistente-background-24:#FFD21F;
+  --assistente-text-color-11:#10204A;
+}
+/* O QUE FAZ: estilos do componente AssistenteRoteiros — Assistente em etapas que monta o roteiro */
+/* ============================================================
+   ESTRUTURA — AssistenteRoteiros
+   ============================================================ */
+.pagina-roteiros .wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto;position:relative}
+.pagina-roteiros .btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:999px;border:2px solid var(--brand-primary);background:var(--brand-primary);color:var(--brand-dark);font-weight:800;text-decoration:none;transition:transform .4s var(--suave),box-shadow .4s var(--suave)}
+.pagina-roteiros .btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px var(--assistente-shadow-color-1)}
+.pagina-roteiros .btn.line{background:transparent;color:var(--assistente-text-color-1);border-color:var(--assistente-border-color-1)}
+.pagina-roteiros .btn.line:hover{background:var(--assistente-background-1);color:var(--brand-dark)}
+.pagina-roteiros .i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.pagina-roteiros .badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--brand-primary);color:var(--brand-dark);font:900 .8rem var(--body);letter-spacing:.6px;text-transform:uppercase;padding:.45rem 1.1rem .45rem .9rem;border-radius:999px}
+.pagina-roteiros .badge .i{width:1.25em;height:1.25em}
+.pagina-roteiros .hl{font:400 1.3em/1 var(--brush);letter-spacing:0;color:var(--brand-dark);padding:0 .1em;background:linear-gradient(var(--brand-primary),var(--brand-primary)) 0 88%/100% .26em no-repeat;transition:background-size .9s var(--suave) .35s}
+.pagina-roteiros .js .hl{background-size:0 .26em}
+.pagina-roteiros .js .in .hl{background-size:100% .26em}
+.pagina-roteiros .btn{font:800 .95rem var(--body)}
+.pagina-roteiros .btn .i{width:1.2em;height:1.2em;transition:translate .42s var(--suave)}
+.pagina-roteiros .btn:hover .i{translate:4px 0}
+.pagina-roteiros .btn.caps{font:900 .85rem var(--body);letter-spacing:.5px;text-transform:uppercase}
+.pagina-roteiros .form .btn,.pagina-roteiros .composer .btn{border-radius:999px}
+.pagina-roteiros .pill .i{width:1.1em;height:1.1em;vertical-align:-.25em}
+.pagina-roteiros .arrow .i{width:1.4em;height:1.4em}
+.pagina-roteiros .go .i{width:1.1em;height:1.1em}
+.pagina-roteiros .plane .i{width:1.7em;height:1.7em;fill:var(--brand-primary);stroke:var(--brand-primary)}
+.pagina-roteiros .play .i{width:1.6em;height:1.6em;translate:2px 0}
+.pagina-roteiros .top .btn.line .i{margin-right:.1rem}
+.pagina-roteiros .pb .ic .i{width:1.6rem;height:1.6rem}
+.pagina-roteiros .road .now .i{color:var(--brand-success)}
+.pagina-roteiros .road .soon .i{color:var(--brand-accent)}
+.pagina-roteiros .h-ic .i{color:var(--brand-accent)}
+.pagina-roteiros .chip .i{width:1.2em;height:1.2em}
+.pagina-roteiros .chip:not(.y)[aria-pressed="true"] .i{color:var(--brand-dark)}
+.pagina-roteiros .tag .i{width:1.05em;height:1.05em}
+.pagina-roteiros .ct .i{box-sizing:content-box;width:.9em;height:.9em;padding:.28rem;border-radius:50%;background:var(--c)}
+.pagina-roteiros .lc .i{color:var(--brand-accent)}
+.pagina-roteiros .cover span .i{width:1.05em;height:1.05em}
+.pagina-roteiros .act .i{width:1.15em;height:1.15em}
+.pagina-roteiros .top3 b .i{fill:currentColor;width:1em;height:1em}
+.pagina-roteiros .blog .wrap,.pagina-roteiros .plan .wrap,.pagina-roteiros .explore .wrap,.pagina-roteiros .sec .wrap{z-index:1}
+.pagina-roteiros #app .btn{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--brand-dark)}
+.pagina-roteiros #app .btn:hover{box-shadow:0 8px 20px color-mix(in srgb,var(--theme-accent) 55%,transparent)}
+.pagina-roteiros #app .btn.line{background:transparent;color:var(--assistente-text-color-1);border-color:var(--assistente-border-color-1)}
+.pagina-roteiros #app .btn.line:hover{background:var(--assistente-background-1);color:var(--brand-dark)}
+.pagina-roteiros #app .btn.ghost{background:var(--assistente-background-1);border-color:color-mix(in srgb,var(--theme-accent) 50%,var(--assistente-border-color-1));color:var(--brand-dark)}
+.pagina-roteiros #app .btn[aria-pressed="true"]{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--assistente-text-color-1)}
+.pagina-roteiros #app .btn[aria-pressed="true"] .i{fill:var(--theme-accent);stroke:var(--theme-accent)}
+.pagina-roteiros #app .badge{background:var(--theme-accent)}
+.pagina-roteiros #app .hl{background-image:linear-gradient(var(--theme-accent),var(--theme-accent))}
+.pagina-roteiros .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pagina-roteiros .lhero .wrap{width:min(1380px,100% - 4.4rem)}
+.pagina-roteiros .crumbs{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.95rem;opacity:.92;flex-wrap:wrap}
+.pagina-roteiros .crumbs a{text-decoration:underline;text-decoration-color:transparent;transition:text-decoration-color .4s var(--suave)}
+.pagina-roteiros .crumbs a:hover{text-decoration-color:var(--theme-accent)}
+.pagina-roteiros .crumbs .i{width:1em;height:1em;opacity:.7}
+.pagina-roteiros .lchip .i{color:var(--theme-accent)}
+.pagina-roteiros .stars-s .i{fill:currentColor;width:1em;height:1em}
+.pagina-roteiros .stars-s .i.off{fill:none;opacity:.5}
+.pagina-roteiros .lst-h .i{align-self:center;color:var(--theme-accent)}
+.pagina-roteiros .lcard{background:var(--assistente-background-1);border:1px solid var(--assistente-border-color-2);border-radius:var(--r);box-shadow:var(--shadow);padding:1.5rem}
+.pagina-roteiros .ldlg h3 .i{color:var(--theme-dark)}
+.pagina-roteiros .ldlg .btn{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--assistente-text-color-1)}
+.pagina-roteiros .ldlg .btn.ghost{background:var(--assistente-background-1);color:var(--brand-dark);border-color:var(--assistente-border-color-3)}
+.pagina-roteiros .mapc .pinm .i{width:54px;height:54px;fill:var(--theme-accent);stroke:var(--brand-dark)}
+.pagina-roteiros .addr .btn{justify-self:start}
+.pagina-roteiros .addr .i{color:var(--theme-dark);margin-top:.2rem}
+.pagina-roteiros .fld .lbl{font-weight:800;font-size:.92rem}
+.pagina-roteiros .rate label .i{width:2rem;height:2rem;fill:none;transition:fill .4s var(--suave),scale .4s var(--suave)}
+.pagina-roteiros .rate input:checked~label .i,.pagina-roteiros .rate label:hover .i,.pagina-roteiros .rate label:hover~label .i{fill:var(--theme-accent)}
+.pagina-roteiros .rate label:hover .i{scale:1.11}
+.pagina-roteiros .lock .i{color:var(--theme-dark);width:1.5rem;height:1.5rem}
+.pagina-roteiros .admin h3 .i{color:var(--theme-accent)}
+.pagina-roteiros #app .admin .btn{background:var(--theme-accent)}
+.pagina-roteiros #app .admin .btn.line{background:transparent}
+.pagina-roteiros .btn.xs{padding:.3rem .8rem;font-size:.82rem}
+.pagina-roteiros #app .btn.danger{background:var(--assistente-background-1);border-color:var(--assistente-border-color-4);color:var(--assistente-text-color-2)}
+.pagina-roteiros .dr-tabs .i{color:var(--theme-dark)}
+.pagina-roteiros .dr-tabs button[aria-selected="true"] .i{color:var(--brand-dark)}
+.pagina-roteiros #to-top .i{rotate:-90deg;width:1.4rem;height:1.4rem}
+.pagina-roteiros #app .hl,.pagina-roteiros #app .title .hl{font:inherit;font-style:normal;letter-spacing:inherit;color:var(--assistente-text-color-1);padding:.02em .28em;margin:0;border-radius:14px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(var(--theme-text),var(--theme-text)) 0 0/100% 100% no-repeat}
+.pagina-roteiros .js #app .hl{background-size:0% 100%;color:var(--assistente-text-color-3);transition:background-size .8s var(--suave) .25s,color .4s var(--suave) .55s}
+.pagina-roteiros .js #app .in .hl,.pagina-roteiros .js #app .hl.in{background-size:100% 100%;color:var(--assistente-text-color-1)}
+.pagina-roteiros #app .badge{background:var(--theme-text);color:var(--assistente-text-color-1);border-radius:8px;box-shadow:4px 4px 0 var(--theme-outline);padding:.5rem 1.1rem;font:900 .8rem var(--body);letter-spacing:.6px;text-transform:uppercase}
+.pagina-roteiros #app .badge .i{color:var(--assistente-text-color-1)}
+.pagina-roteiros .icard .ct .i{width:1em;height:1em}
+.pagina-roteiros .chipsl .i{color:var(--theme-text)}
+.pagina-roteiros .check .ck .i{width:.9rem;height:.9rem;stroke-width:3}
+.pagina-roteiros .rtip .i{color:var(--theme-text);flex:none;margin-top:.1rem}
+.pagina-roteiros .rsave[aria-pressed="true"] .i{fill:currentColor}
+.pagina-roteiros .tool .fi .i{color:var(--assistente-text-color-3);opacity:.7}
+.pagina-roteiros .tool .fs .i{position:absolute;right:.9rem;pointer-events:none}
+.pagina-roteiros .plc .fv[aria-pressed="true"] .i{fill:currentColor}
+.pagina-roteiros .plc .ct .i{width:1em;height:1em}
+.pagina-roteiros .plc .btn.ghost{margin-top:.4rem;background:var(--assistente-background-1);border:2px solid var(--assistente-border-color-5);color:var(--assistente-text-color-3);justify-content:center;width:100%}
+.pagina-roteiros .plc .btn.ghost:hover{background:var(--assistente-background-2);color:var(--assistente-text-color-1)}
+.pagina-roteiros .pv .ct .i{width:1em;height:1em}
+.pagina-roteiros .pv .btn{background:var(--pvt);border:2px solid var(--pvt);color:var(--assistente-text-color-3);font-weight:900;border-radius:999px}
+.pagina-roteiros .pv .btn.ghost{background:var(--assistente-background-1);border-color:var(--assistente-border-color-6);color:var(--assistente-text-color-3)}
+.pagina-roteiros .pv .btn.ghost:hover{background:var(--assistente-background-3);color:var(--assistente-text-color-1)}
+.pagina-roteiros .ldrawer .dr-tabs button[aria-selected="true"] .i{color:var(--assistente-text-color-1)}
+.pagina-roteiros .sp-t .i{color:var(--theme-accent)}
+.pagina-roteiros .sp-l button .i{width:1em;height:1em}
+.pagina-roteiros .demo-open .i{width:1.4rem;height:1.4rem}
+.pagina-roteiros .rcdlg h3 .i{color:var(--assistente-text-color-4)}
+.pagina-roteiros .rcdlg .btn.ghost{background:var(--assistente-background-1);border-color:var(--assistente-border-color-7);color:var(--assistente-text-color-5)}
+.pagina-roteiros .rcdlg .btn{justify-content:center}
+.pagina-roteiros .rcdlg .btn.ghost{background:var(--assistente-background-1)}
+.pagina-roteiros #app .lbl{display:block;font:900 1rem var(--body);margin:1.4rem 0 .5rem}
+.pagina-roteiros .fi2{width:100%;border:3px solid var(--assistente-border-color-6);border-radius:18px;padding:.8rem 1rem;font:700 1rem var(--body);background:var(--assistente-background-1);color:var(--brand-dark);transition:box-shadow .42s var(--suave),translate .42s var(--suave)}
+.pagina-roteiros .fi2:focus{outline:0;box-shadow:6px 6px 0 var(--theme-accent);translate:-2px -2px}
+.pagina-roteiros .fi2.big{font-size:1.45rem;padding:1.1rem 1.3rem;border-radius:22px}
+.pagina-roteiros textarea.fi2{min-height:110px;resize:vertical}
+.pagina-roteiros .cps{display:flex;flex-wrap:wrap;gap:.55rem}
+.pagina-roteiros .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:1.2rem;margin-top:1.4rem;margin-bottom:.4rem}
+.pagina-roteiros .costs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:2rem}
+.pagina-roteiros .total{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1.4rem}
+.pagina-roteiros .total>div{flex:1 1 220px;background:var(--brand-dark);color:var(--assistente-text-color-1);border-radius:22px;padding:1.2rem 1.5rem;box-shadow:6px 6px 0 var(--theme-accent)}
+.pagina-roteiros .total small{display:block;font-weight:700;opacity:.8}
+.pagina-roteiros .total b{font:900 clamp(2rem,4vw,2.8rem)/1.1 var(--body);color:var(--theme-accent)}
+.pagina-roteiros .pubc{max-width:640px}
+.pagina-roteiros .perr{color:var(--brand-danger);font-weight:800;min-height:1.4em;margin:.8rem 0}
+.pagina-roteiros .ob h4 .i{color:var(--theme-text)}
+.pagina-roteiros .rhero{position:relative;isolation:isolate;overflow:hidden;color:var(--assistente-text-color-1);padding:120px 0 2.4rem;background:linear-gradient(135deg,var(--theme-dark) 0%,color-mix(in srgb,var(--theme-dark) 55%,var(--theme-accent)) 100%);transition:background .9s var(--suave)}
+.pagina-roteiros .rhero .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pagina-roteiros .rhero .bigico{position:absolute;right:-3%;top:6%;width:min(44vw,520px);height:min(44vw,520px);opacity:.12;stroke-width:.6;color:var(--assistente-text-color-1);z-index:-1;animation:roteiros-slow 60s linear infinite}
+.pagina-roteiros .rhero .glass{margin-top:2rem}
+.pagina-roteiros .step{display:inline-flex;align-items:center;gap:.8rem;font-weight:800}
+.pagina-roteiros .step button{width:46px;height:46px;border-radius:50%;border:3px solid var(--assistente-border-color-6);background:var(--theme-accent);font:900 1.6rem/1 var(--body);transition:scale .4s var(--suave)}
+.pagina-roteiros .step button:hover{scale:1.07}
+.pagina-roteiros .step output{font:900 2.4rem var(--body);min-width:2ch;text-align:center}
+.pagina-roteiros .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.1rem;margin-top:1.6rem}
+.pagina-roteiros .mhd .i{color:var(--theme-text)}
+.pagina-roteiros .sgf{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:1.4rem;font-weight:800}
+.pagina-roteiros .sgf button{border:2px solid var(--assistente-border-color-6);background:var(--assistente-background-1);border-radius:999px;padding:.35rem 1rem;font-weight:800}
+.pagina-roteiros .sgf [aria-pressed=true]{background:var(--brand-dark);color:var(--assistente-text-color-1)}
+.pagina-roteiros .smy{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin-bottom:1rem}
+.pagina-roteiros .smy div{background:var(--theme-soft);border-radius:16px;padding:.7rem 1rem}
+.pagina-roteiros .smy small{display:block;color:var(--brand-text-muted);font-weight:700}
+.pagina-roteiros .smy b{font-weight:900}
+.pagina-roteiros .step+.lbl,.pagina-roteiros .l2 .lbl:first-child{margin-top:0}
+.pagina-roteiros .moon .i{width:84px;height:84px;color:var(--theme-outline);animation:roteiros-float 4s ease-in-out infinite}
+.pagina-roteiros .steam .i{position:absolute;left:14px;bottom:0;width:80px;height:80px}
+.pagina-roteiros .needle .i{width:100px;height:100px;animation:roteiros-slow 18s linear infinite}
+.pagina-roteiros .sgf[hidden]{display:none}
+.pagina-roteiros .rhero{background:var(--hg,linear-gradient(135deg,var(--assistente-background-4),var(--assistente-background-5)))}
+.pagina-roteiros .rhero .glass{margin-top:3.8rem}
+.pagina-roteiros .cpanel{background:var(--theme-background);border:3px solid var(--assistente-border-color-6);border-radius:26px;padding:1.3rem;box-shadow:6px 6px 0 var(--theme-accent);min-height:260px}
+.pagina-roteiros .cph{display:grid;gap:.3rem;justify-items:start;color:var(--theme-text)}
+.pagina-roteiros .cph b{font:900 1.3rem var(--body);color:var(--brand-dark)}
+.pagina-roteiros .cph small{font-weight:700;color:var(--brand-text-muted)}
+.pagina-roteiros .sugs[hidden],.pagina-roteiros .sgf[hidden]{display:none}
+.pagina-roteiros .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.2rem;margin-top:1.6rem}
+.pagina-roteiros .tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1.1rem;margin-top:1.4rem}
+.pagina-roteiros .mb .lact{margin-top:.4rem}
+.pagina-roteiros .per h4 .i{color:var(--theme-text)}
+.pagina-roteiros .gtt .i{color:var(--theme-text)}
+.pagina-roteiros #topo{min-height:100vh;display:flex;flex-direction:column;padding:92px 0 1rem}
+.pagina-roteiros #topo>.wrap{flex:1;display:flex;flex-direction:column}
+.pagina-roteiros .wz-top{display:grid;gap:.6rem;margin-bottom:.6rem}
+.pagina-roteiros .wz-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.pagina-roteiros #wz-cnt{font-weight:900;font-size:.8rem;letter-spacing:.6px;text-transform:uppercase;opacity:.92}
+.pagina-roteiros .wz-bar{height:8px;border-radius:9px;background:var(--assistente-background-6);overflow:hidden}
+.pagina-roteiros .wz-bar i{display:block;height:100%;width:0;background:var(--hi,var(--assistente-background-7));border-radius:inherit;transition:width .8s var(--suave)}
+.pagina-roteiros .recap{display:flex;gap:.45rem;flex-wrap:wrap;min-height:2rem}
+.pagina-roteiros .recap span{display:inline-flex;align-items:center;gap:.4rem;background:var(--assistente-background-8);border:1px solid var(--assistente-border-color-8);backdrop-filter:blur(6px);border-radius:999px;padding:.25rem .85rem;font-weight:800;font-size:.88rem;animation:roteiros-pop .4s var(--ease) both}
+.pagina-roteiros .recap .i{color:var(--hi,var(--assistente-text-color-6))}
+.pagina-roteiros .wz-stage{flex:1;display:grid;align-content:center}
+.pagina-roteiros .wz{display:grid;gap:1.1rem;align-content:start}
+.pagina-roteiros .wz[hidden]{display:none}
+.pagina-roteiros .wz.in>*{animation:roteiros-wzIn .6s var(--ease) both}
+.pagina-roteiros .wz.in>*:nth-child(2){animation-delay:.08s}
+.pagina-roteiros .wz.in>*:nth-child(3){animation-delay:.16s}
+.pagina-roteiros .wz.in>*:nth-child(n+4){animation-delay:.24s}
+.pagina-roteiros .wz.back.in>*{animation-name:roteiros-wzInB}
+.pagina-roteiros .wz.out{animation:roteiros-wzOut .26s ease-in forwards}
+.pagina-roteiros .wz.out.back{animation-name:roteiros-wzOutB}
+.pagina-roteiros .wz-h{display:grid;gap:.2rem;justify-items:start}
+.pagina-roteiros #app .wz .title{font:900 clamp(1.9rem,4vw,3rem)/1.1 var(--body);letter-spacing:-1.2px;color:var(--assistente-text-color-1);margin:.5rem 0 .2rem;text-shadow:0 3px 18px var(--assistente-shadow-color-2)}
+.pagina-roteiros #app .wz .hl{background:var(--hi,var(--assistente-background-7));color:var(--hit,var(--assistente-text-color-7));padding:0 .25em;border-radius:14px;font:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.pagina-roteiros .wz .lead{font:600 1.12rem/1.5 var(--body);color:var(--assistente-text-color-8);max-width:58ch}
+.pagina-roteiros .rhero .lbl{color:var(--assistente-text-color-1)}
+.pagina-roteiros .wz button:not(.btn),.pagina-roteiros .wz .ac,.pagina-roteiros .wz .op,.pagina-roteiros .wz .cost,.pagina-roteiros .wz .lcard,.pagina-roteiros .wz .cpanel,.pagina-roteiros .wz .smy div{color:var(--brand-dark)}
+.pagina-roteiros #app .wz .tc,.pagina-roteiros #app .wz .sgf [aria-pressed=true]{color:var(--assistente-text-color-1)}
+.pagina-roteiros .wz .perr{color:var(--assistente-text-color-1);background:var(--brand-danger);border-radius:12px;padding:.4rem .9rem}
+.pagina-roteiros .wz .perr:empty{display:none}
+.pagina-roteiros .wz .mhd{color:var(--assistente-text-color-1)}
+.pagina-roteiros .wz .mhd .i{color:var(--hi,var(--assistente-text-color-6))}
+.pagina-roteiros .wz .step{color:var(--assistente-text-color-1)}
+.pagina-roteiros .wz-nav{display:flex;justify-content:space-between;gap:1rem;margin-top:1.2rem}
+.pagina-roteiros .wz-nav #wz-next{margin-left:auto}
+.pagina-roteiros .wz-nav .btn:disabled{opacity:.4;pointer-events:none;filter:grayscale(.5)}
+.pagina-roteiros .rhero#topo .rib{margin:1.6rem -4% 0}
+.pagina-roteiros .wz-map{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.4rem;align-items:center}
+.pagina-roteiros .brmap svg{width:100%;max-height:50vh;display:block;overflow:visible;filter:drop-shadow(0 18px 22px var(--assistente-shadow-color-3))}
+.pagina-roteiros .mapname{text-align:center;font:900 1.5rem var(--body);margin-top:.6rem;min-height:2.2rem}
+.pagina-roteiros .wz-side{display:grid;gap:1rem}
+.pagina-roteiros #sty-row{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.pagina-roteiros #sty-row .tc{aspect-ratio:3/4}
+.pagina-roteiros .wz .acards,.pagina-roteiros .wz .opts{margin-top:.4rem}
+.pagina-roteiros .scene{position:absolute;left:0;right:0;bottom:0;height:min(38vh,300px);z-index:-1;pointer-events:none;overflow:hidden}
+.pagina-roteiros .scene svg{width:100%;height:100%;display:block}
+.pagina-roteiros #topo{padding-bottom:clamp(150px,24vh,250px)}
+.pagina-roteiros #topo{transition:background .8s var(--suave)}
+.pagina-roteiros #topo[data-reg=ne]{--rf:var(--assistente-color-1);--rs:var(--assistente-color-2);background:linear-gradient(160deg,var(--assistente-background-9),var(--assistente-background-10) 50%,var(--assistente-background-11))}
+.pagina-roteiros #topo[data-reg=sul]{--rf:var(--assistente-color-3);--rs:var(--assistente-color-4);background:linear-gradient(160deg,var(--assistente-background-12),var(--assistente-background-13) 55%,var(--assistente-background-14))}
+.pagina-roteiros #topo[data-reg=lit]{--rf:var(--assistente-color-5);--rs:var(--assistente-color-6);background:linear-gradient(160deg,var(--assistente-background-15),var(--assistente-background-16) 55%,var(--assistente-background-17))}
+.pagina-roteiros #topo[data-reg=norte]{--rf:var(--assistente-color-7);--rs:var(--assistente-color-8);background:linear-gradient(160deg,var(--assistente-background-18),var(--assistente-background-19) 50%,var(--assistente-background-20))}
+.pagina-roteiros #topo[data-reg=centro]{--rf:var(--assistente-color-9);--rs:var(--assistente-color-10);background:linear-gradient(160deg,var(--assistente-background-21),var(--assistente-background-22) 55%,var(--assistente-background-23))}
+.pagina-roteiros #topo[data-reg] .uf:not(.rg){fill-opacity:1;filter:saturate(.5) brightness(.72)}
+.pagina-roteiros #topo[data-reg] .uf[aria-pressed=true]{fill:var(--rs);fill-opacity:1}
+.pagina-roteiros .brmap text.cl{font:900 12px var(--body);fill:var(--brand-dark);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.pagina-roteiros .brmap .inset{fill:var(--assistente-icon-color-1);stroke:var(--assistente-icon-color-2);stroke-dasharray:5 5}
+.pagina-roteiros .brmap .it2{font:900 11px var(--body);fill:var(--assistente-icon-color-3);text-anchor:middle}
+.pagina-roteiros .wz-map{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.pagina-roteiros .brmap svg{max-height:none}
+.pagina-roteiros #sty-row .tc{aspect-ratio:auto}
+.pagina-roteiros .ac .acf .btn{padding:.4rem 1.1rem;font-size:.9rem}
+.pagina-roteiros .mb .lact{margin-top:.6rem}
+.pagina-roteiros .mb .lact .btn{flex:1;justify-content:center}
+.pagina-roteiros .rmd .btn:not(.ghost){background:var(--theme-accent);border:2px solid var(--theme-accent);color:var(--assistente-text-color-9)}
+.pagina-roteiros .rmd .btn.ghost{background:var(--assistente-background-1);border:2px solid var(--assistente-border-color-6);color:var(--assistente-text-color-9)}
+.pagina-roteiros .scene{top:0;height:auto}
+.pagina-roteiros .scene .sky{position:absolute;left:0;right:0;top:170px;height:min(42vh,360px)}
+.pagina-roteiros .scene .gnd{position:absolute;left:0;right:0;bottom:0;height:min(46vh,420px)}
+.pagina-roteiros .scene svg{width:100%;height:100%;display:block}
+.pagina-roteiros #app .scene,.pagina-roteiros #app .scene *{animation:none}
+.pagina-roteiros .recap .i,.pagina-roteiros .wz-bar i{color:var(--assistente-text-color-10)}
+.pagina-roteiros .wz-bar i{background:var(--assistente-background-24)}
+.pagina-roteiros #app .wz .hl{background:var(--assistente-background-24);color:var(--assistente-text-color-11)}
+.pagina-roteiros .op .acf .btn{padding:.35rem 1rem;font-size:.88rem}
+.pagina-roteiros .evg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem}
+.pagina-roteiros .evn{font-weight:700;opacity:.85;font-size:.9rem}
+.pagina-roteiros .clk .lact{display:flex;gap:.6rem}
+.pagina-roteiros .clk .btn.ghost{background:transparent;color:var(--assistente-text-color-1);border-color:var(--assistente-border-color-1)}
+
+/* ============================================================
+   RESPONSIVIDADE — AssistenteRoteiros
+   ============================================================ */
+@media(max-width:560px){
+  .pagina-roteiros .acts .btn.line{display:none}
+  .pagina-roteiros #topo{padding-top:96px}
+}
+@media(max-width:900px){
+  .pagina-roteiros .costs{grid-template-columns:1fr 1fr}
+  .pagina-roteiros .wz-map{grid-template-columns:1fr}
+  .pagina-roteiros .brmap svg{max-height:44vh}
+  .pagina-roteiros .wz-map{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+  .pagina-roteiros .costs{grid-template-columns:1fr}
+}

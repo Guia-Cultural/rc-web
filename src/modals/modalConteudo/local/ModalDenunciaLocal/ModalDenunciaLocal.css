@@ -1,0 +1,13 @@
+:root{
+  --denuncia-text-color-1:#fff;
+  --denuncia-background-1:#fff;
+  --denuncia-border-color-1:#ddd;
+}
+/* O QUE FAZ: estilos do componente ModalDenunciaLocal — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalDenunciaLocal
+   ============================================================ */
+.pagina-local .ldlg .row{display:flex;gap:.7rem;justify-content:flex-end;flex-wrap:wrap}
+.pagina-local .ldlg .btn{background:var(--brand-dark);border-color:var(--brand-dark);color:var(--denuncia-text-color-1)}
+.pagina-local .ldlg .btn.ghost{background:var(--denuncia-background-1);color:var(--brand-dark);border-color:var(--denuncia-border-color-1)}
+.pagina-local .admin .row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}

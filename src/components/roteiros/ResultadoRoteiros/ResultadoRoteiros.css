@@ -1,0 +1,114 @@
+:root{
+  --resultado-shadow-color-1:rgba(0,0,0,.5);
+  --resultado-shadow-color-2:rgba(0,0,0,.6);
+  --resultado-color-1:#fff;
+  --resultado-text-color-1:#000;
+  --resultado-text-color-2:#fff;
+  --resultado-text-color-3:#33405c;
+  --resultado-background-1:#fff;
+  --resultado-shadow-color-3:rgba(0,0,0,.3);
+  --resultado-border-color-1:#fff;
+  --resultado-icon-color-1:#fff;
+  --resultado-text-color-4:#111;
+  --resultado-background-2:rgba(255,255,255,.18);
+  --resultado-border-color-2:rgba(255,255,255,.4);
+  --resultado-text-color-5:#FFC107;
+  --resultado-background-3:#FFC107;
+  --resultado-text-color-6:#0E1A3D;
+  --resultado-background-4:#FFE4EC;
+  --resultado-border-color-3:#0F172A;
+  --resultado-shadow-color-4:#0F172A;
+  --resultado-background-5:#FFD21F;
+  --resultado-text-color-7:#10204A;
+}
+/* O QUE FAZ: estilos do componente ResultadoRoteiros — Resultado gerado a partir das escolhas do usuário */
+/* ============================================================
+   ESTRUTURA — ResultadoRoteiros
+   ============================================================ */
+.pagina-roteiros .js .rv{opacity:0;translate:0 46px;transition:opacity .9s var(--suave),translate .9s var(--suave);transition-delay:var(--d,0s)}
+.pagina-roteiros .js .rv.in{opacity:1;translate:0 0}
+.pagina-roteiros .sh{margin-bottom:2.6rem}
+.pagina-roteiros .sh.split{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem 2rem;flex-wrap:wrap}
+.pagina-roteiros .sh.split>div:first-child{flex:1 1 420px;max-width:760px}
+.pagina-roteiros .sh .title{font:900 clamp(2.3rem,4.6vw,3.5rem)/1.1 var(--body);letter-spacing:-1.5px;margin:.9rem 0 .7rem;color:var(--brand-dark)}
+.pagina-roteiros .sh .lead{font:600 1.15rem/1.6 var(--body);color:var(--brand-text-muted);max-width:56ch}
+.pagina-roteiros .sh .lead b{color:var(--brand-dark)}
+.pagina-roteiros .lh1{font:900 clamp(2.6rem,6.4vw,5.2rem)/1.02 var(--body);letter-spacing:-2px;text-shadow:0 4px 22px var(--resultado-shadow-color-1);max-width:16ch}
+.pagina-roteiros .lh1 em{font:400 1.25em/.9 var(--brush);letter-spacing:0;color:var(--theme-accent);position:relative;display:inline-block;padding-right:.1em}
+.pagina-roteiros .lh1 em::after{content:"";position:absolute;left:0;right:0;bottom:-.04em;height:.1em;background:var(--theme-accent);border-radius:50%;transform-origin:left;animation:roteiros-draw .9s var(--ease) .5s both}
+.pagina-roteiros .ltag{font-size:1.25rem;font-weight:600;max-width:46ch;text-shadow:0 2px 12px var(--resultado-shadow-color-2)}
+.pagina-roteiros .kick{display:flex;align-items:center;gap:.7rem;font-weight:700}
+.pagina-roteiros .kick::before{content:"";width:28px;height:3px;background:var(--theme-accent)}
+.pagina-roteiros .kick b{color:var(--theme-accent)}
+.pagina-roteiros .lmeta,.pagina-roteiros .lact{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.pagina-roteiros .lnav{position:sticky;top:76px;z-index:15;background:color-mix(in srgb,var(--theme-background) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--theme-soft)}
+.pagina-roteiros .lnav ul{display:flex;gap:.4rem;list-style:none;padding:.6rem 0;overflow-x:auto;scrollbar-width:none}
+.pagina-roteiros .lnav ul::-webkit-scrollbar{display:none}
+.pagina-roteiros .lnav a{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .42s var(--suave)}
+.pagina-roteiros .lnav a:hover,.pagina-roteiros .lnav a.on{background:var(--theme-accent)}
+.pagina-roteiros .lnav .i{color:var(--theme-dark)}
+.pagina-roteiros .lnav a.on .i,.pagina-roteiros .lnav a:hover .i{color:var(--brand-dark)}
+.pagina-roteiros .lsec{position:relative;padding:clamp(4rem,7vw,6rem) 0;background:var(--bgc,var(--theme-background));transition:background-color .9s var(--suave);scroll-margin-top:130px}
+.pagina-roteiros .lsec.w{--bgc:var(--resultado-color-1)}
+.pagina-roteiros .lsec.s{--bgc:var(--theme-soft)}
+.pagina-roteiros .lsec::before{content:"";position:absolute;left:0;right:0;top:1px;height:64px;transform:translateY(-100%);background:var(--bgc,var(--theme-background));-webkit-mask:var(--div) center bottom/100% 100% no-repeat;mask:var(--div) center bottom/100% 100% no-repeat;transition:background-color .9s var(--suave);pointer-events:none}
+.pagina-roteiros .lsec .wrap{z-index:1}
+.pagina-roteiros .lsec.w .lcard.t{background:var(--theme-soft);box-shadow:none;border-color:transparent}
+.pagina-roteiros #app .title,.pagina-roteiros #app .sh .title{font:900 clamp(2.2rem,4.4vw,3.4rem)/1.16 var(--body);letter-spacing:-1.2px;color:var(--resultado-text-color-1)}
+.pagina-roteiros .lh1 em{font:inherit;color:var(--resultado-text-color-2);background:var(--theme-text);padding:.02em .22em;border-radius:16px;-webkit-box-decoration-break:clone;box-decoration-break:clone;display:inline;position:static;letter-spacing:inherit}
+.pagina-roteiros .lh1 em::after{content:none}
+.pagina-roteiros .sh .lead{color:var(--resultado-text-color-3)}
+.pagina-roteiros .stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.pagina-roteiros .tipbox{margin-top:1.6rem;background:var(--theme-soft);border-left:8px solid var(--theme-text);border-radius:18px;padding:1.1rem 1.4rem;font-weight:700;display:flex;gap:.8rem;align-items:flex-start}
+.pagina-roteiros .tipbox .i{color:var(--theme-text);margin-top:.15rem;flex:none;width:1.4rem;height:1.4rem}
+.pagina-roteiros .rh-in{display:grid;grid-template-columns:1.05fr .95fr;gap:2.5rem;align-items:center;min-height:440px}
+.pagina-roteiros .rh-tx{display:grid;gap:1rem;justify-items:start}
+.pagina-roteiros .rhero .lh1{max-width:14ch}
+.pagina-roteiros .rh-col{position:relative;height:440px}
+.pagina-roteiros .pht{position:absolute;margin:0;background:var(--resultado-background-1);padding:7px;border-radius:26px;box-shadow:0 20px 40px var(--resultado-shadow-color-3);animation:roteiros-float 6s ease-in-out infinite}
+.pagina-roteiros .pht img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block}
+.pagina-roteiros .pht figcaption{position:absolute;left:50%;bottom:-16px;translate:-50% 0;white-space:nowrap;background:var(--resultado-background-1);color:var(--theme-text);border:3px solid var(--theme-accent);border-radius:999px;padding:.25rem 1rem;font:900 .95rem var(--body)}
+.pagina-roteiros .p1{width:56%;height:62%;left:0;top:4%;rotate:-5deg;border:4px solid var(--theme-accent)}
+.pagina-roteiros .p2{width:46%;height:48%;right:0;top:0;rotate:5deg;animation-delay:-2s;border:4px solid var(--theme-outline)}
+.pagina-roteiros .p3{width:50%;height:44%;right:6%;bottom:2%;rotate:-3deg;animation-delay:-4s;border:4px solid var(--resultado-border-color-1)}
+.pagina-roteiros .pln{position:absolute;left:0;top:70%;width:46px;height:46px;color:var(--resultado-text-color-2);fill:var(--resultado-icon-color-1);stroke:none;animation:roteiros-fly2 9s linear infinite;rotate:70deg;opacity:.9}
+.pagina-roteiros .rhero .kick b{color:var(--theme-outline)}
+.pagina-roteiros .rhero .lh1 em{background:var(--theme-outline);color:var(--theme-menu,var(--resultado-text-color-4))}
+.pagina-roteiros #app .lsec{background-image:var(--pat,none)}
+.pagina-roteiros .sh .mas{position:relative;width:110px;height:110px;color:var(--theme-text);flex:none}
+.pagina-roteiros .sh:has(.mas){display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap}
+.pagina-roteiros .res .rh-in{min-height:380px}
+.pagina-roteiros .lmeta{display:flex;flex-wrap:wrap;gap:.5rem}
+.pagina-roteiros .lmeta span{display:inline-flex;align-items:center;gap:.4rem;background:var(--resultado-background-2);border:1px solid var(--resultado-border-color-2);border-radius:999px;padding:.3rem .9rem;font-weight:800}
+.pagina-roteiros .rhero .kick b{color:var(--hi,var(--resultado-text-color-5))}
+.pagina-roteiros .rhero .lh1 em{background:var(--hi,var(--resultado-background-3));color:var(--hit,var(--resultado-text-color-6));padding:0 .25em;border-radius:14px}
+.pagina-roteiros .rhero .lh1{margin:.2rem 0 .8rem}
+.pagina-roteiros .rh-tx{gap:1.3rem}
+.pagina-roteiros .lsec.solid{background:var(--resultado-background-4);background-image:none}
+.pagina-roteiros .lsec.solid::before,.pagina-roteiros .lsec.solid .deco{display:none}
+.pagina-roteiros .lsec.solid .cost{background:var(--resultado-background-1)}
+.pagina-roteiros .dtabs{display:flex;gap:.5rem;overflow-x:auto;padding:.3rem .2rem 1rem;margin-top:1rem}
+.pagina-roteiros .dtabs button{flex:none;border:3px solid var(--resultado-border-color-3);background:var(--resultado-background-1);border-radius:999px;padding:.5rem 1.3rem;font-weight:900;transition:background .42s var(--suave),translate .42s var(--suave)}
+.pagina-roteiros .dtabs button:hover{translate:0 -3px}
+.pagina-roteiros .dtabs [aria-selected=true]{background:var(--theme-accent);box-shadow:4px 4px 0 var(--resultado-shadow-color-4)}
+.pagina-roteiros .res .scene{height:min(28vh,220px)}
+.pagina-roteiros .mtool .dtabs{padding-bottom:.6rem;margin-top:0}
+.pagina-roteiros .res .scene{height:auto}
+.pagina-roteiros .rhero .lh1 em{background:var(--resultado-background-5);color:var(--resultado-text-color-7)}
+
+/* ============================================================
+   RESPONSIVIDADE — ResultadoRoteiros
+   ============================================================ */
+@media(max-width:900px){
+  .pagina-roteiros .lnav{top:76px}
+  .pagina-roteiros .stats4{grid-template-columns:repeat(2,1fr)}
+  .pagina-roteiros .rh-in,.pagina-roteiros .rmap,.pagina-roteiros .hl2{grid-template-columns:1fr}
+  .pagina-roteiros .rh-col{height:360px}
+  .pagina-roteiros .rhero .lh1{max-width:none}
+}
+@media(max-width:560px){
+  .pagina-roteiros .stats4{grid-template-columns:1fr}
+}
+@media print{
+  .pagina-roteiros .top,.pagina-roteiros .ft,.pagina-roteiros .lnav,.pagina-roteiros .scene,.pagina-roteiros .rdock,.pagina-roteiros .rtoast,.pagina-roteiros .lact{display:none}
+}

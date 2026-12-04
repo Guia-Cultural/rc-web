@@ -1,0 +1,14 @@
+:root{
+  --detalhe-border-color-1:#0F172A;
+  --detalhe-background-1:#fff;
+  --detalhe-background-2:rgba(14,26,61,.6);
+}
+/* O QUE FAZ: estilos do componente ModalDetalheRoteiros — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalDetalheRoteiros
+   ============================================================ */
+.pagina-roteiros .rmd{width:min(780px,94vw);max-height:92vh;border:3px solid var(--detalhe-border-color-1);border-radius:30px;padding:0;overflow:auto;color:var(--brand-dark);background:var(--detalhe-background-1);box-shadow:12px 12px 0 var(--theme-accent)}
+.pagina-roteiros .rmd::backdrop{background:var(--detalhe-background-2);backdrop-filter:blur(3px)}
+.pagina-roteiros .rmd[open]{animation:roteiros-pop .35s var(--ease)}
+.pagina-roteiros .rmx{position:absolute;right:14px;top:14px;z-index:5;width:42px;height:42px;border-radius:50%;border:3px solid var(--detalhe-border-color-1);background:var(--detalhe-background-1);font-weight:900}
+.pagina-roteiros .rmd{width:min(940px,95vw);overflow:auto}

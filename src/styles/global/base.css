@@ -1,0 +1,28 @@
+:root{
+  --global-shadow-color-1:rgba(255,193,7,.5);
+  --global-text-color-1:#fff;
+  --global-border-color-1:#fff;
+  --global-background-1:#fff;
+  --global-background-2:#0F172A;
+  --global-border-color-2:#0F172A;
+  --global-shadow-color-2:rgba(15,23,42,.35);
+}
+/* ============================================================
+   BASE GLOBAL — botões (.btn) e ícones (.i) usados por navbar, rodapé e janelas
+   ============================================================ */
+/* ============================================================
+   ESTRUTURA — base
+   ============================================================ */
+.sr{position:absolute;left:-9999px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.5rem;border-radius:999px;border:2px solid var(--brand-primary);background:var(--brand-primary);color:var(--brand-dark);font-weight:800;text-decoration:none;transition:transform .4s var(--suave),box-shadow .4s var(--suave)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px var(--global-shadow-color-1)}
+.btn.line{background:transparent;color:var(--global-text-color-1);border-color:var(--global-border-color-1)}
+.btn.line:hover{background:var(--global-background-1);color:var(--brand-dark)}
+.btn.sm{padding:.4rem 1.1rem;font-size:.92rem}
+.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.btn{font:800 .95rem var(--body)}
+.btn .i{width:1.2em;height:1.2em;transition:translate .42s var(--suave)}
+.btn:hover .i{translate:4px 0}
+.sr{position:absolute;left:-9999px}
+.btn.dark{background:var(--global-background-2);border-color:var(--global-border-color-2);color:var(--global-text-color-1)}
+.btn.dark:hover{box-shadow:0 8px 20px var(--global-shadow-color-2)}

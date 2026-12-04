@@ -1,0 +1,24 @@
+:root{
+  --ajuda-background-1:#fff;
+  --ajuda-shadow-color-1:rgba(0,0,0,.4);
+  --ajuda-text-color-1:#101B3B;
+  --ajuda-background-2:rgba(16,27,59,.6);
+  --ajuda-text-color-2:#5B6478;
+  --ajuda-border-color-1:#E3D79B;
+}
+/* O QUE FAZ: estilos do componente ModalAjudaExplorar — Janela sobreposta (modal) com foco preso e fechamento por Esc */
+/* ============================================================
+   ESTRUTURA — ModalAjudaExplorar
+   ============================================================ */
+.pagina-explorar .xm .ac .btn.ghost{background:var(--ajuda-background-1);color:var(--brand-dark);border-color:var(--brand-dark)}
+.pagina-explorar .rcdlg{border:0;border-radius:24px;padding:1.6rem;width:min(520px,92vw);box-shadow:0 30px 80px var(--ajuda-shadow-color-1);color:var(--ajuda-text-color-1);font-family:var(--fonte-principal)}
+.pagina-explorar .rcdlg::backdrop{background:var(--ajuda-background-2);backdrop-filter:blur(4px)}
+.pagina-explorar .rcdlg h3{font:900 1.4rem 'Nunito',sans-serif;margin-bottom:.6rem;display:flex;gap:.5rem;align-items:center}
+.pagina-explorar .rcdlg p{color:var(--ajuda-text-color-2);font-weight:600;margin-bottom:1rem}
+.pagina-explorar .rcrow{display:flex;gap:.6rem;flex-wrap:wrap}
+.pagina-explorar .rcdlg .btn.ghost{background:var(--ajuda-background-1);border-color:var(--ajuda-border-color-1);color:var(--ajuda-text-color-1)}
+.pagina-explorar .rcdlg.auth{width:min(560px,94vw);max-height:92vh;overflow:auto;position:relative}
+.pagina-explorar .rcf[hidden],.pagina-explorar .rcdlg [hidden]{display:none}
+.pagina-explorar .rcdlg .btn{justify-content:center}
+.pagina-explorar .rcdlg .btn.ghost{background:var(--ajuda-background-1)}
+.pagina-explorar dialog.rcdlg{margin:auto}

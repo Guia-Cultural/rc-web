@@ -1,0 +1,15 @@
+/* O QUE FAZ: estilos do componente AreaSaidaBlog — Área de apoio da página */
+/* ============================================================
+   VARIÁVEIS — AreaSaidaBlog
+   ============================================================ */
+/* ---- Espessura do texto ---- */
+:root{
+}
+
+/* ============================================================
+   ESTRUTURA — AreaSaidaBlog
+   ============================================================ */
+.pagina-blog #out{position:fixed;inset:0;background:var(--brand-surface-soft);display:none;place-items:center;z-index:100;text-align:center;padding:24px}
+.pagina-blog #out.show{display:grid}
+.pagina-blog #out h2{margin:0 0 .5rem}
+.pagina-blog #out p{color:var(--brand-text-muted);font-weight:700;margin:0 0 1.2rem}

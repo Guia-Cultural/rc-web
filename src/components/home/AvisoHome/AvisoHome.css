@@ -1,0 +1,9 @@
+:root{
+  --home-aviso-text-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente AvisoHome — Aviso curto (toast) que confirma uma ação ao usuário */
+/* ============================================================
+   ESTRUTURA — AvisoHome
+   ============================================================ */
+.pagina-home .gtoast{position:fixed;left:50%;bottom:24px;translate:-50% 30px;background:var(--brand-dark);color:var(--home-aviso-text-color-1);padding:12px 22px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.51s var(--suave);z-index:400;max-width:92vw;text-align:center}
+.pagina-home .gtoast.show{opacity:1;translate:-50% 0}

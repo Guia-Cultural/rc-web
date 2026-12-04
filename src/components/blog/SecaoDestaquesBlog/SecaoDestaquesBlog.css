@@ -1,0 +1,26 @@
+:root{
+  --destaques-background-1:#FFEBA8;
+  --destaques-background-2:#fff;
+  --destaques-border-color-1:#000;
+  --destaques-background-3:#000;
+  --destaques-text-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente SecaoDestaquesBlog — Seção de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — SecaoDestaquesBlog
+   ============================================================ */
+.pagina-blog .hlsec{background:var(--brand-surface);overflow:hidden}
+.pagina-blog .hlsec::before{content:"";position:absolute;left:-8%;bottom:-26%;width:36%;aspect-ratio:1;border-radius:50%;background:var(--destaques-background-1)}
+.pagina-blog .sech{display:flex;justify-content:space-between;align-items:end;gap:1.4rem;flex-wrap:wrap;margin-bottom:2rem}
+.pagina-blog .seg{display:flex;gap:4px;background:var(--destaques-background-2);border:3px solid var(--destaques-border-color-1);border-radius:999px;padding:4px;box-shadow:5px 5px 0 var(--brand-primary);flex-wrap:wrap}
+.pagina-blog .seg button{display:inline-flex;gap:7px;align-items:center;border:0;background:none;border-radius:999px;padding:.6rem 1.1rem;font-weight:900;font-size:.9rem;transition:background .42s var(--suave),color .42s var(--suave),translate .4s var(--suave)}
+.pagina-blog .seg button:hover{translate:0 -3px}
+.pagina-blog .seg [aria-pressed=true]{background:var(--destaques-background-3);color:var(--destaques-text-color-1)}
+.pagina-blog .hlg{display:grid;gap:2rem;position:relative;z-index:1}
+
+/* ============================================================
+   RESPONSIVIDADE — SecaoDestaquesBlog
+   ============================================================ */
+@media (max-width:680px){
+  .pagina-blog .seg button span{display:none}
+}

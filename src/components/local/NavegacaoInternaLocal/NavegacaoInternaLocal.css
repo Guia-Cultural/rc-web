@@ -1,0 +1,26 @@
+/* O QUE FAZ: estilos do componente NavegacaoInternaLocal — Menu de navegação interno da página */
+/* ============================================================
+   VARIÁVEIS — NavegacaoInternaLocal
+   ============================================================ */
+/* ---- Espessura do texto ---- */
+:root{
+}
+
+/* ============================================================
+   ESTRUTURA — NavegacaoInternaLocal
+   ============================================================ */
+.pagina-local .lnav{position:sticky;top:76px;z-index:15;background:color-mix(in srgb,var(--theme-background) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--theme-soft)}
+.pagina-local .lnav ul{display:flex;gap:.4rem;list-style:none;padding:.6rem 0;overflow-x:auto;scrollbar-width:none}
+.pagina-local .lnav ul::-webkit-scrollbar{display:none}
+.pagina-local .lnav a{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1rem;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .42s var(--suave)}
+.pagina-local .lnav a:hover,.pagina-local .lnav a.on{background:var(--theme-accent)}
+.pagina-local .lnav .i{color:var(--theme-dark)}
+.pagina-local .lnav a.on .i,.pagina-local .lnav a:hover .i{color:var(--brand-dark)}
+.pagina-local .lprog{position:absolute;left:0;bottom:-2px;height:4px;width:0;background:var(--theme-text);border-radius:0 4px 4px 0;transition:background .9s var(--suave)}
+
+/* ============================================================
+   RESPONSIVIDADE — NavegacaoInternaLocal
+   ============================================================ */
+@media(max-width:900px){
+  .pagina-local .lnav{top:76px}
+}

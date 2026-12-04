@@ -1,0 +1,58 @@
+/* ============================================================
+   CAMADA GLOBAL DE CONTAS (login, avisos, menu do usuário) — extraída do local (4).html
+   ============================================================ */
+
+/* Componentes compartilhados por TODAS as páginas: menu do usuário, painel de demonstração, avisos e diálogos */
+.umenu-wrap{position:relative}
+.umenu-btn{display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:.3rem .8rem .3rem .3rem;font-weight:800;transition:background .4s var(--suave)}
+.umenu-btn:hover{background:rgba(255,255,255,.26)}
+.umenu-btn .i{width:1em;height:1em;opacity:.8}
+.rc-av{width:34px;height:34px;border-radius:50%;background:var(--brand-primary,#FFC107);color:#101B3B;display:grid;place-items:center;font-weight:900}
+.umenu-btn .un{display:grid;line-height:1.1;text-align:left}.umenu-btn .un small{font-size:.7rem;font-weight:700;opacity:.8}
+.umenu{position:absolute;right:0;top:calc(100% + .6rem);min-width:230px;background:#fff;color:#101B3B;border-radius:18px;padding:.5rem;box-shadow:0 22px 50px rgba(0,0,0,.3);list-style:none;z-index:60;animation:rcpop .2s ease}
+.umenu[hidden]{display:none}
+.umenu a,.umenu button{display:flex;align-items:center;gap:.7rem;width:100%;padding:.65rem .9rem;border:0;background:none;border-radius:12px;font:700 .95rem 'Nunito',system-ui,sans-serif;color:#101B3B;text-decoration:none;text-align:left;cursor:pointer}
+.umenu a:hover,.umenu button:hover{background:#FFF0B3}.umenu .i{color:#FF7A1A}
+@keyframes rcpop{from{opacity:0;translate:0 -8px}}
+@media(max-width:900px){.umenu-btn .un,.umenu-btn>.i{display:none}.umenu-btn{padding:.3rem}}
+/* painel de demonstração */
+.demo{position:fixed;left:1rem;bottom:1rem;z-index:40;background:#101B3B;color:#fff;border-radius:18px;padding:.8rem 1rem;box-shadow:0 14px 36px rgba(0,0,0,.35);display:grid;gap:.5rem;max-width:calc(100vw - 2rem);font-family:'Nunito',system-ui,sans-serif}
+.demo b{font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;opacity:.9;padding-right:1.6rem}
+.demo .rr{display:flex;gap:.35rem;flex-wrap:wrap}
+.demo .rr button{border:1.5px solid rgba(255,255,255,.4);background:none;color:#fff;border-radius:999px;padding:.3rem .9rem;font:800 .85rem 'Nunito',system-ui,sans-serif;cursor:pointer}
+.demo .rr button:hover{background:rgba(255,255,255,.18)}.demo .rr button[aria-pressed="true"]{background:#fff;color:#101B3B}
+.demo small{opacity:.8;font-weight:600}.demo small a{text-decoration:underline}
+.demo .x{position:absolute;right:.5rem;top:.5rem;border:0;background:none;color:#fff;padding:.2rem;cursor:pointer}
+.demo.mini{padding:.5rem;border-radius:50%}.demo-open{border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}.demo-open .i{width:1.4rem;height:1.4rem}
+@media(max-width:560px){.demo{left:.5rem;right:.5rem;bottom:.5rem}.demo.mini{right:auto}}
+/* aviso */
+.gtoast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 20px;background:#101B3B;color:#fff;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .51s var(--suave),translate .51s var(--suave);z-index:70;max-width:92vw;text-align:center;font-family:'Nunito',system-ui,sans-serif}
+.gtoast.show{opacity:1;translate:-50% 0}
+/* diálogos */
+.rcdlg{border:0;border-radius:24px;padding:1.6rem;width:min(520px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.4);color:#101B3B;font-family:'Nunito',system-ui,sans-serif}
+.rcdlg::backdrop{background:rgba(16,27,59,.6);backdrop-filter:blur(4px)}
+.rcdlg h3{font:900 1.4rem 'Nunito',sans-serif;margin-bottom:.6rem;display:flex;gap:.5rem;align-items:center}.rcdlg h3 .i{color:#FF7A1A}
+.rcdlg p{color:#5B6478;font-weight:600;margin-bottom:1rem}
+.rcrow{display:flex;gap:.6rem;flex-wrap:wrap}
+.rcdlg .btn.ghost{background:#fff;border-color:#E3D79B;color:#101B3B}
+
+/* janela de login embutida */
+.rcdlg.auth{width:min(560px,94vw);max-height:92vh;overflow:auto;position:relative}
+.rcx{position:absolute;right:.8rem;top:.8rem;border:0;background:#F6F1DC;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:#101B3B}
+.rcf{display:grid;gap:.8rem}.rcf label{display:grid;gap:.3rem;font-weight:800;font-size:.9rem}
+.rcf input,.rcf select{font:inherit;font-weight:600;padding:.7rem 1rem;border:1.5px solid #E7D9A0;border-radius:16px;width:100%;background:#fff;color:#101B3B}
+.rcf input:focus{outline:none;border-color:#FFC107;box-shadow:0 0 0 4px rgba(255,193,7,.35)}.rcf [aria-invalid="true"]{border-color:#E8222B;background:#FFF2F2}
+.rcf[hidden],.rcdlg [hidden]{display:none}
+.rcerr{color:#E8222B;font-weight:700;font-size:.85rem;min-height:1.1em;display:block}
+.rcpw{position:relative;display:block}.rcpw input{padding-right:2.8rem}.rcpw button{position:absolute;right:.5rem;top:50%;translate:0 -50%;border:0;background:none;padding:.3rem;cursor:pointer;color:#5B6478}
+.rcsub{text-align:center;font-weight:700;color:#5B6478;margin:0}.linkbtn{border:0;background:none;font:inherit;font-weight:900;color:#101B3B;text-decoration:underline;cursor:pointer;padding:0}
+.rcdemo{margin-top:1rem;background:#FFFBEA;border-radius:14px;padding:.7rem .9rem;font-weight:700;font-size:.85rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.rcdemo button{border:1.5px solid #E3D79B;background:#fff;border-radius:999px;padding:.2rem .8rem;font:800 .82rem 'Nunito',sans-serif;cursor:pointer;color:#101B3B}
+.rc2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.rccheck{display:flex;gap:.6rem;font-weight:700;font-size:.9rem;align-items:flex-start}.rccheck input{width:1.1rem;height:1.1rem;margin-top:.15rem;accent-color:#101B3B;flex:none}
+.rcnote{background:#FFF0B3;border-radius:14px;padding:.8rem 1rem;font-weight:700;margin:0}
+.rcdlg .btn{justify-content:center}.rcdlg .btn.ghost{background:#fff}
+@media(max-width:560px){.rc2{grid-template-columns:1fr}}
+
+dialog.rcdlg{margin:auto}
+
+

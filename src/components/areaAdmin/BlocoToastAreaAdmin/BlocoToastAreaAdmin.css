@@ -1,0 +1,9 @@
+:root{
+  --bloco-toast-area-text-color-1:#fff;
+}
+/* O QUE FAZ: estilos do componente BlocoToastAreaAdmin — Bloco de conteúdo da página */
+/* ============================================================
+   ESTRUTURA — BlocoToastAreaAdmin
+   ============================================================ */
+.pagina-area-admin #toast{position:fixed;left:50%;bottom:1.4rem;translate:-50% 30px;background:var(--brand-dark);color:var(--bloco-toast-area-text-color-1);border-left:6px solid var(--brand-primary);padding:.7rem 1.3rem;border-radius:99px;font-weight:800;opacity:0;transition:.51s var(--suave);z-index:50;pointer-events:none}
+.pagina-area-admin #toast.on{opacity:1;translate:-50% 0}
