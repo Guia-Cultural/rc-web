@@ -44,6 +44,11 @@ function adaptPlace(apiPlace) {
         name: img.originalName || apiPlace.name,
         cover: Boolean(img.cover),
         uploaded: true,
+        // Fotos importadas de acervos abertos trazem autoria e licença (atribuição obrigatória)
+        author: img.author || "",
+        license: img.license || "",
+        licenseUrl: img.licenseUrl || "",
+        sourceUrl: img.sourceUrl || "",
       }))
     : [];
 

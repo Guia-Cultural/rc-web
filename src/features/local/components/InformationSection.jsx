@@ -130,12 +130,37 @@ export default function InformationSection({ place }) {
                   </span>
                 </div>
               )}
+              {place.postalCode && (
+                <div>
+                  <span className="ib"><LegacyIcon name="pin" /></span>
+                  <span>
+                    <dt>CEP</dt>
+                    <dd>{place.postalCode}</dd>
+                  </span>
+                </div>
+              )}
               {place.contact && (
                 <div>
                   <span className="ib"><LegacyIcon name="phone" /></span>
                   <span>
                     <dt>Contato</dt>
                     <dd>{place.contact}</dd>
+                  </span>
+                </div>
+              )}
+              {place.origin === "IMPORTADO" && (
+                <div data-data-source>
+                  <span className="ib"><LegacyIcon name="globe" /></span>
+                  <span>
+                    <dt>Fonte dos dados</dt>
+                    <dd>
+                      {place.attribution || "Dados abertos"}
+                      {place.sourceUrl ? (
+                        <>
+                          {" "}(<a href={place.sourceUrl} target="_blank" rel="noopener noreferrer">ver registro</a>)
+                        </>
+                      ) : null}
+                    </dd>
                   </span>
                 </div>
               )}
