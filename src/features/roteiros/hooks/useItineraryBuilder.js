@@ -211,6 +211,8 @@ export default function useItineraryBuilder() {
           endDate: trip.endDate,
           days: Math.max(1, Math.min(30, daysCount)),
           categoryIds: Array.isArray(trip.preferences) ? trip.preferences.map((p) => p.catId) : [],
+          // Recarrega os locais escolhidos a partir das paradas salvas (contador e "Editar escolhas")
+          attractions: Array.isArray(items) ? [...new Set(items.map((item) => item.locId))] : [],
           costs: {
             ...prev.costs,
             lodging: Number(trip.budget || 0),
