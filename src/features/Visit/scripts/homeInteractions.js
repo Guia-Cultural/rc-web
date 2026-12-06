@@ -1,5 +1,6 @@
 import { HOME_IMAGES as IMG } from "../data/homeData.js";
 import { resolveAssetUrl } from "../../../services/apiClient";
+import { fetchAddressByCep } from "../../../utils/viacep";
 
 const CATEGORY_VISUALS = [
   { key: "Praias", color: "#7BE0F2", icon: "wave", title: "Paraísos Tropicais", sub: "Sol, mar e paisagens inesquecíveis.", img: "card-praias", dark: "#00B8D9", contrast: "#0891B2", accent: "#00B8D9" },
@@ -650,6 +651,18 @@ export function initializeHomeInteractions({
   if (user) {
     if ($("#pn")) $("#pn").value = user.name || "";
     if ($("#pe")) $("#pe").value = user.email || "";
+    // Busca com base no perfil: sugere a cidade do CEP cadastrado como destino (o usuário pode trocar).
+    const plocEl = $("#ploc");
+    if (plocEl && !plocEl.value && user.cep) {
+      fetchAddressByCep(user.cep)
+        .then((addr) => {
+          if (addr.city && !plocEl.value) {
+            plocEl.value = addr.city;
+            plocEl.dataset.fromProfile = "true";
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   const pf = $("#pf");
