@@ -362,7 +362,7 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   );
 }
 
-function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage, onSetCover }) {
+function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage, onSetCover, onDeletePlace }) {
   const existingImages = place.uploadedImages || [];
   const [form, setForm] = useState({
     name: place.name || "",
@@ -539,6 +539,21 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
           <button className="btn ghost" type="button" onClick={onClose}>
             Cancelar
           </button>
+          {onDeletePlace && (
+            <button
+              className="btn line"
+              type="button"
+              disabled={busy}
+              style={{ color: "#b91c1c", borderColor: "#b91c1c" }}
+              onClick={() => {
+                if (window.confirm(`Excluir "${place.name}"? Favoritos, avaliações e paradas de roteiro deste local também serão removidos.`)) {
+                  onDeletePlace();
+                }
+              }}
+            >
+              Excluir local
+            </button>
+          )}
           <button className="btn" type="submit" disabled={busy}>
             {busy ? "Salvando..." : "Salvar alterações"}
           </button>
@@ -682,6 +697,7 @@ export default function LocalDialogs({
   onCreatePlace,
   onUpdatePlace,
   onDeleteImage,
+  onDeletePlace,
   onSetCover,
   onReport,
 }) {
@@ -701,6 +717,7 @@ export default function LocalDialogs({
         onUpdate={onUpdatePlace}
         onDeleteImage={onDeleteImage}
         onSetCover={onSetCover}
+        onDeletePlace={onDeletePlace}
       />
     );
   }

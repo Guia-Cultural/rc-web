@@ -371,6 +371,18 @@ export default function useLocalPage() {
     await loadCatalogAndPlace();
   };
 
+  // Exclusão autorizada: o backend só aceita o dono do local ou um ADMIN (403 para os demais).
+  const deletePlace = async () => {
+    if (!place?.id) return;
+    try {
+      await placesService.remove(place.id);
+      setModal(null);
+      navigate("/explorar");
+    } catch (err) {
+      showToast(err.message || "Não foi possível excluir o local.");
+    }
+  };
+
   const deletePlaceImage = async (imageId) => {
     if (!place?.id) return;
     try {
@@ -429,6 +441,7 @@ export default function useLocalPage() {
     createPlace,
     updatePlace,
     deletePlaceImage,
+    deletePlace,
     setPlaceCover,
     updatePlaceStatus,
     modal,

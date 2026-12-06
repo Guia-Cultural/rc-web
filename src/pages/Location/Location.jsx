@@ -176,6 +176,7 @@ export default function Location() {
           onCreatePlace={page.createPlace}
           onUpdatePlace={page.updatePlace}
           onDeleteImage={page.deletePlaceImage}
+          onDeletePlace={page.deletePlace}
           onSetCover={page.setPlaceCover}
           onReport={page.reportPlace}
         />
