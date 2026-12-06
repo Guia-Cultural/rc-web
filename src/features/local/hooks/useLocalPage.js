@@ -355,9 +355,25 @@ export default function useLocalPage() {
 
   const deletePlaceImage = async (imageId) => {
     if (!place?.id) return;
-    await placesService.deleteImage(place.id, imageId);
-    showToast("Imagem removida.");
-    await loadCatalogAndPlace();
+    try {
+      await placesService.deleteImage(place.id, imageId);
+      showToast("Imagem removida.");
+      await loadCatalogAndPlace();
+    } catch (err) {
+      // O backend bloqueia a exclusão da última foto do local
+      showToast(err.message || "Não foi possível remover a imagem.");
+    }
+  };
+
+  const setPlaceCover = async (imageId) => {
+    if (!place?.id) return;
+    try {
+      await placesService.setCoverImage(place.id, imageId);
+      showToast("Capa do local atualizada.");
+      await loadCatalogAndPlace();
+    } catch (err) {
+      showToast(err.message || "Não foi possível definir a capa.");
+    }
   };
 
   const updatePlaceStatus = async (status, rejectionReason = "") => {
@@ -393,6 +409,7 @@ export default function useLocalPage() {
     createPlace,
     updatePlace,
     deletePlaceImage,
+    setPlaceCover,
     updatePlaceStatus,
     modal,
     setModal,

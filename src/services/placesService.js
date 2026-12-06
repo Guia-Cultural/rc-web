@@ -53,6 +53,12 @@ export const placesService = {
       body: formData,
     });
   },
+  // Define qual foto já enviada é a capa canônica do local
+  setCoverImage(placeId, imageId) {
+    return apiRequest(`/places/${placeId}/images/${imageId}/cover`, {
+      method: "PATCH",
+    });
+  },
   deleteImage(placeId, imageId) {
     return apiRequest(`/places/${placeId}/images/${imageId}`, {
       method: "DELETE",

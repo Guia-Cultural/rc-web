@@ -195,3 +195,23 @@ test("brazilMapData resolves UF regions, divider SVG masks, and budget presets",
   assert.match(buildDividerMaskUrl("peaks"), /^url\("data:image\/svg\+xml,/);
   assert.deepEqual(BUDGET_PRESETS["Econômico"], [80, 60, 30, 20]);
 });
+
+test("validatePlacePhotos enforces 1 to 5 photos, allowed types and 5MB limit", async () => {
+  const { validatePlacePhotos, orderWithCover, MAX_PLACE_PHOTOS } = await import("../src/utils/placePhotos.js");
+  const foto = (name = "a.jpg", type = "image/jpeg", size = 1000) => ({ name, type, size });
+  const fotos = (n) => Array.from({ length: n }, (_, i) => foto(`f${i}.jpg`));
+
+  assert.equal(MAX_PLACE_PHOTOS, 5);
+  assert.match(validatePlacePhotos([], 0), /pelo menos 1 foto/);
+  assert.equal(validatePlacePhotos(fotos(1), 0), "");
+  assert.equal(validatePlacePhotos(fotos(5), 0), "");
+  assert.match(validatePlacePhotos(fotos(6), 0), /no máximo 5 fotos/);
+  assert.match(validatePlacePhotos(fotos(3), 3), /já tem 3; envie no máximo 2/);
+  assert.equal(validatePlacePhotos([], 2), "", "edição sem fotos novas mantém as existentes");
+  assert.match(validatePlacePhotos([foto("doc.pdf", "application/pdf")], 0), /JPG, PNG ou WEBP/);
+  assert.match(validatePlacePhotos([foto("big.png", "image/png", 6 * 1024 * 1024)], 0), /mais de 5 MB/);
+
+  const ordered = orderWithCover(["a", "b", "c"], 2);
+  assert.deepEqual(ordered, ["c", "a", "b"], "a capa escolhida vai para a primeira posição");
+  assert.deepEqual(orderWithCover(["a", "b"], 0), ["a", "b"]);
+});

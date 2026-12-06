@@ -227,6 +227,7 @@ export default function Location() {
           onCreatePlace={page.createPlace}
           onUpdatePlace={page.updatePlace}
           onDeleteImage={page.deletePlaceImage}
+          onSetCover={page.setPlaceCover}
         />
         <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
           {page.toast}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 
-function FilePreview({ file, onRemove, disabled, buttonClassName }) {
+/* Prévia de uma foto selecionada (antes do envio), com remover e, opcionalmente, "definir como capa". */
+function FilePreview({ file, isCover, onRemove, onSetCover, disabled, buttonClassName }) {
   const imageRef = useRef(null);
 
   useEffect(() => {
@@ -14,8 +15,28 @@ function FilePreview({ file, onRemove, disabled, buttonClassName }) {
       <img
         ref={imageRef}
         alt={`Prévia de ${file.name}`}
-        style={{ width: 110, height: 75, objectFit: "cover", borderRadius: 8 }}
+        style={{
+          width: 110,
+          height: 75,
+          objectFit: "cover",
+          borderRadius: 8,
+          outline: isCover ? "3px solid #f5b800" : "none",
+        }}
       />
+      {onSetCover &&
+        (isCover ? (
+          <small style={{ fontWeight: 700, textAlign: "center" }}>★ Capa</small>
+        ) : (
+          <button
+            type="button"
+            className={buttonClassName}
+            disabled={disabled}
+            aria-label={`Definir ${file.name} como capa`}
+            onClick={onSetCover}
+          >
+            Definir capa
+          </button>
+        ))}
       <button
         type="button"
         className={buttonClassName}
@@ -29,7 +50,18 @@ function FilePreview({ file, onRemove, disabled, buttonClassName }) {
   );
 }
 
-export default function ImageFilePreviews({ files, onRemove, disabled = false, buttonClassName = "btn ghost xs" }) {
+/**
+ * Lista de prévias. `coverIndex` e `onSetCover` são opcionais: quando informados,
+ * o usuário escolhe qual foto será a capa do local.
+ */
+export default function ImageFilePreviews({
+  files,
+  onRemove,
+  coverIndex = null,
+  onSetCover = null,
+  disabled = false,
+  buttonClassName = "btn ghost xs",
+}) {
   if (!files.length) return null;
   return (
     <div aria-label="Prévia das imagens selecionadas" style={{ display: "flex", flexWrap: "wrap", gap: 10, margin: "8px 0" }}>
@@ -37,7 +69,9 @@ export default function ImageFilePreviews({ files, onRemove, disabled = false, b
         <FilePreview
           key={`${file.name}-${index}`}
           file={file}
+          isCover={onSetCover ? index === coverIndex : false}
           onRemove={() => onRemove(index)}
+          onSetCover={onSetCover ? () => onSetCover(index) : null}
           disabled={disabled}
           buttonClassName={buttonClassName}
         />

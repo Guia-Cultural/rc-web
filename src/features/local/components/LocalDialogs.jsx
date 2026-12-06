@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import ImageFilePreviews from "../../../components/common/ImageFilePreviews";
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import { fetchAddressByCep } from "../../../utils/viacep";
+import {
+  MAX_PLACE_PHOTOS,
+  PHOTO_ACCEPT,
+  mergePhotoSelection,
+  orderWithCover,
+  validatePlacePhotos,
+} from "../../../utils/placePhotos";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
   const dialogRef = useRef(null);
@@ -64,6 +71,7 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
     contact: "",
   });
   const [files, setFiles] = useState([]);
+  const [coverIndex, setCoverIndex] = useState(0);
   const [cep, setCep] = useState("");
   const [cepBusy, setCepBusy] = useState(false);
   const [createdPlaceId, setCreatedPlaceId] = useState(null);
@@ -110,6 +118,12 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    // Regra: todo local precisa de 1 a 5 fotos (validada também no backend)
+    const photoError = validatePlacePhotos(files, 0);
+    if (photoError) {
+      setError(photoError);
+      return;
+    }
     setBusy(true);
     try {
       await onCreate(
@@ -120,7 +134,7 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
           latitude: form.latitude !== "" ? Number(form.latitude) : null,
           longitude: form.longitude !== "" ? Number(form.longitude) : null,
         },
-        files,
+        orderWithCover(files, coverIndex),
         createdPlaceId
       );
     } catch (err) {
@@ -276,20 +290,31 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             />
           </label>
 
-          <h4>3. Imagens (JPG, PNG ou WEBP)</h4>
+          <h4>3. Fotos (obrigatório: 1 a {MAX_PLACE_PHOTOS} — JPG, PNG ou WEBP até 5 MB)</h4>
           <label className="full">
-            Fotos do local
+            Fotos do local ({files.length}/{MAX_PLACE_PHOTOS})
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_ACCEPT}
               multiple
-              onChange={(e) => setFiles(Array.from(e.target.files || []))}
+              disabled={busy || files.length >= MAX_PLACE_PHOTOS}
+              onChange={(e) => {
+                // Copia a seleção antes de limpar o input (o FileList é esvaziado ao zerar o value)
+                const picked = Array.from(e.target.files || []);
+                setFiles((current) => mergePhotoSelection(current, picked));
+                e.target.value = "";
+              }}
             />
           </label>
           <div className="full">
             <ImageFilePreviews
               files={files}
-              onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))}
+              coverIndex={coverIndex}
+              onSetCover={setCoverIndex}
+              onRemove={(index) => {
+                setFiles((current) => current.filter((_, i) => i !== index));
+                setCoverIndex((current) => (index < current ? current - 1 : index === current ? 0 : current));
+              }}
               disabled={busy}
             />
           </div>
@@ -336,7 +361,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   );
 }
 
-function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage }) {
+function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage, onSetCover }) {
+  const existingImages = place.uploadedImages || [];
   const [form, setForm] = useState({
     name: place.name || "",
     description: place.description || "",
@@ -361,6 +387,12 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    // Considera as fotos já enviadas: o total precisa ficar entre 1 e 5
+    const photoError = validatePlacePhotos(newFiles, existingImages.length);
+    if (photoError) {
+      setError(photoError);
+      return;
+    }
     setBusy(true);
     try {
       await onUpdate(
@@ -439,12 +471,17 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
             />
           </label>
           <label className="full">
-            Adicionar novas imagens (JPG, PNG, WEBP)
+            Adicionar novas fotos ({existingImages.length + newFiles.length}/{MAX_PLACE_PHOTOS} — JPG, PNG ou WEBP até 5 MB)
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_ACCEPT}
               multiple
-              onChange={(e) => setNewFiles(Array.from(e.target.files || []))}
+              disabled={busy || existingImages.length + newFiles.length >= MAX_PLACE_PHOTOS}
+              onChange={(e) => {
+                const picked = Array.from(e.target.files || []);
+                setNewFiles((current) => mergePhotoSelection(current, picked));
+                e.target.value = "";
+              }}
             />
           </label>
         </div>
@@ -454,20 +491,36 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
           disabled={busy}
         />
 
-        {place.uploadedImages?.length > 0 && (
+        {existingImages.length > 0 && (
           <div style={{ marginTop: 12 }}>
-            <h4>Imagens enviadas</h4>
+            <h4>Fotos enviadas</h4>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
-              {place.uploadedImages.map((img) => (
+              {existingImages.map((img) => (
                 <div key={img.id} style={{ display: "flex", flexDirection: "column", gap: 4, width: 110 }}>
                   <img
                     src={img.url}
                     alt={img.name}
-                    style={{ width: 110, height: 75, objectFit: "cover", borderRadius: 8 }}
+                    style={{
+                      width: 110,
+                      height: 75,
+                      objectFit: "cover",
+                      borderRadius: 8,
+                      outline: img.cover ? "3px solid #f5b800" : "none",
+                    }}
                   />
+                  {img.cover ? (
+                    <small style={{ fontWeight: 700, textAlign: "center" }}>★ Capa</small>
+                  ) : (
+                    <button type="button" className="btn ghost xs" disabled={busy} onClick={() => onSetCover(img.id)}>
+                      Definir capa
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn ghost xs"
+                    // A última foto não pode ser removida: envie outra antes
+                    disabled={busy || existingImages.length <= 1}
+                    title={existingImages.length <= 1 ? "O local precisa manter pelo menos 1 foto." : undefined}
                     onClick={() => onDeleteImage(img.id)}
                   >
                     Remover
@@ -475,6 +528,9 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
                 </div>
               ))}
             </div>
+            {existingImages.length <= 1 && (
+              <p style={{ fontSize: 13, marginTop: 6 }}>O local precisa manter pelo menos 1 foto. Envie outra antes de remover esta.</p>
+            )}
           </div>
         )}
 
@@ -569,6 +625,7 @@ export default function LocalDialogs({
   onCreatePlace,
   onUpdatePlace,
   onDeleteImage,
+  onSetCover,
 }) {
   if (!modal) return null;
   if (modal === "place") {
@@ -582,6 +639,7 @@ export default function LocalDialogs({
         onClose={onClose}
         onUpdate={onUpdatePlace}
         onDeleteImage={onDeleteImage}
+        onSetCover={onSetCover}
       />
     );
   }

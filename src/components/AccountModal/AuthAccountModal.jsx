@@ -7,6 +7,13 @@ import { favoritesService } from "../../services/favoritesService";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
 import { fetchAddressByCep } from "../../utils/viacep";
+import {
+  MAX_PLACE_PHOTOS,
+  PHOTO_ACCEPT,
+  mergePhotoSelection,
+  orderWithCover,
+  validatePlacePhotos,
+} from "../../utils/placePhotos";
 import ImageFilePreviews from "../common/ImageFilePreviews";
 import "./AuthAccountModal.css";
 
@@ -165,6 +172,7 @@ function AuthAccountModalContent({
     contact: "",
   });
   const [placeFiles, setPlaceFiles] = useState([]);
+  const [placeCoverIndex, setPlaceCoverIndex] = useState(0);
 
   // Contact form (demonstrativo sem endpoint backend)
   const [contactSent, setContactSent] = useState(false);
@@ -286,6 +294,12 @@ function AuthAccountModalContent({
     e.preventDefault();
     setError("");
     setSuccess("");
+    // Regra: todo local precisa de 1 a 5 fotos (validada também no backend)
+    const photoError = validatePlacePhotos(placeFiles, 0);
+    if (photoError) {
+      setError(photoError);
+      return;
+    }
     setBusy(true);
     try {
       let placeId = pendingPlaceId;
@@ -306,7 +320,7 @@ function AuthAccountModalContent({
 
       if (placeFiles.length > 0 && placeId) {
         try {
-          await placesService.uploadImages(placeId, placeFiles, true);
+          await placesService.uploadImages(placeId, orderWithCover(placeFiles, placeCoverIndex), true);
         } catch (uploadErr) {
           const updatedList = await placesService.getMyPlaces().catch(() => []);
           if (Array.isArray(updatedList)) {
@@ -325,6 +339,7 @@ function AuthAccountModalContent({
       setShowPlaceForm(false);
       setPlaceCep("");
       setPlaceFiles([]);
+      setPlaceCoverIndex(0);
       setNewPlace((prev) => ({
         ...prev,
         name: "",
@@ -943,19 +958,29 @@ function AuthAccountModalContent({
                       />
                     </label>
                     <label className="rc-modal__field">
-                      Imagens do local (JPG, PNG ou WEBP — máx. 5MB cada)
+                      Fotos do local — obrigatório de 1 a {MAX_PLACE_PHOTOS} ({placeFiles.length}/{MAX_PLACE_PHOTOS}; JPG, PNG ou WEBP, máx. 5MB cada)
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp"
+                        accept={PHOTO_ACCEPT}
                         multiple
-                        onChange={(e) => setPlaceFiles(Array.from(e.target.files || []))}
+                        disabled={busy || placeFiles.length >= MAX_PLACE_PHOTOS}
+                        onChange={(e) => {
+                          const picked = Array.from(e.target.files || []);
+                          setPlaceFiles((prev) => mergePhotoSelection(prev, picked));
+                          e.target.value = "";
+                        }}
                       />
                     </label>
                     <ImageFilePreviews
                       files={placeFiles}
                       disabled={busy}
+                      coverIndex={placeCoverIndex}
+                      onSetCover={setPlaceCoverIndex}
                       buttonClassName="rc-modal__btn rc-modal__btn--ghost rc-modal__btn--sm"
-                      onRemove={(index) => setPlaceFiles((prev) => prev.filter((_, i) => i !== index))}
+                      onRemove={(index) => {
+                        setPlaceFiles((prev) => prev.filter((_, i) => i !== index));
+                        setPlaceCoverIndex((current) => (index < current ? current - 1 : index === current ? 0 : current));
+                      }}
                     />
                     <div>
                       <button type="submit" className="rc-modal__btn" disabled={busy}>
