@@ -267,6 +267,7 @@ export default function Roteiros() {
                 submitting={builder.submitting}
                 isAuthenticated={isAuthenticated}
                 onGenerate={builder.generate}
+                editingTripId={builder.activeTrip?.id || null}
                 onReset={() => {
                   builder.reset();
                   setThemeKey("neutro");

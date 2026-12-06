@@ -104,6 +104,7 @@ export function GenerateStep({
   isAuthenticated,
   onGenerate,
   onReset,
+  editingTripId = null,
   hidden = false,
 }) {
   const summaryRows = [
@@ -150,9 +151,11 @@ export function GenerateStep({
               <LegacyIcon name="sparkles" />
               {submitting
                 ? "Gerando roteiro..."
-                : isAuthenticated
-                  ? "Gerar e salvar roteiro"
-                  : "Gerar prévia do roteiro"}
+                : !isAuthenticated
+                  ? "Gerar prévia do roteiro"
+                  : editingTripId
+                    ? `Atualizar roteiro #${editingTripId}`
+                    : "Gerar e salvar roteiro"}
             </button>
             <button className="btn ghost" type="button" onClick={onReset} disabled={submitting}>
               Recomeçar

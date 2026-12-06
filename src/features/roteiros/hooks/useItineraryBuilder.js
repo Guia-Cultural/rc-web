@@ -468,28 +468,33 @@ export default function useItineraryBuilder() {
         return;
       }
 
-      // Usuário autenticado: cria viagem + preferências + gera itinerário persistido no MySQL
-      const createdTrip = await tripsService.create(buildTripPayload(form, costs, budgetAmount));
+      // Usuário autenticado: cria (ou, ao editar uma viagem salva, atualiza) a viagem e gera o itinerário no MySQL
+      const payload = buildTripPayload(form, costs, budgetAmount);
+      const editing = Boolean(activeTrip?.id);
+      const savedTrip = editing
+        ? await tripsService.update(activeTrip.id, payload)
+        : await tripsService.create(payload);
+      const generateOptions = {
+        placeIds: form.attractions.length ? form.attractions : null,
+        maxPerDay: form.pace === "Intenso" ? 4 : form.pace === "Tranquilo" ? 2 : 3,
+      };
 
       let items = [];
       try {
-        items = await itinerariesService.generateForTrip(createdTrip.id, {
-          placeIds: form.attractions.length ? form.attractions : null,
-          maxPerDay: form.pace === "Intenso" ? 4 : form.pace === "Tranquilo" ? 2 : 3,
-        });
+        items = await itinerariesService.generateForTrip(savedTrip.id, generateOptions);
       } catch (genErr) {
-        // Evita viagem órfã sem roteiro caso nenhum local aprovado corresponda ao destino
-        await tripsService.remove(createdTrip.id).catch(() => {});
+        // Evita viagem nova órfã sem roteiro; uma viagem já existente (edição) é mantida
+        if (!editing) await tripsService.remove(savedTrip.id).catch(() => {});
         throw genErr;
       }
 
-      setActiveTrip(createdTrip);
-      setPersistedDays(groupDaysFromItems(Array.isArray(items) ? items : [], createdTrip.startDate, daysCount));
+      setActiveTrip(savedTrip);
+      setPersistedDays(groupDaysFromItems(Array.isArray(items) ? items : [], savedTrip.startDate, daysCount));
       setIsPreviewMode(false);
-      setRecommendationInfo(`Viagem #${createdTrip.id} e roteiro salvos no banco de dados.`);
+      setRecommendationInfo(`Viagem #${savedTrip.id} e roteiro ${editing ? "atualizados" : "salvos"} no banco de dados.`);
       setGenerated(true);
       setActiveDay(0);
-      showToast("Viagem e roteiro salvos com sucesso!");
+      showToast(editing ? "Viagem e roteiro atualizados." : "Viagem e roteiro salvos com sucesso!");
       await refreshSavedTrips();
       window.setTimeout(() => document.querySelector("#resultado")?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch (err) {
