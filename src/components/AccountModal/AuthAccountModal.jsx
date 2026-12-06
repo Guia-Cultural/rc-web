@@ -4,6 +4,9 @@ import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
 import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
+import { feedbacksService } from "../../services/feedbacksService";
+import { reportsService } from "../../services/reportsService";
+import { buildActivityTimeline, formatActivityDate } from "./accountActivity";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
 import { fetchAddressByCep } from "../../utils/viacep";
@@ -146,6 +149,10 @@ function AuthAccountModalContent({
   }));
   const [favorites, setFavorites] = useState([]);
   const [trips, setTrips] = useState([]);
+  const [myFeedbacks, setMyFeedbacks] = useState([]);
+  const [activity, setActivity] = useState([]);
+  const [editingFeedbackId, setEditingFeedbackId] = useState(null);
+  const [feedbackDraft, setFeedbackDraft] = useState({ assessment: 5, commentary: "" });
   const [myPlaces, setMyPlaces] = useState([]);
   const [categories, setCategories] = useState([]);
   const [accountLoading, setAccountLoading] = useState(false);
@@ -194,6 +201,27 @@ function AuthAccountModalContent({
         } else if (tab === "viagens") {
           const data = await tripsService.getMyTrips();
           if (active) setTrips(Array.isArray(data) ? data : []);
+        } else if (tab === "avaliacoes") {
+          const data = await feedbacksService.getMine();
+          if (active) setMyFeedbacks(Array.isArray(data) ? data : []);
+        } else if (tab === "atividades") {
+          const asList = (value) => (Array.isArray(value) ? value : []);
+          const [tripsData, favData, fbData, repData] = await Promise.all([
+            tripsService.getMyTrips().catch(() => []),
+            favoritesService.getMyFavorites().catch(() => []),
+            feedbacksService.getMine().catch(() => []),
+            reportsService.getMine().catch(() => []),
+          ]);
+          if (active) {
+            setActivity(
+              buildActivityTimeline({
+                trips: asList(tripsData),
+                favorites: asList(favData),
+                feedbacks: asList(fbData),
+                reports: asList(repData),
+              })
+            );
+          }
         } else if (tab === "locais" && (user.role === "NATIVO" || user.role === "ADMIN")) {
           const [placesData, catsData] = await Promise.all([
             placesService.getMyPlaces(),
@@ -276,6 +304,49 @@ function AuthAccountModalContent({
     try {
       await favoritesService.removeByPlace(locId);
       setFavorites((prev) => prev.filter((item) => item.locId !== locId));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const startEditFeedback = (fb) => {
+    setEditingFeedbackId(fb.id);
+    setFeedbackDraft({ assessment: Number(fb.assessment), commentary: fb.commentary || "" });
+    setError("");
+    setSuccess("");
+  };
+
+  const handleSaveFeedback = async (e, fb) => {
+    e.preventDefault();
+    const assessment = Number(feedbackDraft.assessment);
+    if (!(assessment >= 0 && assessment <= 5)) {
+      setError("A nota deve ficar entre 0 e 5.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await feedbacksService.update(fb.id, {
+        locId: fb.locId,
+        assessment,
+        commentary: feedbackDraft.commentary.trim(),
+      });
+      setMyFeedbacks((prev) => prev.map((item) => (item.id === fb.id ? { ...item, ...updated } : item)));
+      setEditingFeedbackId(null);
+      setSuccess("Avaliação atualizada.");
+    } catch (err) {
+      setError(err.message || "Não foi possível atualizar a avaliação.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteFeedback = async (fbId) => {
+    if (!window.confirm("Excluir esta avaliação?")) return;
+    try {
+      await feedbacksService.remove(fbId);
+      setMyFeedbacks((prev) => prev.filter((item) => item.id !== fbId));
+      setSuccess("Avaliação excluída.");
     } catch (err) {
       setError(err.message);
     }
@@ -630,6 +701,20 @@ function AuthAccountModalContent({
               >
                 Minhas viagens
               </button>
+              <button
+                type="button"
+                className={`rc-account__tab ${tab === "avaliacoes" ? "rc-account__tab--active" : ""}`}
+                onClick={() => setTab("avaliacoes")}
+              >
+                Avaliações
+              </button>
+              <button
+                type="button"
+                className={`rc-account__tab ${tab === "atividades" ? "rc-account__tab--active" : ""}`}
+                onClick={() => setTab("atividades")}
+              >
+                Atividades
+              </button>
               {(user.role === "NATIVO" || user.role === "ADMIN") && (
                 <button
                   type="button"
@@ -767,6 +852,100 @@ function AuthAccountModalContent({
                       >
                         Excluir
                       </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === "avaliacoes" && (
+              <div className="rc-account__list">
+                {accountLoading && <p>Carregando avaliações...</p>}
+                {!accountLoading && myFeedbacks.length === 0 && (
+                  <p className="rc-modal__subtitle">Você ainda não avaliou nenhum local.</p>
+                )}
+                {myFeedbacks.map((fb) => (
+                  <div className="rc-account__card" key={fb.id}>
+                    {editingFeedbackId === fb.id ? (
+                      <form className="rc-modal__form" style={{ flex: 1 }} onSubmit={(e) => handleSaveFeedback(e, fb)}>
+                        <h4>{fb.placeName}</h4>
+                        <label className="rc-modal__field">
+                          Nota (0 a 5)
+                          <input
+                            type="number"
+                            min="0"
+                            max="5"
+                            step="0.5"
+                            value={feedbackDraft.assessment}
+                            onChange={(e) => setFeedbackDraft((d) => ({ ...d, assessment: e.target.value }))}
+                            required
+                          />
+                        </label>
+                        <label className="rc-modal__field">
+                          Comentário
+                          <textarea
+                            maxLength={500}
+                            rows={3}
+                            value={feedbackDraft.commentary}
+                            onChange={(e) => setFeedbackDraft((d) => ({ ...d, commentary: e.target.value }))}
+                          />
+                        </label>
+                        <div className="rc-account__card-actions">
+                          <button type="submit" className="rc-modal__btn rc-modal__btn--sm" disabled={busy}>
+                            Salvar
+                          </button>
+                          <button
+                            type="button"
+                            className="rc-modal__btn rc-modal__btn--secondary rc-modal__btn--sm"
+                            onClick={() => setEditingFeedbackId(null)}
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <div>
+                          <h4>{fb.placeName}</h4>
+                          <p>
+                            Nota {Number(fb.assessment)} • {formatActivityDate(fb.dateCreate)}
+                            {fb.commentary ? ` • ${fb.commentary}` : ""}
+                          </p>
+                        </div>
+                        <div className="rc-account__card-actions">
+                          <button
+                            type="button"
+                            className="rc-modal__btn rc-modal__btn--secondary rc-modal__btn--sm"
+                            onClick={() => startEditFeedback(fb)}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="rc-modal__btn rc-modal__btn--danger rc-modal__btn--sm"
+                            onClick={() => handleDeleteFeedback(fb.id)}
+                          >
+                            Excluir
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {tab === "atividades" && (
+              <div className="rc-account__list">
+                {accountLoading && <p>Carregando atividades...</p>}
+                {!accountLoading && activity.length === 0 && (
+                  <p className="rc-modal__subtitle">Nenhuma atividade registrada ainda.</p>
+                )}
+                {activity.map((item) => (
+                  <div className="rc-account__card" key={item.key} data-activity={item.kind}>
+                    <div>
+                      <h4>{item.text}</h4>
+                      <p>{formatActivityDate(item.date)}</p>
                     </div>
                   </div>
                 ))}

@@ -215,3 +215,16 @@ test("validatePlacePhotos enforces 1 to 5 photos, allowed types and 5MB limit", 
   assert.deepEqual(ordered, ["c", "a", "b"], "a capa escolhida vai para a primeira posição");
   assert.deepEqual(orderWithCover(["a", "b"], 0), ["a", "b"]);
 });
+
+test("buildActivityTimeline ordena as atividades do usuário da mais recente para a mais antiga", async () => {
+  const { buildActivityTimeline } = await import("../src/components/AccountModal/accountActivity.js");
+  const timeline = buildActivityTimeline({
+    trips: [{ id: 1, destination: "Salvador", startDate: "2026-12-10", endDate: "2026-12-12", dateCreate: "2026-12-01T10:00:00" }],
+    favorites: [{ locId: 7, placeName: "MASP", dateCreate: "2026-12-03T09:00:00" }],
+    feedbacks: [{ id: 3, placeName: "Pelourinho", assessment: 4.5, dateCreate: "2026-12-02T08:00:00" }],
+    reports: [{ id: 9, placeName: "MASP", status: "ABERTA", dateCreate: null }],
+  });
+  assert.deepEqual(timeline.map((item) => item.kind), ["favorito", "avaliacao", "viagem", "denuncia"]);
+  assert.equal(timeline[1].text, "Avaliou Pelourinho com nota 4.5");
+  assert.equal(timeline[3].text, "Denunciou MASP (aberta)");
+});
