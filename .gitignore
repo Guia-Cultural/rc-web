@@ -39,3 +39,6 @@ qa-*.png
 /docs/
 /deploy/
 .omc/
+# Fora do repositório: testes automatizados (ainda não estudados pela equipe) e arquivos de agentes de IA
+tests/
+.agents/

@@ -58,8 +58,7 @@ VITE_API_URL=http://localhost:8081
 | `npm run dev` | Inicia o servidor de desenvolvimento Vite (padrão `http://localhost:5173`) |
 | `npm run build` | Gera o build de produção em `dist/` |
 | `npm run preview` | Sobe preview local do build gerado |
-| `npm run lint` | Executa análise estática ESLint em todo o projeto (`src/` e `tests/`) |
-| `npm test` | Executa os testes unitários em `tests/frontend-utils.test.mjs` |
+| `npm run lint` | Executa análise estática ESLint em todo o projeto |
 
 ---
 
