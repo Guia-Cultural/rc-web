@@ -7,6 +7,7 @@ import { stays } from "../data/roteiroData";
 import { GuideIllustration } from "./RoteiroGuideIllustrations";
 import RoteiroScene from "./RoteiroScene";
 import StepHeader from "./StepHeader";
+import { activityAt, buildDaySchedule, groupCountOf, minutesToClock, stayUnits } from "../utils/tripPlanner";
 
 const brl = (value) => `R$ ${Math.round(Number(value || 0)).toLocaleString("pt-BR")}`;
 
@@ -75,6 +76,7 @@ export default function ItineraryResults({
   theme,
   themeKey = "neutro",
   totals,
+  budget,
   itinerary,
   activeTrip,
   activeDay,
@@ -128,6 +130,21 @@ export default function ItineraryResults({
     [form.stayOptionName, stayOptions, stayTypeMeta.name, stayTypeMeta.price]
   );
 
+  // Agenda coerente do dia ativo (refeições, ritmo, visitas e deslocamentos)
+  const daySchedule = useMemo(
+    () => buildDaySchedule({ items: (active.items || []).slice(0, 9), meals: form.meals, pace: form.pace }),
+    [active.items, form.meals, form.pace]
+  );
+  const visitByStop = useMemo(() => {
+    const map = new Map();
+    daySchedule.forEach((ev) => {
+      if (ev.kind === "visit") map.set(ev.stopIndex, ev);
+    });
+    return map;
+  }, [daySchedule]);
+  const dayStart = daySchedule.length ? daySchedule[0].start : 6 * 60;
+  const dayEnd = daySchedule.length ? daySchedule[daySchedule.length - 1].end : 23 * 60;
+
   const totalStopsCount = useMemo(
     () => itinerary.reduce((acc, day) => acc + day.items.length, 0),
     [itinerary]
@@ -143,6 +160,7 @@ export default function ItineraryResults({
         kind: "Hospedagem",
         hours: "Saída do dia",
         timeLabel: "08:30",
+        startMin: 8 * 60 + 30,
         color: "#0F172A",
         isHome: true,
         city: cityTag,
@@ -153,7 +171,8 @@ export default function ItineraryResults({
         name: item.name,
         kind: item.group || "Atração",
         hours: item.hours,
-        timeLabel: String(item.hours || "").split(/[–-]/)[0] || `${9 + idx * 2}:00`,
+        timeLabel: visitByStop.has(idx) ? minutesToClock(visitByStop.get(idx).start) : "",
+        startMin: visitByStop.get(idx)?.start,
         color: theme.accent || "#0B5BFF",
         priceLabel: item.priceLabel,
         description: item.description || "Parada real selecionada no catálogo do Rota Cultural.",
@@ -168,40 +187,55 @@ export default function ItineraryResults({
       const y = Math.round(i % 2 === 0 ? 100 + ((i * 29) % 55) : 250 + ((i * 23) % 55));
       return { ...stop, x, y };
     });
-  }, [active.items, chosenStay.name, form.destination, stayTypeMeta.description, stayTypeMeta.image, theme.accent]);
+  }, [active.items, chosenStay.name, form.destination, stayTypeMeta.description, stayTypeMeta.image, theme.accent, visitByStop]);
 
   const routePathD = useMemo(() => buildCatmullRomPath(mapStops), [mapStops]);
 
+  // Simulação: percorre as paradas e leva o relógio ao horário de chegada de cada uma
   useEffect(() => {
     if (!simPlaying || mapStops.length <= 1) return undefined;
-    const timer = window.setInterval(() => {
-      setSimIndex((prev) => {
-        const next = prev + 1;
-        if (next >= mapStops.length) {
-          setSimPlaying(false);
-          return prev;
-        }
-        setSelectedStopIdx(next);
-        return next;
-      });
+    const timer = window.setTimeout(() => {
+      const next = simIndex + 1;
+      if (next >= mapStops.length) {
+        setSimPlaying(false);
+        return;
+      }
+      setSimIndex(next);
+      setSelectedStopIdx(next);
+      if (mapStops[next].startMin !== undefined) {
+        setClockLive(false);
+        setClockMinutes(mapStops[next].startMin);
+      }
     }, 1400);
-    return () => window.clearInterval(timer);
-  }, [mapStops.length, simPlaying]);
+    return () => window.clearTimeout(timer);
+  }, [mapStops, simIndex, simPlaying]);
 
+  // Cronômetro: avança 15 min por passo entre o início e o fim da agenda do dia
   useEffect(() => {
     if (!clockPlaying) return undefined;
     const timer = window.setInterval(() => {
       setClockMinutes((prev) => {
-        const next = prev + 30;
-        if (next >= 23 * 60) {
+        const next = prev + 15;
+        if (next >= dayEnd) {
           setClockPlaying(false);
-          return 23 * 60;
+          return dayEnd;
         }
         return next;
       });
     }, 450);
     return () => window.clearInterval(timer);
-  }, [clockPlaying]);
+  }, [clockPlaying, dayEnd]);
+
+  const jumpClock = (minutes) => {
+    setClockPlaying(false);
+    setClockLive(false);
+    setClockMinutes(Math.max(0, Math.min(1439, minutes)));
+  };
+  const previousEventStart = () => {
+    const before = daySchedule.filter((ev) => ev.start < clockMinutes);
+    return before.length ? before[before.length - 1].start : dayStart;
+  };
+  const nextEventStart = () => daySchedule.find((ev) => ev.start > clockMinutes)?.start ?? dayEnd;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -280,18 +314,21 @@ export default function ItineraryResults({
     [active.items, theme.accent]
   );
 
-  const currentActivity = clockWindows.find(
-    (w) =>
-      (clockMinutes >= w.startMin && clockMinutes < w.endMin) ||
-      (w.endMin > 1440 && clockMinutes + 1440 >= w.startMin && clockMinutes + 1440 < w.endMin)
-  );
-  const nextActivity = clockWindows
-    .filter((w) => w.startMin > clockMinutes)
-    .sort((a, b) => a.startMin - b.startMin)[0];
+  const clockActivity = activityAt(daySchedule, clockMinutes);
+  const currentActivity = clockActivity.current;
+  const nextActivity = clockActivity.next;
+  const idleLabel = {
+    antes: "O dia ainda não começou",
+    fim: "Programação do dia encerrada",
+    livre: "Tempo livre entre as atividades",
+    vazio: "Nenhuma atividade programada neste dia",
+  }[clockActivity.status];
 
-  const stayEstimated = Number(chosenStay.price || 0) * Math.max(1, form.days);
-  const choicesEstimate = totals.perPerson > 0 ? totals.perPerson : stayEstimated;
-  const budgetDiff = totals.perPerson - choicesEstimate;
+  // Mesma regra do planejador: noites = dias - 1 (mínimo 1) e unidades conforme o tipo e o grupo
+  const stayNights = Math.max(Number(form.days || 1) - 1, 1);
+  const stayUnitCount = stayUnits(stayTypeMeta.id, groupCountOf(form.group));
+  const stayNightsLabel = `${stayNights} ${stayNights === 1 ? "noite" : "noites"} × ${stayUnitCount} ${stayUnitCount === 1 ? "unidade" : "unidades"}`;
+  const stayEstimated = Number(chosenStay.price || 0) * stayNights * stayUnitCount;
 
   const destinationTitle = (form.destination || "Seu destino").split(/–|-|,/)[0].trim();
   const ribbonItems = theme.ribbon || ["Planeje", "Explore", "Viva", "Compartilhe"];
@@ -476,15 +513,17 @@ export default function ItineraryResults({
             <div className="k" style={{ "--i": 3 }}>
               <small>Referência de diárias</small>
               <b>{brl(stayEstimated)}</b>
-              <p>{stayTypeMeta.name} ({form.days} diárias)</p>
+              <p>{stayTypeMeta.name} ({stayNightsLabel})</p>
             </div>
           </div>
           <p className="vd">
             {totals.perPerson <= 0
-              ? "Preencha valores no passo de Orçamento para comparar se as diárias cabem no teto planejado."
-              : budgetDiff >= 0
-                ? "Seu planejamento está equilibrado dentro do orçamento total por pessoa."
-                : "Considere ajustar hospedagem ou passeios pagos para manter o teto desejado."}
+              ? "Escolha hospedagem, refeições, transportes ou atrações pagas para estimar os custos."
+              : `Por pessoa: hospedagem ${brl(form.costs.lodging)} · alimentação ${brl(form.costs.food)} · ingressos ${brl(
+                  form.costs.tickets
+                )} · transporte ${brl(form.costs.transport)}. ${
+                  budget && budget.level !== "none" ? budget.message : ""
+                }`}
           </p>
         </div>
       </section>
@@ -507,7 +546,7 @@ export default function ItineraryResults({
               <small>{stayTypeMeta.description}</small>
               <span className="pr">{brl(chosenStay.price)} por diária</span>
               <small>
-                {form.days} diárias = {brl(stayEstimated)}
+                {stayNightsLabel} = {brl(stayEstimated)}
               </small>
               <div className="acf">
                 <button
@@ -523,7 +562,7 @@ export default function ItineraryResults({
                       chips: stayTypeMeta.benefits,
                       rows: [
                         `Diária estimada: ${brl(chosenStay.price)}`,
-                        `${form.days} diárias: ${brl(stayEstimated)}`,
+                        `${stayNightsLabel}: ${brl(stayEstimated)}`,
                       ],
                     })
                   }
@@ -547,7 +586,7 @@ export default function ItineraryResults({
                   </small>
                   <span className="pr">{brl(alt.price)} por diária</span>
                   <small>
-                    {form.days} diárias = {brl(alt.price * form.days)}
+                    {stayNightsLabel} = {brl(alt.price * stayNights * stayUnitCount)}
                   </small>
                 </article>
               ))}
@@ -596,7 +635,11 @@ export default function ItineraryResults({
                 className="day-item"
                 key={`${item.id || item.locId || item.name}-${index}`}
               >
-                <span className="clock">{item.hours}</span>
+                <span className="clock">
+                  {visitByStop.has(index)
+                    ? `${minutesToClock(visitByStop.get(index).start)}–${minutesToClock(visitByStop.get(index).end)}`
+                    : item.hours}
+                </span>
                 <span className="line" />
                 <div className="it" style={{ flex: 1 }}>
                   <span className="bdg">
@@ -604,7 +647,10 @@ export default function ItineraryResults({
                   </span>
                   <b>{item.name}</b>
                   {item.description ? <small style={{ display: "block", marginBottom: 4 }}>{item.description}</small> : null}
-                  <small>{item.priceLabel}</small>
+                  <small>
+                    {item.priceLabel}
+                    {visitByStop.has(index) && item.hours ? ` · Funcionamento: ${item.hours}` : ""}
+                  </small>
 
                   {editingId === item.id && !isPreviewMode ? (
                     <form
@@ -1032,12 +1078,12 @@ export default function ItineraryResults({
                 {currentActivity ? (
                   <>
                     <b>Em andamento</b>
-                    {currentActivity.name}
+                    {currentActivity.label} ({minutesToClock(currentActivity.start)}–{minutesToClock(currentActivity.end)})
                   </>
                 ) : (
                   <>
                     <b>Livre</b>
-                    Nenhuma atividade programada neste horário
+                    {idleLabel}
                   </>
                 )}
               </div>
@@ -1045,7 +1091,7 @@ export default function ItineraryResults({
                 {nextActivity ? (
                   <>
                     <b>Próxima</b>
-                    {nextActivity.name} começa em {formatStartsIn(nextActivity.startMin - clockMinutes)}
+                    {nextActivity.label} às {minutesToClock(nextActivity.start)} (em {formatStartsIn(nextActivity.start - clockMinutes)})
                   </>
                 ) : (
                   <>
@@ -1070,16 +1116,19 @@ export default function ItineraryResults({
               />
 
               <div className="b24">
-                {clockWindows.map((w) => (
-                  <s
-                    key={w.id}
-                    style={{
-                      left: `${(w.startMin / 14.4).toFixed(2)}%`,
-                      width: `${(Math.min(w.endMin - w.startMin, 1440 - w.startMin) / 14.4).toFixed(2)}%`,
-                      "--c": w.color,
-                    }}
-                  />
-                ))}
+                {daySchedule
+                  .filter((ev) => ev.end > ev.start && ev.kind !== "travel")
+                  .map((ev) => (
+                    <s
+                      key={`${ev.kind}-${ev.start}`}
+                      title={`${minutesToClock(ev.start)} ${ev.label}`}
+                      style={{
+                        left: `${(ev.start / 14.4).toFixed(2)}%`,
+                        width: `${(Math.min(ev.end - ev.start, 1440 - ev.start) / 14.4).toFixed(2)}%`,
+                        "--c": ev.kind === "meal" ? theme.contrast || "#FF6B00" : theme.accent || "#0B5BFF",
+                      }}
+                    />
+                  ))}
                 <em style={{ left: `${(clockMinutes / 14.4).toFixed(2)}%` }} />
               </div>
 
@@ -1108,12 +1157,23 @@ export default function ItineraryResults({
                   className="btn sm ghost"
                   type="button"
                   onClick={() => {
+                    if (!clockPlaying && (clockLive || clockMinutes < dayStart || clockMinutes >= dayEnd)) {
+                      setClockMinutes(dayStart);
+                    }
                     setClockLive(false);
-                    if (!clockPlaying) setClockMinutes(6 * 60);
                     setClockPlaying((v) => !v);
                   }}
                 >
                   {clockPlaying ? "Pausar relógio" : "Reproduzir o dia"}
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(previousEventStart())}>
+                  Voltar
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(nextEventStart())}>
+                  Avançar
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(dayStart)}>
+                  Reiniciar
                 </button>
               </div>
             </div>
