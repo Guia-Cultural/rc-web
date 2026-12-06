@@ -38,3 +38,4 @@ qa-*.png
 /legacy/
 /docs/
 /deploy/
+.omc/
