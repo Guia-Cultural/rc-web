@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import logo from "../../assets/icons/logoHeader.svg";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
 import ButtonAccount from "./ButtonAccount/ButtonAccount";
@@ -39,8 +38,15 @@ export default function Header() {
   return (
     <header className={`header ${legacyRoute ? "header--legacy" : ""} ${scrolled ? "header--scrolled" : ""}`}>
       <div className="header__container">
-        <Link to="/" className="header__logo" onClick={() => setMenuOpen(false)}>
-          <img src={logo} alt="Logo Rota Cultural" className="header__logo-img" />
+        {/* Marca textual V2: "Rota" em Caveat Brush amarelo + "Cultural" em Nunito 900 */}
+        <Link
+          to="/"
+          className="header__logo"
+          aria-label="Rota Cultural, início"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="header__logo-rota">Rota</span>
+          <span className="header__logo-cultural">Cultural</span>
         </Link>
 
         <nav className={`header__nav ${menuOpen ? "header__nav--open" : ""}`}>

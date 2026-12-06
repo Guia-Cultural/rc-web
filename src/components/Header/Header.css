@@ -28,6 +28,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
   transition: box-shadow 0.3s ease, background-color 0.25s ease;
 }
 
@@ -36,31 +37,29 @@
   box-shadow: var(--header-shadow);
 }
 
+/* Barra sempre sólida (como na V2) mesmo nas rotas legadas de Local e Roteiros */
 .header.header--legacy {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
   z-index: 60;
   padding-block: 0;
-  background: transparent;
+  background: var(--header-bg);
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
 }
 
 .header.header--legacy.header--scrolled {
   position: fixed;
-  background: rgba(16, 27, 59, .94);
-  backdrop-filter: blur(8px);
+  background: var(--header-bg);
+  box-shadow: var(--header-shadow);
 }
 
 .header--legacy .header__container {
-  max-width: 1370px;
+  max-width: 1380px;
   min-height: 76px;
 }
 
-.header--legacy .header__logo-img {
-  height: 46px;
-}
-
 .header--legacy .header__nav {
-  gap: 2.8rem;
+  gap: 2.4rem;
 }
 
 /* Esse cara serve para alinhar a logo, o menu e os botões na mesma linha */
@@ -81,13 +80,29 @@
    ========================================================================== */
 
 .header__logo {
-  display: flex;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
 }
 
-.header__logo-img {
-  height: 46px;
-  width: auto;
+.header__logo-rota {
+  font-family: var(--brush, "Caveat Brush", cursive);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--header-txt-color-destaque);
+}
+
+.header__logo-cultural {
+  font-family: var(--body, "Nunito", sans-serif);
+  font-weight: 900;
+  font-size: 1.625rem;
+  line-height: 1;
+  color: var(--header-txt-color);
+  letter-spacing: -0.4px;
 }
 
 
@@ -196,7 +211,25 @@
 
 @media (max-width: 640px) {
   .header {
-    padding: 0.8rem 1rem;
+    padding: 0 1rem;
+  }
+
+  .header__container,
+  .header--legacy .header__container {
+    min-height: 76px;
+    gap: 0.75rem;
+  }
+
+  .header__logo-rota {
+    font-size: 1.7rem;
+  }
+
+  .header__logo-cultural {
+    font-size: 1.38rem;
+  }
+
+  .header__actions {
+    gap: 0.5rem;
   }
 
   .header__actions .btn-register,

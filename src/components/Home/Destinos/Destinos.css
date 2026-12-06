@@ -122,6 +122,10 @@
   display: inline-flex;
   gap: 6px;
   align-items: center;
+  max-width: calc(100% - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--destinos-card-color);
   color: var(--navy);
   border-radius: 999px;
@@ -527,26 +531,65 @@
    RESPONSIVIDADE
 ========================================================================== */
 
-@media (max-width:1000px) {
-  .destinos__categories {
-    grid-template-columns: repeat(2,1fr);
+@media (max-width:1100px) {
+  .destinos__categories,
+  .destinos__categories[data-adaptive="true"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
   }
+  .destinos__category {
+    width: 100%;
+    max-width: 230px;
+    justify-self: center;
+  }
+}
+
+@media (max-width:1000px) {
   .destinos__places-grid {
     grid-template-columns: repeat(2,1fr);
   }
+  .destinos__filters {
+    border-radius: 24px;
+  }
+}
 
-}@media (max-width:640px) {
-  .destinos__categories {
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
+/* No mobile, mantém grade em 2 colunas compactas como na V2 mesmo com categorias adaptativas da API */
+@media (max-width:640px) {
+  .destinos__categories,
+  .destinos__categories[data-adaptive="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .destinos__category {
+    max-width: 195px;
+    aspect-ratio: 3/3.75;
+  }
+  .destinos__category .destinos__copy {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .destinos__category .destinos__copy b {
+    font-size: 1.2rem;
+  }
+  .destinos__category .destinos__copy small {
+    font-size: .72rem;
+    padding-right: 1.9rem;
+  }
+  .destinos__category .destinos__tag {
+    left: 9px;
+    top: 9px;
+    max-width: calc(100% - 18px);
+    font-size: .68rem;
+    padding: 4px 9px;
+  }
+  .destinos__category .destinos__action {
+    width: 32px;
+    height: 32px;
+    right: 9px;
+    bottom: 9px;
   }
   .destinos__places-grid {
     grid-template-columns: 1fr;
   }
-
-}@media (max-width:1000px) {
-  .destinos__filters {
-    border-radius: 24px;
-  }
-
 }

@@ -34,10 +34,13 @@ export default function InformationSection({ place }) {
   const crowdPct = `${((theme?.crowd || 3) / 5) * 100}%`;
   const accessPct = place.accessibility ? "80%" : "60%";
 
+  const titleSizeClass =
+    place.name.length > 30 ? "title--xlong" : place.name.length > 18 ? "title--long" : "";
+
   return (
     <section className="lsec w" id="informacoes">
       <div className="wrap">
-        <SectionHeader icon="info" badge="Informações">
+        <SectionHeader icon="info" badge="Informações" titleClassName={titleSizeClass}>
           Sobre <em className="hl">{place.name}</em>
         </SectionHeader>
 
