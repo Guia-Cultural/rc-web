@@ -10,6 +10,7 @@ import { recommendationsService } from "../../../services/recommendationsService
 import { tripsService } from "../../../services/tripsService";
 import { roteiroImage } from "../data/images";
 import { groupSizes } from "../data/roteiroData";
+import { budgetStatus, estimateTripCosts, mergeAutoCosts } from "../utils/tripPlanner";
 
 function toIsoDate(offsetDays = 0) {
   const date = new Date();
@@ -73,10 +74,41 @@ const initialState = {
   meals: [],
   food: [],
   stay: "",
+  stayOptionName: "",
   transports: [],
   budgetProfile: "",
+  // Custos editados à mão (os demais são calculados pelas escolhas)
   costs: { lodging: 0, food: 0, tickets: 0, transport: 0 },
+  costsManual: [],
 };
+
+const COST_KEYS = ["lodging", "food", "tickets", "transport"];
+const toList = (value) => (Array.isArray(value) ? value : []);
+const toNumber = (value) => (value === null || value === undefined ? null : Number(value));
+
+// Campos completos do plano enviados em POST/PUT /trip (contrato §2.2)
+function buildTripPayload(form, costs, budget) {
+  return {
+    destination: form.destination.trim(),
+    startDate: form.startDate,
+    endDate: form.endDate,
+    budget,
+    categoryIds: form.categoryIds,
+    state: form.state || null,
+    groupType: form.group || null,
+    pace: form.pace || null,
+    budgetProfile: form.budgetProfile || null,
+    stayType: form.stay || null,
+    stayOption: form.stay ? form.stayOptionName || null : null,
+    meals: form.meals,
+    foodPreferences: form.food,
+    transports: form.transports,
+    costLodging: costs.lodging,
+    costFood: costs.food,
+    costTickets: costs.tickets,
+    costTransport: costs.transport,
+  };
+}
 
 export default function useItineraryBuilder() {
   const { isAuthenticated } = useAuth();
@@ -204,22 +236,34 @@ export default function useItineraryBuilder() {
           itinerariesService.getByTrip(tripId),
         ]);
         const daysCount = diffDaysInclusive(trip.startDate, trip.endDate);
+        // Custos detalhados salvos voltam como valores fixos; viagens antigas (sem detalhe) usam o cálculo automático
+        const savedCosts = {
+          lodging: toNumber(trip.costLodging),
+          food: toNumber(trip.costFood),
+          tickets: toNumber(trip.costTickets),
+          transport: toNumber(trip.costTransport),
+        };
+        const manualKeys = COST_KEYS.filter((key) => savedCosts[key] !== null);
         setForm((prev) => ({
           ...prev,
           destination: trip.destination,
+          state: trip.state || "",
           startDate: trip.startDate,
           endDate: trip.endDate,
           days: Math.max(1, Math.min(30, daysCount)),
+          group: trip.groupType || initialState.group,
+          pace: trip.pace || initialState.pace,
+          budgetProfile: trip.budgetProfile || "",
+          stay: trip.stayType || "",
+          stayOptionName: trip.stayOption || "",
+          meals: toList(trip.meals),
+          food: toList(trip.foodPreferences),
+          transports: toList(trip.transports),
           categoryIds: Array.isArray(trip.preferences) ? trip.preferences.map((p) => p.catId) : [],
           // Recarrega os locais escolhidos a partir das paradas salvas (contador e "Editar escolhas")
           attractions: Array.isArray(items) ? [...new Set(items.map((item) => item.locId))] : [],
-          costs: {
-            ...prev.costs,
-            lodging: Number(trip.budget || 0),
-            food: 0,
-            tickets: 0,
-            transport: 0,
-          },
+          costs: Object.fromEntries(COST_KEYS.map((key) => [key, savedCosts[key] ?? 0])),
+          costsManual: manualKeys,
         }));
         setActiveTrip(trip);
         setPersistedDays(groupDaysFromItems(Array.isArray(items) ? items : [], trip.startDate, daysCount));
@@ -249,12 +293,23 @@ export default function useItineraryBuilder() {
   }, [isAuthenticated, loadSavedTrip, searchParams]);
 
   const groupCount = groupSizes[form.group] ?? 1;
-  const perPerson = Object.values(form.costs).reduce((sum, value) => sum + Number(value || 0), 0);
+  const selectedPlaces = useMemo(
+    () => approvedPlaces.filter((place) => form.attractions.includes(place.id)),
+    [approvedPlaces, form.attractions]
+  );
+  // Custos efetivos: calculados pelas escolhas, exceto os campos editados à mão
+  const costs = useMemo(
+    () => mergeAutoCosts(form.costs, estimateTripCosts(form, selectedPlaces), form.costsManual),
+    [form, selectedPlaces]
+  );
+  const perPerson = COST_KEYS.reduce((sum, key) => sum + Number(costs[key] || 0), 0);
   const totals = {
     perPerson,
     perDay: perPerson / Math.max(form.days, 1),
     group: perPerson * groupCount,
   };
+  const budget = budgetStatus(totals, form.budgetProfile, form.days);
+  const formView = useMemo(() => ({ ...form, costs }), [form, costs]);
 
   const availableCities = useMemo(() => {
     const map = new Map();
@@ -308,6 +363,20 @@ export default function useItineraryBuilder() {
       }
       return next;
     });
+  };
+
+  // Edição manual de um custo: o campo deixa de ser recalculado
+  const setCost = (key, value) => {
+    setForm((current) => ({
+      ...current,
+      costs: { ...current.costs, [key]: Math.max(0, Number(value) || 0) },
+      costsManual: current.costsManual.includes(key) ? current.costsManual : [...current.costsManual, key],
+    }));
+  };
+
+  // Escolher o perfil reaplica o cálculo automático em todos os campos
+  const selectBudgetProfile = (profileName) => {
+    setForm((current) => ({ ...current, budgetProfile: profileName, costsManual: [] }));
   };
 
   const toggle = (field, value) => {
@@ -400,13 +469,7 @@ export default function useItineraryBuilder() {
       }
 
       // Usuário autenticado: cria viagem + preferências + gera itinerário persistido no MySQL
-      const createdTrip = await tripsService.create({
-        destination: form.destination.trim(),
-        startDate: form.startDate,
-        endDate: form.endDate,
-        budget: budgetAmount,
-        categoryIds: form.categoryIds,
-      });
+      const createdTrip = await tripsService.create(buildTripPayload(form, costs, budgetAmount));
 
       let items = [];
       try {
@@ -509,9 +572,12 @@ export default function useItineraryBuilder() {
   };
 
   return {
-    form,
+    form: formView,
     update,
     toggle,
+    setCost,
+    selectBudgetProfile,
+    budget,
     categories,
     approvedPlaces,
     filteredAttractions,

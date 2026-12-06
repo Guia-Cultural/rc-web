@@ -2,6 +2,7 @@ import LegacyIcon from "../../../components/common/LegacyIcon";
 import { STAY_OPTIONS_BY_TYPE } from "../data/brazilMapData";
 import { roteiroImage } from "../data/images";
 import { foodPreferences, groupSizes, meals, stays, transports } from "../data/roteiroData";
+import { stayUnits } from "../utils/tripPlanner";
 
 function Pick({ icon, title, text, pressed, onClick }) {
   return (
@@ -87,10 +88,11 @@ export function StayStep({ form, update, onDetail, hidden = false }) {
   const stayOptions = form.stay ? STAY_OPTIONS_BY_TYPE[form.stay] || [] : [];
   const activeStayMeta = stays.find((s) => s.id === form.stay);
   const groupCount = groupSizes[form.group] ?? 1;
-  const rooms = Math.max(1, Math.ceil(groupCount / 2));
-  const budgetLodging = Number(form.costs?.lodging || 0);
-  const maxNightBudget =
-    budgetLodging > 0 ? (budgetLodging * groupCount) / Math.max(form.days, 1) / rooms : 0;
+  const units = stayUnits(form.stay, groupCount);
+  const nights = Math.max(Number(form.days || 1) - 1, 1);
+  // Só compara com o orçamento quando a hospedagem foi digitada à mão (senão ela é calculada daqui)
+  const manualLodging = (form.costsManual || []).includes("lodging") ? Number(form.costs?.lodging || 0) : 0;
+  const maxNightBudget = manualLodging > 0 ? (manualLodging * groupCount) / nights / units : 0;
 
   return (
     <div className={`wz ${!hidden ? "in" : ""}`} id="w-dormir" hidden={hidden}>
@@ -172,7 +174,9 @@ export function StayStep({ form, update, onDetail, hidden = false }) {
                   </small>
                   <span className="pr">R$ {opt.price} por diária</span>
                   <small>
-                    {form.days} diárias = R$ {(opt.price * form.days).toLocaleString("pt-BR")}
+                    {nights} {nights === 1 ? "noite" : "noites"} × {units} {units === 1 ? "unidade" : "unidades"} = R${" "}
+                    {(opt.price * nights * units).toLocaleString("pt-BR")} (R${" "}
+                    {Math.round((opt.price * nights * units) / groupCount).toLocaleString("pt-BR")} por pessoa)
                   </small>
                   {fitsBudget === true ? (
                     <span className="ok">Cabe no orçamento informado</span>

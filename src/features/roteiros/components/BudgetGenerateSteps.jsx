@@ -1,5 +1,4 @@
 import LegacyIcon from "../../../components/common/LegacyIcon";
-import { BUDGET_PRESETS } from "../data/brazilMapData";
 import { budgetProfiles } from "../data/roteiroData";
 
 const costFields = [
@@ -10,24 +9,8 @@ const costFields = [
 ];
 const brl = (value) => `R$ ${Math.round(value).toLocaleString("pt-BR")}`;
 
-export function BudgetStep({ form, update, totals, groupCount, hidden = false }) {
-  const handleSelectProfile = (profileName) => {
-    const preset = BUDGET_PRESETS[profileName];
-    const daysFactor = Math.max(1, Number(form.days || 1));
-    if (preset) {
-      update({
-        budgetProfile: profileName,
-        costs: {
-          lodging: preset[0] * daysFactor,
-          food: preset[1] * daysFactor,
-          tickets: preset[2] * daysFactor,
-          transport: preset[3] * daysFactor,
-        },
-      });
-    } else {
-      update({ budgetProfile: profileName });
-    }
-  };
+export function BudgetStep({ form, setCost, selectBudgetProfile, budget, totals, groupCount, hidden = false }) {
+  const manual = form.costsManual || [];
 
   return (
     <div className={`wz ${!hidden ? "in" : ""}`} id="w-grana" hidden={hidden}>
@@ -41,7 +24,8 @@ export function BudgetStep({ form, update, totals, groupCount, hidden = false })
             Quanto você quer <em className="hl">gastar?</em>
           </h2>
           <p className="lead">
-            Escolha um estilo para preencher automaticamente ou ajuste cada categoria por pessoa.
+            Os valores por pessoa são calculados pela hospedagem, refeições, ingressos e transportes escolhidos.
+            Ajuste qualquer categoria à mão; escolher um estilo recalcula tudo.
           </p>
         </div>
 
@@ -52,7 +36,7 @@ export function BudgetStep({ form, update, totals, groupCount, hidden = false })
               type="button"
               key={name}
               aria-pressed={form.budgetProfile === name}
-              onClick={() => handleSelectProfile(name)}
+              onClick={() => selectBudgetProfile(name)}
             >
               <span className="pi">
                 <LegacyIcon name={icon} />
@@ -78,10 +62,9 @@ export function BudgetStep({ form, update, totals, groupCount, hidden = false })
                   inputMode="numeric"
                   value={form.costs[key] || ""}
                   placeholder="0"
-                  onChange={(event) =>
-                    update({ costs: { ...form.costs, [key]: Number(event.target.value) } })
-                  }
-                  aria-label={`${label} por pessoa`}
+                  onChange={(event) => setCost(key, event.target.value)}
+                  aria-label={`${label} por pessoa (${manual.includes(key) ? "editado" : "calculado"})`}
+                  title={manual.includes(key) ? "Valor editado à mão" : "Valor calculado pelas suas escolhas"}
                 />
               </label>
             </div>
@@ -102,6 +85,12 @@ export function BudgetStep({ form, update, totals, groupCount, hidden = false })
             <b>{brl(totals.group)}</b>
           </div>
         </div>
+        {budget && budget.level !== "none" && (
+          <p className="lead" role="status" data-budget-status={budget.level}>
+            {budget.level === "over" ? "Atenção: " : ""}
+            {budget.message}
+          </p>
+        )}
       </div>
     </div>
   );

@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/frontend-utils.test.mjs"
+    "test": "node --test tests/frontend-utils.test.mjs tests/trip-planner.test.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

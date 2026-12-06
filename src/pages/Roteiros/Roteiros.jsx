@@ -253,7 +253,9 @@ export default function Roteiros() {
               />
               <BudgetStep
                 form={builder.form}
-                update={builder.update}
+                setCost={builder.setCost}
+                selectBudgetProfile={builder.selectBudgetProfile}
+                budget={builder.budget}
                 totals={builder.totals}
                 groupCount={builder.groupCount}
                 hidden={stepIndex !== 7}
@@ -362,6 +364,7 @@ export default function Roteiros() {
           theme={theme}
           themeKey={themeKey}
           totals={builder.totals}
+          budget={builder.budget}
           itinerary={builder.itinerary}
           activeTrip={builder.activeTrip}
           activeDay={builder.activeDay}
