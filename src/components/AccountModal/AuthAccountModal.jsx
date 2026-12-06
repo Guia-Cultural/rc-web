@@ -456,9 +456,10 @@ function AuthAccountModalContent({
     }
   };
 
+  // Preenche apenas o e-mail da conta demo local; a senha nunca fica no código nem no bundle.
   const fillDemo = (email) => {
     setLoginEmail(email);
-    setLoginPassword("Senha@123");
+    setLoginPassword("");
     setError("");
   };
 
@@ -510,7 +511,7 @@ function AuthAccountModalContent({
             </form>
 
             {import.meta.env.DEV && <div className="rc-modal__demos">
-              <p className="rc-modal__demos-title">Contas de teste do ambiente local (senha: Senha@123):</p>
+              <p className="rc-modal__demos-title">Contas de teste do ambiente local (a senha está no .env local do backend):</p>
               <div className="rc-modal__demos-list">
                 <button
                   type="button"
