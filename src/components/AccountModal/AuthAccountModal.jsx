@@ -9,6 +9,7 @@ import { reportsService } from "../../services/reportsService";
 import { buildActivityTimeline, formatActivityDate } from "./accountActivity";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
+import { usersService } from "../../services/usersService";
 import { fetchAddressByCep } from "../../utils/viacep";
 import {
   MAX_PLACE_PHOTOS,
@@ -135,6 +136,7 @@ function AuthAccountModalContent({
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState("");
   const [regCep, setRegCep] = useState("");
   const [regBio, setRegBio] = useState("");
   const [regNative, setRegNative] = useState(false);
@@ -147,6 +149,7 @@ function AuthAccountModalContent({
     cep: user?.cep || "",
     bio: user?.bio || "",
   }));
+  const [passwordForm, setPasswordForm] = useState({ current: "", next: "", confirm: "" });
   const [favorites, setFavorites] = useState([]);
   const [trips, setTrips] = useState([]);
   const [myFeedbacks, setMyFeedbacks] = useState([]);
@@ -266,6 +269,10 @@ function AuthAccountModalContent({
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (regPassword !== regPasswordConfirm) {
+      setError("A confirmação de senha não confere.");
+      return;
+    }
     setBusy(true);
     try {
       await register({
@@ -277,6 +284,7 @@ function AuthAccountModalContent({
         requestNative: regNative,
       });
       setRegPassword("");
+      setRegPasswordConfirm("");
       closeModal();
     } catch (err) {
       setError(err.message || "Não foi possível concluir o cadastro.");
@@ -295,6 +303,26 @@ function AuthAccountModalContent({
       setSuccess("Dados da conta atualizados com sucesso.");
     } catch (err) {
       setError(err.message || "Erro ao atualizar dados.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    if (passwordForm.next !== passwordForm.confirm) {
+      setError("A confirmação da nova senha não confere.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await usersService.changeOwnPassword(passwordForm.current, passwordForm.next);
+      setPasswordForm({ current: "", next: "", confirm: "" });
+      setSuccess("Senha alterada com sucesso.");
+    } catch (err) {
+      setError(err.message || "Não foi possível alterar a senha.");
     } finally {
       setBusy(false);
     }
@@ -601,6 +629,18 @@ function AuthAccountModalContent({
                 />
               </label>
               <label className="rc-modal__field">
+                Confirmar senha
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  maxLength={100}
+                  value={regPasswordConfirm}
+                  onChange={(e) => setRegPasswordConfirm(e.target.value)}
+                  placeholder="Repita a senha"
+                />
+              </label>
+              <label className="rc-modal__field">
                 Sobre você (opcional)
                 <textarea
                   rows={2}
@@ -775,6 +815,53 @@ function AuthAccountModalContent({
                 <div>
                   <button type="submit" className="rc-modal__btn" disabled={busy}>
                     {busy ? "Salvando..." : "Salvar alterações"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {tab === "dados" && (
+              <form className="rc-modal__form" onSubmit={handlePasswordChange} aria-label="Trocar senha">
+                <h3 className="rc-modal__demos-title">Trocar senha</h3>
+                <label className="rc-modal__field">
+                  Senha atual
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={passwordForm.current}
+                    onChange={(e) => setPasswordForm((p) => ({ ...p, current: e.target.value }))}
+                  />
+                </label>
+                <div className="rc-modal__row">
+                  <label className="rc-modal__field">
+                    Nova senha (mínimo 8 caracteres)
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      maxLength={100}
+                      autoComplete="new-password"
+                      value={passwordForm.next}
+                      onChange={(e) => setPasswordForm((p) => ({ ...p, next: e.target.value }))}
+                    />
+                  </label>
+                  <label className="rc-modal__field">
+                    Confirmar nova senha
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      maxLength={100}
+                      autoComplete="new-password"
+                      value={passwordForm.confirm}
+                      onChange={(e) => setPasswordForm((p) => ({ ...p, confirm: e.target.value }))}
+                    />
+                  </label>
+                </div>
+                <div>
+                  <button type="submit" className="rc-modal__btn rc-modal__btn--ghost" disabled={busy}>
+                    {busy ? "Salvando..." : "Trocar senha"}
                   </button>
                 </div>
               </form>
