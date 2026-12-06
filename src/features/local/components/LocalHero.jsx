@@ -49,6 +49,7 @@ export default function LocalHero({
   isFavorite,
   onFavorite,
   onShare,
+  onReport,
   onChoosePlace,
 }) {
   const theme = place.themeObj;
@@ -171,6 +172,12 @@ export default function LocalHero({
             <LegacyIcon name="nav" />
             Como chegar
           </a>
+          {onReport && place.status === "APROVADO" && (
+            <button className="btn line" type="button" onClick={onReport}>
+              <LegacyIcon name="flag" />
+              Reportar
+            </button>
+          )}
         </div>
       </div>
 

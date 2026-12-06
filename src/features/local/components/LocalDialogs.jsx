@@ -9,6 +9,7 @@ import {
   orderWithCover,
   validatePlacePhotos,
 } from "../../../utils/placePhotos";
+import { REPORT_REASONS } from "../../../services/reportsService";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
   const dialogRef = useRef(null);
@@ -617,6 +618,62 @@ export function Lightbox({ place, index, onIndex, onClose }) {
   );
 }
 
+function ReportDialog({ place, onClose, onSubmit }) {
+  const [reason, setReason] = useState(REPORT_REASONS[0][0]);
+  const [details, setDetails] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (reason === "OUTRO" && !details.trim()) {
+      setError("Descreva o problema quando o motivo for \"Outro\".");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await onSubmit(reason, details);
+    } catch (err) {
+      setError(err.message || "Não foi possível enviar a denúncia.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DialogShell title={`Reportar: ${place.name}`} icon="flag" onClose={onClose}>
+      <p className="hint">A denúncia vai para a fila de moderação do administrador.</p>
+      <form className="lform" onSubmit={handleSubmit}>
+        <div className="pgrid">
+          <label className="full">
+            Motivo
+            <select value={reason} onChange={(e) => setReason(e.target.value)}>
+              {REPORT_REASONS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="full">
+            Detalhes (opcional, até 500 caracteres)
+            <textarea maxLength={500} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
+          </label>
+        </div>
+        {error && <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+        <div className="row">
+          <button className="btn ghost" type="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? "Enviando..." : "Enviar denúncia"}
+          </button>
+        </div>
+      </form>
+    </DialogShell>
+  );
+}
+
 export default function LocalDialogs({
   modal,
   place,
@@ -626,8 +683,12 @@ export default function LocalDialogs({
   onUpdatePlace,
   onDeleteImage,
   onSetCover,
+  onReport,
 }) {
   if (!modal) return null;
+  if (modal === "report" && place) {
+    return <ReportDialog place={place} onClose={onClose} onSubmit={onReport} />;
+  }
   if (modal === "place") {
     return <PlaceDialog categories={categories} onClose={onClose} onCreate={onCreatePlace} />;
   }

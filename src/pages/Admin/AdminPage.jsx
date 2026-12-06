@@ -14,6 +14,7 @@ import {
 import { resolveAssetUrl } from "../../services/apiClient";
 import { categoriesService } from "../../services/categoriesService";
 import { feedbacksService } from "../../services/feedbacksService";
+import { REPORT_STATUS_LABEL, reportReasonLabel, reportsService } from "../../services/reportsService";
 import { placesService } from "../../services/placesService";
 import { usersService } from "../../services/usersService";
 import "./AdminPage.css";
@@ -64,6 +65,10 @@ export default function AdminPage() {
   const [categories, setCategories] = useState([]);
   const [users, setUsers] = useState([]);
   const [feedbacks, setFeedbacks] = useState([]);
+  const [reports, setReports] = useState([]);
+  const [reportStatusFilter, setReportStatusFilter] = useState("ABERTA");
+  const [reportNotes, setReportNotes] = useState({});
+  const [reportsError, setReportsError] = useState("");
 
   const [newCategoryName, setNewCategoryName] = useState("");
   const [editingCatId, setEditingCatId] = useState(null);
@@ -99,6 +104,43 @@ export default function AdminPage() {
       setLoading(false);
     }
   }, [isAdmin]);
+
+  // Fila de denúncias (GET /reports?status=), carregada ao abrir a aba ou trocar o filtro
+  const loadReports = useCallback(async () => {
+    if (!isAdmin) return;
+    setReportsError("");
+    try {
+      const data = await reportsService.getAll(reportStatusFilter || undefined);
+      setReports(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setReportsError(err.message || "Não foi possível carregar as denúncias.");
+    }
+  }, [isAdmin, reportStatusFilter]);
+
+  useEffect(() => {
+    if (tab !== "denuncias") return undefined;
+    const timer = window.setTimeout(() => {
+      loadReports();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadReports, tab]);
+
+  const handleModerateReport = async (reportId, nextStatus) => {
+    setBusyAction(true);
+    setReportsError("");
+    try {
+      await reportsService.moderate(reportId, {
+        status: nextStatus,
+        adminNote: (reportNotes[reportId] || "").trim() || null,
+      });
+      setFeedback(`Denúncia #${reportId} marcada como ${REPORT_STATUS_LABEL[nextStatus].toLowerCase()}.`);
+      await loadReports();
+    } catch (err) {
+      setReportsError(err.message || "Não foi possível atualizar a denúncia.");
+    } finally {
+      setBusyAction(false);
+    }
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -852,11 +894,88 @@ export default function AdminPage() {
           {tab === "denuncias" && (
             <section className="adm-card">
               <h3 className="adm-card__title">Fila de denúncias</h3>
-              <div className="adm-alert adm-alert--info" style={{ marginBottom: 0 }}>
-                Recurso sem suporte no backend atual (<code>rc-service</code> não expõe endpoints de denúncias).
-                A moderação de conteúdo ativo continua disponível nas abas <strong>Locais</strong> e{" "}
-                <strong>Avaliações</strong>.
+              <div className="adm-toolbar">
+                {[["ABERTA", "Abertas"], ["RESOLVIDA", "Resolvidas"], ["DESCARTADA", "Descartadas"], ["", "Todas"]].map(
+                  ([value, label]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="adm-chip"
+                      aria-pressed={reportStatusFilter === value}
+                      onClick={() => setReportStatusFilter(value)}
+                    >
+                      {label}
+                    </button>
+                  )
+                )}
               </div>
+              {reportsError && <div className="adm-alert adm-alert--error">{reportsError}</div>}
+              {reports.length === 0 ? (
+                <p className="adm-muted">Nenhuma denúncia nesta situação.</p>
+              ) : (
+                <div className="adm-list">
+                  {reports.map((rep) => (
+                    <div className="adm-item" key={rep.id} data-report-id={rep.id}>
+                      <div className="adm-item__info">
+                        <h3>
+                          {rep.placeName || `Local #${rep.locId}`} · {reportReasonLabel(rep.reason)}
+                        </h3>
+                        <p>
+                          Por <strong>{rep.userName || `Usuário #${rep.userId}`}</strong> ·{" "}
+                          {REPORT_STATUS_LABEL[rep.status] || rep.status}
+                          {rep.dateCreate ? ` · ${new Date(rep.dateCreate).toLocaleDateString("pt-BR")}` : ""}
+                        </p>
+                        {rep.details && <p>{rep.details}</p>}
+                        {rep.adminNote && (
+                          <p>
+                            Nota do administrador: <em>{rep.adminNote}</em>
+                          </p>
+                        )}
+                        {rep.status === "ABERTA" && (
+                          <input
+                            type="text"
+                            className="adm-input"
+                            maxLength={500}
+                            aria-label={`Nota da moderação para a denúncia ${rep.id}`}
+                            placeholder="Nota da moderação (opcional)"
+                            value={reportNotes[rep.id] || ""}
+                            onChange={(e) => setReportNotes((prev) => ({ ...prev, [rep.id]: e.target.value }))}
+                          />
+                        )}
+                      </div>
+                      <div className="adm-item__actions">
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn--ghost"
+                          onClick={() => navigate(`/local/${rep.locId}`)}
+                        >
+                          Abrir local
+                        </button>
+                        {rep.status === "ABERTA" && (
+                          <>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--approve"
+                              disabled={busyAction}
+                              onClick={() => handleModerateReport(rep.id, "RESOLVIDA")}
+                            >
+                              Resolver
+                            </button>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--secondary"
+                              disabled={busyAction}
+                              onClick={() => handleModerateReport(rep.id, "DESCARTADA")}
+                            >
+                              Descartar
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 

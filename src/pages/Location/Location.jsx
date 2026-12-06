@@ -106,6 +106,7 @@ export default function Location() {
           isFavorite={page.isFavorite}
           onFavorite={page.toggleFavorite}
           onShare={page.share}
+          onReport={page.openReport}
           onChoosePlace={page.choosePlace}
         />
         <LocalNavigation progress={scrollPct} />
@@ -176,6 +177,7 @@ export default function Location() {
           onUpdatePlace={page.updatePlace}
           onDeleteImage={page.deletePlaceImage}
           onSetCover={page.setPlaceCover}
+          onReport={page.reportPlace}
         />
         <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
           {page.toast}

@@ -5,6 +5,7 @@ import { useModal } from "../../../context/ModalContext";
 import { resolveAssetUrl } from "../../../services/apiClient";
 import { categoriesService } from "../../../services/categoriesService";
 import { favoritesService } from "../../../services/favoritesService";
+import { reportsService } from "../../../services/reportsService";
 import { feedbacksService } from "../../../services/feedbacksService";
 import { placesService } from "../../../services/placesService";
 import { localImage } from "../data/images";
@@ -233,6 +234,21 @@ export default function useLocalPage() {
 
   const isFavorite = Boolean(place?.id && activeFavoriteIds.includes(place.id));
 
+  // Denúncia do local (somente autenticado; o backend aceita apenas locais aprovados)
+  const openReport = () => {
+    if (!isAuthenticated) {
+      openModal("entrar");
+      return;
+    }
+    setModal("report");
+  };
+
+  const reportPlace = async (reason, details) => {
+    await reportsService.create({ locId: place.id, reason, details: details.trim() || null });
+    setModal(null);
+    showToast("Denúncia enviada. Um administrador vai analisar.");
+  };
+
   const choosePlace = (nextId) => {
     navigate(`/local/${nextId}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -402,6 +418,8 @@ export default function useLocalPage() {
     toggleFavorite,
     toggleFavoriteById,
     share,
+    openReport,
+    reportPlace,
     choosePlace,
     reviews: sortedReviews,
     reviewSort,
