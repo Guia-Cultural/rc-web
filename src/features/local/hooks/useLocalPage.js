@@ -57,13 +57,13 @@ function adaptPlace(apiPlace) {
           uploaded: false,
         }));
 
-  const heroUrl = apiPlace.coverImage
-    ? resolveAssetUrl(apiPlace.coverImage)
-    : uploadedImages[0]?.url || localImage(theme.hero);
-
-  const cardUrl = apiPlace.coverImage
-    ? resolveAssetUrl(apiPlace.coverImage)
-    : uploadedImages[0]?.url || localImage(theme.card);
+  // Prioridade da imagem principal: 1) capa definida no local, 2) foto marcada como capa
+  // ou primeira foto da galeria, 3) ilustração do tema (apenas decorativa, sinalizada na tela).
+  const coverPhoto = uploadedImages.find((img) => img.cover) || uploadedImages[0];
+  const photoUrl = apiPlace.coverImage ? resolveAssetUrl(apiPlace.coverImage) : coverPhoto?.url || "";
+  const heroFallbackUrl = localImage(theme.hero);
+  const heroUrl = photoUrl || heroFallbackUrl;
+  const cardUrl = photoUrl || localImage(theme.card);
 
   return {
     ...apiPlace,
@@ -79,6 +79,8 @@ function adaptPlace(apiPlace) {
           : `R$ ${Number(apiPlace.estimatedCost).toFixed(2)}`
         : PRICE_TEXT[apiPlace.price] || "Consulte o local",
     heroUrl,
+    heroIsPhoto: Boolean(photoUrl),
+    heroFallbackUrl,
     cardUrl,
     gallery,
     uploadedImages,

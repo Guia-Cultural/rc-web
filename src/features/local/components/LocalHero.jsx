@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import sprite from "../../../assets/icons/legacy-sprite.svg";
 import LegacyIcon from "../../../components/common/LegacyIcon";
@@ -64,16 +65,28 @@ export default function LocalHero({
       ? `${avg.toFixed(1)} (${place.reviewCount})`
       : "Sem avaliações";
 
+  // Guarda a URL da foto que falhou para não exibir imagem quebrada
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState("");
+  const showingPhoto = Boolean(place.heroIsPhoto) && failedPhotoUrl !== place.heroUrl;
+  const heroSrc = showingPhoto ? place.heroUrl : place.heroFallbackUrl || place.heroUrl;
+
   const mapsQuery = encodeURIComponent(`${place.name}, ${place.address}, ${place.city}, ${place.state}`);
 
   return (
     <section className="lhero" id="topo" aria-label="Apresentação do local">
+      {/* Foto real do local quando existir; se falhar ao carregar, troca pela ilustração do tema */}
       <img
-        key={place.heroUrl}
+        key={heroSrc}
         className="bg show"
-        src={place.heroUrl}
-        alt={place.name}
-        style={{ "--bp": theme.bp || "50% 50%" }}
+        src={heroSrc}
+        alt={showingPhoto ? `Foto de capa: ${place.name}` : ""}
+        aria-hidden={showingPhoto ? undefined : "true"}
+        decoding="async"
+        fetchPriority="high"
+        onError={() => {
+          if (showingPhoto) setFailedPhotoUrl(place.heroUrl);
+        }}
+        style={{ "--bp": showingPhoto ? "50% 50%" : theme.bp || "50% 50%" }}
       />
       <div className="fx" aria-hidden="true">
         {Array.from({ length: particleCount }, (_, index) => (
@@ -132,6 +145,12 @@ export default function LocalHero({
             <LegacyIcon name="clock" />
             {hoursInfo.statusLabel}
           </span>
+          {!showingPhoto && (
+            <span className="lchip" title="Este local ainda não tem foto cadastrada">
+              <LegacyIcon name="image" />
+              Imagem ilustrativa
+            </span>
+          )}
         </div>
 
         <div className="lact">
