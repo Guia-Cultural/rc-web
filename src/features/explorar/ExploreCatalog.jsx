@@ -20,9 +20,9 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
     >
       <div className="exp-card__media">
         <img src={coverUrl} alt={place.name} loading="lazy" />
-        <span className="exp-card__tag">
+        <span className="exp-card__tag" title={place.categoryName || "Cultural"}>
           <LegacyIcon name={theme.icon} />
-          {place.categoryName || "Cultural"}
+          <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
         </span>
         <span
           className={`exp-card__price ${place.price !== "GRATUITO" ? "exp-card__price--paid" : ""}`}

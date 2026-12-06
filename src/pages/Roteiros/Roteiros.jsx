@@ -128,10 +128,11 @@ export default function Roteiros() {
   };
 
   return (
-    <main className="roteiros-page js" id="app" data-tema={themeKey} style={style} ref={rootRef}>
-      <i className="pbar" />
+    <main className="roteiros-page js" ref={rootRef}>
+      <div id="app" data-tema={themeKey} style={style}>
+        <i className="pbar" />
 
-      <div id="wiz">
+        <div id="wiz">
         <section
           className="rhero"
           id="topo"
@@ -160,7 +161,6 @@ export default function Roteiros() {
             ))}
           </div>
           <RoteiroScene id="scene" sceneKey={activeRegion || themeKey} />
-          <LegacyIcon name={theme.icon} className="bigico" />
 
           <div className="wrap">
             <div className="wz-top">
@@ -382,39 +382,41 @@ export default function Roteiros() {
 
       <DetailModal detail={detail} onClose={() => setDetail(null)} />
 
-      <div className="rdock" aria-live="polite">
-        <span className="dk">
-          <b>{builder.form.destination || "Seu roteiro"}</b>
-          <small>
-            {builder.form.destination
-              ? `${builder.form.days} dias · ${builder.form.attractions.length} locais · R$ ${Math.round(
-                  builder.totals.perPerson
-                ).toLocaleString("pt-BR")}`
-              : "Comece escolhendo o destino"}
-          </small>
-        </span>
-        <span className="dkp">
-          <i
-            style={{
-              width: `${
-                [
-                  builder.form.destination,
-                  builder.form.group,
-                  builder.form.pace,
-                  builder.form.categoryIds.length || builder.form.attractions.length,
-                  builder.form.startDate && builder.form.endDate,
-                ].filter(Boolean).length * 20
-              }%`,
-            }}
-          />
-        </span>
-        <button className="btn sm" type="button" onClick={() => handleGoToStep(8)}>
-          Gerar
-        </button>
-      </div>
+      {/* Barra flutuante exibida apenas após escolher o destino, evitando sobrepor o mapa no passo 1 */}
+      {builder.form.destination ? (
+        <div className="rdock show" aria-live="polite">
+          <span className="dk">
+            <b>{builder.form.destination}</b>
+            <small>
+              {`${builder.form.days} dias · ${builder.form.attractions.length} locais · R$ ${Math.round(
+                builder.totals.perPerson
+              ).toLocaleString("pt-BR")}`}
+            </small>
+          </span>
+          <span className="dkp">
+            <i
+              style={{
+                width: `${
+                  [
+                    builder.form.destination,
+                    builder.form.group,
+                    builder.form.pace,
+                    builder.form.categoryIds.length || builder.form.attractions.length,
+                    builder.form.startDate && builder.form.endDate,
+                  ].filter(Boolean).length * 20
+                }%`,
+              }}
+            />
+          </span>
+          <button className="btn sm" type="button" onClick={() => handleGoToStep(8)}>
+            Gerar
+          </button>
+        </div>
+      ) : null}
 
       <div className={`rtoast ${builder.toast ? "on show" : ""}`} role="status">
         {builder.toast}
+      </div>
       </div>
     </main>
   );

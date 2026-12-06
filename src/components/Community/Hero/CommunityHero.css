@@ -63,7 +63,8 @@
 
 @media (max-width:1000px) {
 .community-page .community-hero__collage{max-width:440px}
-.community-page .community-hero__decoration{width:70%}
+/* Mantém o círculo azul recuado no tablet para não invadir a leitura do subtítulo */
+.community-page .community-hero__decoration{width:52%;right:-18%;top:-22%}
 }
 @media (max-width:900px) {
 .community-page .community-hero{padding:3.2rem 0 4rem}

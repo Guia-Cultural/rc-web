@@ -12,7 +12,7 @@ import LocalHero from "../../features/local/components/LocalHero";
 import LocalNavigation from "../../features/local/components/LocalNavigation";
 import OtherPlacesSection from "../../features/local/components/OtherPlacesSection";
 import ReviewsSection from "../../features/local/components/ReviewsSection";
-import { buildDividerMaskUrl, themes } from "../../features/local/data/localData";
+import { buildDividerMaskUrl } from "../../features/local/data/localData";
 import useLocalPage from "../../features/local/hooks/useLocalPage";
 import "./Location.css";
 
@@ -22,7 +22,6 @@ export default function Location() {
   const rootRef = useRef(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [showTop, setShowTop] = useState(false);
-  const [styleOpen, setStyleOpen] = useState(false);
 
   useEffect(() => {
     if (!page.place) return;
@@ -58,31 +57,6 @@ export default function Location() {
     els.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [page.place?.id, page.visiblePlaces.length, page.reviews.length]);
-
-  const handleSelectTheme = (key, event) => {
-    setStyleOpen(false);
-    const chosen = themes[key];
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (!reduced && chosen && event?.clientX) {
-      const wipe = document.createElement("div");
-      wipe.className = "wipe";
-      wipe.style.background = chosen.color;
-      rootRef.current?.appendChild(wipe);
-      const x = event.clientX;
-      const y = event.clientY;
-      wipe.animate(
-        [{ clipPath: `circle(0 at ${x}px ${y}px)` }, { clipPath: `circle(150% at ${x}px ${y}px)` }],
-        { duration: 550, easing: "cubic-bezier(.2,.75,.2,1)", fill: "forwards" }
-      );
-      window.setTimeout(() => page.setThemeOverride(key), 340);
-      window.setTimeout(() => {
-        const anim = wipe.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: "forwards" });
-        anim.onfinish = () => wipe.remove();
-      }, 560);
-      return;
-    }
-    page.setThemeOverride(key);
-  };
 
   if (page.loading) {
     return (
@@ -174,33 +148,7 @@ export default function Location() {
           />
         )}
 
-        <div id="styleP" aria-label="Estilo visual do local">
-          <button
-            type="button"
-            className="sp-t"
-            onClick={() => setStyleOpen((v) => !v)}
-            aria-expanded={styleOpen}
-          >
-            <LegacyIcon name="sparkles" />
-            <span>Estilo: {themes[page.place.theme]?.label || "Padrão"}</span>
-            <i className="sp-dot" />
-          </button>
-          <div className="sp-l" hidden={!styleOpen}>
-            <b>Clima e paleta da página</b>
-            {Object.entries(themes).map(([key, item]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={page.place.theme === key}
-                onClick={(event) => handleSelectTheme(key, event)}
-              >
-                <i style={{ background: item.color }} />
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
+        {/* Seletor flutuante de tema removido conforme V2: o tema vem automaticamente da categoria do local */}
         <button
           type="button"
           id="toTop"

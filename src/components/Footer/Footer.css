@@ -99,14 +99,29 @@
 }
 
 .footer__logo {
-  display: flex;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
 }
 
-.footer__logo-img {
-  height: 92px;
-  width: auto;
-  display: block;
+.footer__logo-rota {
+  font-family: var(--brush, "Caveat Brush", cursive);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 4.8vw, 4rem);
+  line-height: 1;
+  color: var(--footer-color-top);
+}
+
+.footer__logo-cultural {
+  font-family: var(--footer-font-nunito);
+  font-weight: var(--footer-font-weight-black);
+  font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+  line-height: 1;
+  color: var(--footer-txt-title);
+  letter-spacing: -0.6px;
 }
 
 .footer__line-vertical {
@@ -123,21 +138,23 @@
   min-width: 150px;
 }
 
+/* Títulos das colunas em Nunito 800, alinhados à referência V2 */
 .footer__txt-institucional,
 .footer__txt-suporte {
   margin: 0 0 14px;
-  color: var(--footer-txt-title);
-  font-family: var(--footer-font-inter);
-  font-size: var(--footer-font-size-institucional-suporte);
-  font-weight: var(--footer-font-weight-medium);
+  color: #000000;
+  font-family: var(--footer-font-nunito);
+  font-size: 1.15rem;
+  font-weight: var(--footer-font-weight-extra-bold);
 }
 
 .footer__link {
   display: block;
   padding: 4px 0;
   color: var(--footer-txt-link);
-  font-family: var(--footer-font-inter);
+  font-family: var(--footer-font-nunito);
   font-size: var(--footer-font-size-link);
+  font-weight: var(--footer-font-weight-semi-bold);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -197,7 +214,7 @@
 .footer__txt-copyright {
   margin: 0;
   color: var(--footer-txt-copyright);
-  font-family: var(--footer-font-inter);
+  font-family: var(--footer-font-nunito);
   font-size: var(--footer-font-size-copyright);
   font-weight: var(--footer-font-weight-semi-bold);
   text-align: center;
@@ -229,5 +246,21 @@
   .footer__redes-sociais {
     justify-content: center;
   }
+}
 
+@media (max-width: 640px) {
+  .footer__logo {
+    flex-basis: 100%;
+  }
+  .footer__institucional,
+  .footer__suporte {
+    min-width: 135px;
+    flex: 1 1 135px;
+  }
+  .footer__contato {
+    text-align: left;
+  }
+  .footer__redes-sociais {
+    justify-content: flex-start;
+  }
 }

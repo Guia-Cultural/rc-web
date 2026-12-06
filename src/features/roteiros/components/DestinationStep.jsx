@@ -3,6 +3,9 @@ import LegacyIcon from "../../../components/common/LegacyIcon";
 import { BRAZIL_MAP, getRegionForUf, getStateLabel } from "../data/brazilMapData";
 import { cities, destinationSuggestions, roteiroThemes, states } from "../data/roteiroData";
 
+const SMALL_STATES = ["DF", "SE", "AL", "RN", "PB", "ES"];
+const COMPACT_LABEL_UFS = new Set(["DF", "SE", "AL", "RN", "PB", "ES", "RJ"]);
+
 export default function DestinationStep({
   form,
   update,
@@ -30,6 +33,17 @@ export default function DestinationStep({
   const handlePickCity = (destination, extraPatch = {}) => {
     update({ destination, ...extraPatch });
     onDestinationPicked?.(destination);
+  };
+
+  const mapEntries = Object.entries(BRAZIL_MAP.p).sort(([a], [b]) =>
+    a === "DF" ? 1 : b === "DF" ? -1 : 0
+  );
+
+  const handleStateKeyDown = (event, code) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handlePickUf(code);
+    }
   };
 
   return (
@@ -97,44 +111,94 @@ export default function DestinationStep({
                 role="group"
                 aria-label="Mapa interativo do Brasil por estados"
               >
-                {Object.entries(BRAZIL_MAP.p).map(([code, pathD], index) => {
+                <g>
+                  {mapEntries.map(([code, pathD], index) => {
+                    const stateObj = states.find((s) => s.code === code);
+                    const stateName = stateObj?.name || code;
+                    const stateReg = getRegionForUf(code);
+                    const inActiveRegion = Boolean(activeRegion && stateReg === activeRegion);
+                    const pressed = form.state === code;
+                    return (
+                      <path
+                        key={code}
+                        d={pathD}
+                        className={`uf ${inActiveRegion ? "rg" : ""}`}
+                        data-u={code}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={stateName}
+                        aria-pressed={pressed}
+                        style={{ "--i": index }}
+                        onMouseEnter={() => setHoverUf(code)}
+                        onMouseLeave={() => setHoverUf("")}
+                        onFocus={() => setHoverUf(code)}
+                        onBlur={() => setHoverUf("")}
+                        onClick={() => handlePickUf(code)}
+                        onKeyDown={(e) => handleStateKeyDown(e, code)}
+                      >
+                        <title>{stateName}</title>
+                      </path>
+                    );
+                  })}
+                </g>
+
+                <g className="ul">
+                  {Object.entries(BRAZIL_MAP.l)
+                    .filter(([code]) => code !== "DF")
+                    .map(([code, [lx, ly]]) => (
+                      <text
+                        key={`lbl-${code}`}
+                        x={lx}
+                        y={ly}
+                        className="cl"
+                        style={COMPACT_LABEL_UFS.has(code) ? { fontSize: "9px" } : undefined}
+                      >
+                        {code}
+                      </text>
+                    ))}
+                </g>
+
+                {/* Quadro auxiliar "Estados pequenos" conforme V2 para facilitar seleção em áreas reduzidas */}
+                <rect className="inset" x="438" y="474" width="196" height="152" rx="18" />
+                <text className="it2" x="536" y="494">
+                  Estados pequenos
+                </text>
+                {SMALL_STATES.map((code, idx) => {
                   const stateObj = states.find((s) => s.code === code);
                   const stateName = stateObj?.name || code;
                   const stateReg = getRegionForUf(code);
                   const inActiveRegion = Boolean(activeRegion && stateReg === activeRegion);
                   const pressed = form.state === code;
+                  const cx = 480 + (idx % 3) * 56;
+                  const cy = 541 + Math.floor(idx / 3) * 56;
                   return (
-                    <path
-                      key={code}
-                      d={pathD}
-                      className={`uf ${inActiveRegion ? "rg" : ""}`}
-                      data-u={code}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={stateName}
-                      aria-pressed={pressed}
-                      style={{ "--i": index }}
-                      onMouseEnter={() => setHoverUf(code)}
-                      onMouseLeave={() => setHoverUf("")}
-                      onFocus={() => setHoverUf(code)}
-                      onBlur={() => setHoverUf("")}
-                      onClick={() => handlePickUf(code)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handlePickUf(code);
-                        }
-                      }}
-                    >
-                      <title>{stateName}</title>
-                    </path>
+                    <g key={`small-${code}`}>
+                      <circle
+                        className={`uf ${inActiveRegion ? "rg" : ""}`}
+                        data-u={code}
+                        cx={cx}
+                        cy={cy}
+                        r="22"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={stateName}
+                        aria-pressed={pressed}
+                        style={{ "--i": 30 + idx }}
+                        onMouseEnter={() => setHoverUf(code)}
+                        onMouseLeave={() => setHoverUf("")}
+                        onFocus={() => setHoverUf(code)}
+                        onBlur={() => setHoverUf("")}
+                        onClick={() => handlePickUf(code)}
+                        onKeyDown={(e) => handleStateKeyDown(e, code)}
+                      >
+                        <title>{stateName}</title>
+                      </circle>
+                      <text className="cl" x={cx} y={cy}>
+                        {code}
+                      </text>
+                    </g>
                   );
                 })}
-                {Object.entries(BRAZIL_MAP.l).map(([code, [lx, ly]]) => (
-                  <text key={`lbl-${code}`} x={lx} y={ly} className="cl">
-                    {code}
-                  </text>
-                ))}
               </svg>
             </div>
             <p className="mapname" id="mapName">

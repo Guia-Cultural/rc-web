@@ -394,43 +394,43 @@ export default function AdminPage() {
                   <span className="adm-kpi__ic">
                     <LegacyIcon name="pin" />
                   </span>
-                  <small>Total de locais</small>
                   <strong>{stats.totalPlaces}</strong>
+                  <small>Total de locais</small>
                 </div>
                 <div className="adm-kpi" style={{ "--kpi-c": "#FFC107" }}>
                   <span className="adm-kpi__ic" style={{ color: "#101B3B" }}>
                     <LegacyIcon name="clock" />
                   </span>
-                  <small>Em avaliação</small>
                   <strong>{stats.pendingPlaces}</strong>
+                  <small>Em avaliação</small>
                 </div>
                 <div className="adm-kpi" style={{ "--kpi-c": "#2FAE5E" }}>
                   <span className="adm-kpi__ic">
                     <LegacyIcon name="check" />
                   </span>
-                  <small>Aprovados</small>
                   <strong>{stats.approvedPlaces}</strong>
+                  <small>Aprovados</small>
                 </div>
                 <div className="adm-kpi" style={{ "--kpi-c": "#E8222B" }}>
                   <span className="adm-kpi__ic">
                     <LegacyIcon name="x" />
                   </span>
-                  <small>Rejeitados</small>
                   <strong>{stats.rejectedPlaces}</strong>
+                  <small>Rejeitados</small>
                 </div>
                 <div className="adm-kpi" style={{ "--kpi-c": "#FF7A1A" }}>
                   <span className="adm-kpi__ic">
                     <LegacyIcon name="users" />
                   </span>
-                  <small>Pedidos de Nativo</small>
                   <strong>{stats.nativeRequests}</strong>
+                  <small>Pedidos de Nativo</small>
                 </div>
                 <div className="adm-kpi" style={{ "--kpi-c": "#101B3B" }}>
                   <span className="adm-kpi__ic">
                     <LegacyIcon name="star" />
                   </span>
-                  <small>Avaliações reais</small>
                   <strong>{stats.totalFeedbacks}</strong>
+                  <small>Avaliações reais</small>
                 </div>
               </div>
 

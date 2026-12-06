@@ -32,6 +32,85 @@
   height: 2.2rem;
 }
 
+/* Alinhamento V2 do passo Destino: mapa grande, título destacado e nuvens visíveis */
+.roteiros-page #topo {
+  padding: 100px 0 3.2rem;
+}
+
+.roteiros-page #app .wz .title {
+  font: 900 clamp(2.1rem, 4.2vw, 3.25rem)/1.08 var(--body);
+  letter-spacing: -1.3px;
+  color: #fff;
+  margin: 0.45rem 0 0.25rem;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.25);
+}
+
+.roteiros-page #app .wz .title .hl,
+.roteiros-page .wz .hl {
+  background: #ffd21f;
+  background-size: 100% 100%;
+  color: #10204a;
+  padding: 0.03em 0.28em;
+  border-radius: 14px;
+  font: inherit;
+}
+
+.roteiros-page .wz-map {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 2.2rem;
+  align-items: center;
+}
+
+.roteiros-page .brmap {
+  display: block;
+  width: 100%;
+}
+
+.roteiros-page #brmap {
+  width: 100%;
+}
+
+.roteiros-page .brmap svg {
+  width: 100%;
+  max-width: 620px;
+  max-height: none;
+  height: auto;
+  margin-inline: auto;
+}
+
+.roteiros-page .mapname {
+  font: 900 clamp(1.15rem, 2vw, 1.45rem) var(--body);
+  margin-top: 0.55rem;
+  min-height: 2rem;
+}
+
+.roteiros-page .scene .sky {
+  top: 130px;
+  opacity: 0.72;
+}
+
+.roteiros-page .sc-cl {
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  .roteiros-page .wz-map {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  .roteiros-page .brmap svg {
+    max-width: 520px;
+    max-height: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .roteiros-page #topo {
+    padding: 88px 0 2.6rem;
+  }
+}
+
 .roteiros-page .cty {
   padding: 0.7rem 0.9rem;
   display: flex;

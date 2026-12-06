@@ -53,6 +53,8 @@ export default function LocalHero({
   const theme = place.themeObj;
   const nameParts = place.name.split(" ");
   const highlightedName = nameParts.length > 1 ? nameParts.pop() : "";
+  const titleSizeClass =
+    place.name.length > 30 ? "lh1--xlong" : place.name.length > 18 ? "lh1--long" : "";
   const avg = Number(place.averageRating || 0);
   const hoursInfo = parseBusinessHours(place.businessHours);
   const particleCount = theme.fx?.n || 14;
@@ -93,7 +95,7 @@ export default function LocalHero({
           {place.status !== "APROVADO" ? ` · Status: ${place.status}` : ""}
         </p>
 
-        <h1 className="lh1">
+        <h1 className={`lh1 ${titleSizeClass}`.trim()}>
           {highlightedName ? (
             <>
               {nameParts.join(" ")} <em>{highlightedName}</em>
