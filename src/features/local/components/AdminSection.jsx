@@ -23,7 +23,7 @@ export default function AdminSection({ place, onUpdateStatus, onManage, onRegist
             <span className={`stt ${place.status === "APROVADO" ? "a" : "r"}`}>{place.status}</span>
           </div>
           {place.rejectionReason && (
-            <p className="hint" style={{ color: "#b91c1c" }}>
+            <p className="hint" style={{ color: "var(--rc-danger)" }}>
               Motivo da rejeição: {place.rejectionReason}
             </p>
           )}

@@ -286,6 +286,7 @@ export default function ItineraryResults({
 
   const handleRemoveItem = async (item) => {
     if (!onDeleteItem || !item?.id) return;
+    if (!window.confirm(`Remover "${item.name}" do roteiro? Esta ação não pode ser desfeita.`)) return;
     setItemBusy(true);
     setItemError("");
     try {
@@ -599,7 +600,7 @@ export default function ItineraryResults({
           <StepHeader
             icon="calendar"
             badge="Cronograma"
-            lead="Distribuição gerada pelo backend com locais reais aprovados do banco de dados."
+            lead="Distribuição montada com locais reais aprovados."
           >
             Seu roteiro, <em className="hl">dia por dia</em>
           </StepHeader>
@@ -658,7 +659,7 @@ export default function ItineraryResults({
                       onSubmit={(e) => handleSaveItem(e, item)}
                     >
                       {itemError && (
-                        <p style={{ color: "#b91c1c", fontWeight: 700 }}>{itemError}</p>
+                        <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{itemError}</p>
                       )}
                       <div className="itinerary-item-edit__row">
                         <label>

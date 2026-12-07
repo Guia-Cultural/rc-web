@@ -151,9 +151,9 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   return (
     <DialogShell title="Cadastrar local cultural" icon="plus" onClose={onClose} wide>
       <p className="hint">
-        Locais cadastrados por perfis Nativo iniciam com status EM_AVALIACAO até aprovação por um administrador.
+        Locais cadastrados por perfis Nativo ficam em avaliação até a aprovação de um administrador.
       </p>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {error && <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <h4>1. Informações</h4>
@@ -274,6 +274,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Latitude (opcional)
             <input
               type="number"
+              min="-90"
+              max="90"
               step="any"
               placeholder="-23.55052"
               value={form.latitude}
@@ -284,6 +286,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Longitude (opcional)
             <input
               type="number"
+              min="-180"
+              max="180"
               step="any"
               placeholder="-46.63331"
               value={form.longitude}
@@ -415,7 +419,7 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
 
   return (
     <DialogShell title="Editar local e galeria" icon="settings" onClose={onClose} wide>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {error && <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <label className="full">
@@ -544,7 +548,7 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
               className="btn line"
               type="button"
               disabled={busy}
-              style={{ color: "#b91c1c", borderColor: "#b91c1c" }}
+              style={{ color: "var(--rc-danger)", borderColor: "var(--rc-danger)" }}
               onClick={() => {
                 if (window.confirm(`Excluir "${place.name}"? Favoritos, avaliações e paradas de roteiro deste local também serão removidos.`)) {
                   onDeletePlace();
@@ -675,7 +679,7 @@ function ReportDialog({ place, onClose, onSubmit }) {
             <textarea maxLength={500} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
           </label>
         </div>
-        {error && <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
         <div className="row">
           <button className="btn ghost" type="button" onClick={onClose}>
             Cancelar
