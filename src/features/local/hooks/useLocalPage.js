@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { useModal } from "../../../context/ModalContext";
-import { resolveAssetUrl } from "../../../services/apiClient";
+import { cardImageUrl, resolveAssetUrl } from "../../../services/apiClient";
 import { categoriesService } from "../../../services/categoriesService";
 import { favoritesService } from "../../../services/favoritesService";
 import { reportsService } from "../../../services/reportsService";
@@ -69,7 +69,7 @@ function adaptPlace(apiPlace) {
   const photoUrl = apiPlace.coverImage ? resolveAssetUrl(apiPlace.coverImage) : coverPhoto?.url || "";
   const heroFallbackUrl = localImage(theme.hero);
   const heroUrl = photoUrl || heroFallbackUrl;
-  const cardUrl = photoUrl || localImage(theme.card);
+  const cardUrl = (apiPlace.coverImage ? cardImageUrl(apiPlace.coverImage) : photoUrl) || localImage(theme.card);
 
   return {
     ...apiPlace,
@@ -155,10 +155,18 @@ export default function useLocalPage() {
           catsPromise,
           pagedPromise,
         ]);
+        // "Outros destinos" começa pelos locais da mesma cidade do local aberto
+        const sameCity = selected?.city
+          ? await placesService
+              .getPagedPlaces({ city: selected.city, page: 0, size: 12 })
+              .then((res) => (Array.isArray(res?.content) ? res.content : []))
+              .catch(() => [])
+          : [];
+        const sameCityIds = new Set(sameCity.map((p) => p.id));
         setCurrentApiPlace(selected);
         setReviews(Array.isArray(fbList) ? fbList : []);
         setCategories(Array.isArray(catsList) ? catsList : []);
-        setAllPlaces(pagedList);
+        setAllPlaces([...sameCity, ...pagedList.filter((p) => !sameCityIds.has(p.id))]);
       } else {
         const [pagedList, catsList] = await Promise.all([pagedPromise, catsPromise]);
         setAllPlaces(pagedList);
@@ -219,7 +227,8 @@ export default function useLocalPage() {
 
   const visiblePlaces = useMemo(() => {
     const query = filters.query.trim().toLocaleLowerCase("pt-BR");
-    return adaptedList.filter((item) => {
+    const filtered = adaptedList.filter((item) => {
+      if (place?.id && item.id === place.id) return false;
       const matchesQuery =
         !query || `${item.name} ${item.location} ${item.category}`.toLocaleLowerCase("pt-BR").includes(query);
       const matchesState = !filters.state || item.state === filters.state;
@@ -227,7 +236,10 @@ export default function useLocalPage() {
         !filters.price || (filters.price === "g" ? !item.paid : item.paid);
       return matchesQuery && matchesState && matchesPrice;
     });
-  }, [adaptedList, filters]);
+    // Primeiro os locais da mesma cidade, depois os do mesmo estado (sort estável mantém a ordem original).
+    const proximity = (item) => (item.location === place?.location ? 0 : item.state === place?.state ? 1 : 2);
+    return place ? [...filtered].sort((a, b) => proximity(a) - proximity(b)) : filtered;
+  }, [adaptedList, filters, place]);
 
   const sortedReviews = useMemo(() => {
     return [...reviews].sort((a, b) => {
