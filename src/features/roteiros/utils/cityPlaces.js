@@ -23,9 +23,10 @@ export function orderByProximity(places = [], referencePlaces = []) {
 // Lista de ids enviada ao gerador do roteiro: hospedagem (primeira parada, para o check-in),
 // passeios escolhidos e restaurantes. Quando a pessoa só escolheu comida/hospedagem,
 // completa com os primeiros passeios da cidade. Sem nenhuma escolha, devolve null (sugestão automática).
-export function buildPlaceIds({ attractions = [], foodPlaceIds = [], stayPlaceId = null, fallbackAttractions = [] }) {
-  const stay = stayPlaceId ? [stayPlaceId] : [];
-  if (attractions.length === 0 && foodPlaceIds.length === 0 && stay.length === 0) return null;
+// A hospedagem não entra na agenda de visitas: ela aparece à parte em "Onde ficar"
+// (salva em stayOption). Só passeios e restaurantes viram paradas do dia.
+export function buildPlaceIds({ attractions = [], foodPlaceIds = [], fallbackAttractions = [] }) {
+  if (attractions.length === 0 && foodPlaceIds.length === 0) return null;
   const culture = attractions.length > 0 ? attractions : fallbackAttractions;
-  return [...new Set([...stay, ...culture, ...foodPlaceIds])];
+  return [...new Set([...culture, ...foodPlaceIds])];
 }

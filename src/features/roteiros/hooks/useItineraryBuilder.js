@@ -520,11 +520,10 @@ export default function useItineraryBuilder() {
     try {
       const budgetAmount = totals.perPerson > 0 ? totals.perPerson : 0;
       const maxPerDay = form.pace === "Intenso" ? 4 : form.pace === "Tranquilo" ? 2 : 3;
-      // Passeios + restaurantes + hospedagem reais escolhidos (null = sugestão automática do servidor)
+      // Passeios + restaurantes reais escolhidos (a hospedagem fica em "Onde ficar") (null = sugestão automática do servidor)
       const placeIds = buildPlaceIds({
         attractions: form.attractions,
         foodPlaceIds: form.foodPlaces,
-        stayPlaceId: form.stayPlaceId,
         fallbackAttractions: filteredAttractions.slice(0, daysCount * maxPerDay).map((p) => p.id),
       });
 
