@@ -103,6 +103,54 @@
   border-color: #0e1a3d;
 }
 
+.rc-modal__password {
+  display: flex;
+  gap: 8px;
+}
+
+.rc-modal__password input {
+  flex: 1;
+  min-width: 0;
+}
+
+.rc-modal__password-toggle {
+  flex: none;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rc-password-rules {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.rc-password-rules__item--ok {
+  color: var(--rc-success, #047857);
+}
+
+/* Texto só para leitores de tela */
+.rc-modal__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .rc-modal__checkbox {
   display: flex;
   align-items: flex-start;

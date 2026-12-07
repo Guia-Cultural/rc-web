@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
@@ -10,6 +10,8 @@ import { buildActivityTimeline, formatActivityDate } from "./accountActivity";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
 import { usersService } from "../../services/usersService";
+import { friendlyLabel } from "../../utils/labels";
+import { PASSWORD_RULES, passwordErrors } from "../../utils/passwordRules";
 import { fetchAddressByCep } from "../../utils/viacep";
 import {
   MAX_PLACE_PHOTOS,
@@ -42,11 +44,11 @@ const INSTITUTIONAL_CONTENT = {
       },
       {
         q: "Por que um local cadastrado não aparece imediatamente na busca pública?",
-        a: "Todo local submetido por um Nativo passa pelo status EM_AVALIACAO até ser aprovado por um administrador.",
+        a: "Todo local enviado por um Nativo fica em avaliação até ser aprovado por um administrador.",
       },
       {
         q: "Como o sistema gera os roteiros?",
-        a: "Os roteiros são calculados de forma determinística usando apenas locais reais aprovados no banco de dados, respeitando destino, período (até 30 dias), orçamento e preferências.",
+        a: "Os roteiros são montados automaticamente com base em locais reais já aprovados, respeitando destino, período (até 30 dias), orçamento e preferências.",
       },
     ],
   },
@@ -62,7 +64,7 @@ const INSTITUTIONAL_CONTENT = {
       },
       {
         q: "Criar roteiro personalizado",
-        a: "Entre com sua conta, acesse Roteiros, escolha destino, datas, orçamento e atrações para salvar seu itinerário no banco.",
+        a: "Entre com sua conta, acesse Roteiros, escolha destino, datas, orçamento e atrações para salvar seu roteiro na sua conta.",
         open: true,
       },
       {
@@ -87,11 +89,52 @@ const INSTITUTIONAL_CONTENT = {
       },
       {
         q: "Privacidade e segurança",
-        a: "Senhas são armazenadas com hash BCrypt, a sessão usa JWT e cada usuário acessa e gerencia apenas seus próprios dados, viagens e favoritos.",
+        a: "Sua senha é armazenada de forma protegida (criptografada) e cada pessoa acessa e gerencia apenas os próprios dados, viagens e favoritos.",
       },
     ],
   },
 };
+
+// Campo de senha com botão Mostrar/Ocultar. Os filhos (ex.: lista de requisitos) aparecem abaixo do campo.
+function PasswordField({ label, children, ...inputProps }) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="rc-modal__field">
+      <label htmlFor={id}>{label}</label>
+      <div className="rc-modal__password">
+        <input id={id} {...inputProps} type={visible ? "text" : "password"} />
+        <button
+          type="button"
+          className="rc-modal__password-toggle"
+          aria-pressed={visible}
+          aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+          onClick={() => setVisible((v) => !v)}
+        >
+          {visible ? "Ocultar" : "Mostrar"}
+        </button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// Lista de requisitos da senha: mostra, antes de enviar, o que já foi atendido e o que falta.
+function PasswordChecklist({ password }) {
+  return (
+    <ul className="rc-password-rules" aria-label="Requisitos da senha">
+      {PASSWORD_RULES.map((rule) => {
+        const ok = rule.test(password);
+        return (
+          <li key={rule.id} className={`rc-password-rules__item ${ok ? "rc-password-rules__item--ok" : ""}`}>
+            <span aria-hidden="true">{ok ? "✓" : "•"}</span> {rule.label}
+            <span className="rc-modal__sr">{ok ? " (atendido)" : " (pendente)"}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export default function AuthAccountModal() {
   const { modalAberto, openModal, closeModal } = useModal();
@@ -150,6 +193,8 @@ function AuthAccountModalContent({
     bio: user?.bio || "",
   }));
   const [passwordForm, setPasswordForm] = useState({ current: "", next: "", confirm: "" });
+  // Mensagem do formulário de troca de senha (aparece junto ao formulário, que fica no fim da aba)
+  const [passwordMsg, setPasswordMsg] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [trips, setTrips] = useState([]);
   const [myFeedbacks, setMyFeedbacks] = useState([]);
@@ -258,6 +303,22 @@ function AuthAccountModalContent({
     };
   }, [modalAberto, tab, user]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") closeModal();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeModal]);
+
+  // Ao trocar de aba, limpa os avisos da aba anterior
+  const selectTab = (nextTab) => {
+    setTab(nextTab);
+    setError("");
+    setSuccess("");
+    setPasswordMsg(null);
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -276,6 +337,16 @@ function AuthAccountModalContent({
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    const name = regName.trim();
+    if (!name) {
+      setError("Informe seu nome completo (não use apenas espaços).");
+      return;
+    }
+    const missingRules = passwordErrors(regPassword);
+    if (missingRules.length > 0) {
+      setError(`A senha ainda não atende aos requisitos: ${missingRules.join("; ")}.`);
+      return;
+    }
     if (regPassword !== regPasswordConfirm) {
       setError("A confirmação de senha não confere.");
       return;
@@ -283,7 +354,7 @@ function AuthAccountModalContent({
     setBusy(true);
     try {
       await register({
-        name: regName,
+        name,
         email: regEmail,
         password: regPassword,
         cep: regCep,
@@ -319,17 +390,23 @@ function AuthAccountModalContent({
     e.preventDefault();
     setError("");
     setSuccess("");
+    setPasswordMsg(null);
+    const missingRules = passwordErrors(passwordForm.next);
+    if (missingRules.length > 0) {
+      setPasswordMsg({ kind: "error", text: `A nova senha ainda não atende aos requisitos: ${missingRules.join("; ")}.` });
+      return;
+    }
     if (passwordForm.next !== passwordForm.confirm) {
-      setError("A confirmação da nova senha não confere.");
+      setPasswordMsg({ kind: "error", text: "A confirmação da nova senha não confere." });
       return;
     }
     setBusy(true);
     try {
       await usersService.changeOwnPassword(passwordForm.current, passwordForm.next);
       setPasswordForm({ current: "", next: "", confirm: "" });
-      setSuccess("Senha alterada com sucesso.");
+      setPasswordMsg({ kind: "success", text: "Senha alterada com sucesso." });
     } catch (err) {
-      setError(err.message || "Não foi possível alterar a senha.");
+      setPasswordMsg({ kind: "error", text: err.message || "Não foi possível alterar a senha." });
     } finally {
       setBusy(false);
     }
@@ -387,10 +464,11 @@ function AuthAccountModalContent({
     }
   };
 
-  const handleDeleteTrip = async (tripId) => {
+  const handleDeleteTrip = async (trip) => {
+    if (!window.confirm(`Excluir a viagem "${trip.destination}"? Esta ação não pode ser desfeita.`)) return;
     try {
-      await tripsService.remove(tripId);
-      setTrips((prev) => prev.filter((t) => t.id !== tripId));
+      await tripsService.remove(trip.id);
+      setTrips((prev) => prev.filter((t) => t.id !== trip.id));
     } catch (err) {
       setError(err.message);
     }
@@ -433,7 +511,7 @@ function AuthAccountModalContent({
             setMyPlaces(updatedList);
           }
           throw new Error(
-            `Local #${placeId} já foi salvo (${createdStatus}), mas o envio das fotos falhou: ${uploadErr.message}. Ajuste os arquivos e clique em "Reenviar fotos" sem duplicar o cadastro.`,
+            `Local #${placeId} já foi salvo (${friendlyLabel(createdStatus).toLowerCase()}), mas o envio das fotos falhou: ${uploadErr.message}. Ajuste os arquivos e clique em "Reenviar fotos" sem duplicar o cadastro.`,
             { cause: uploadErr }
           );
         }
@@ -463,7 +541,7 @@ function AuthAccountModalContent({
       setSuccess(
         createdStatus === "APROVADO"
           ? "Local cadastrado e aprovado."
-          : "Local enviado para avaliação do administrador (EM_AVALIACAO)."
+          : "Local enviado e em avaliação pelo administrador."
       );
     } catch (err) {
       setError(err.message || "Erro ao cadastrar local.");
@@ -505,6 +583,7 @@ function AuthAccountModalContent({
       className="rc-modal-backdrop"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="rc-modal-title"
       onClick={(e) => e.target === e.currentTarget && closeModal()}
     >
       <div className={`rc-modal ${modalAberto === "conta" ? "rc-modal--wide" : ""}`}>
@@ -514,7 +593,7 @@ function AuthAccountModalContent({
 
         {modalAberto === "entrar" && (
           <>
-            <h2 className="rc-modal__title">Entrar no Rota Cultural</h2>
+            <h2 id="rc-modal-title" className="rc-modal__title">Entrar no Rota Cultural</h2>
             <p className="rc-modal__subtitle">
               Acesse sua conta para favoritar locais, avaliar experiências e salvar seus roteiros.
             </p>
@@ -583,7 +662,7 @@ function AuthAccountModalContent({
 
         {modalAberto === "cadastrar" && (
           <>
-            <h2 className="rc-modal__title">Criar conta</h2>
+            <h2 id="rc-modal-title" className="rc-modal__title">Criar conta</h2>
             <p className="rc-modal__subtitle">
               Cadastre-se gratuitamente para planejar viagens e personalizar seus roteiros culturais.
             </p>
@@ -623,30 +702,24 @@ function AuthAccountModalContent({
                   />
                 </label>
               </div>
-              <label className="rc-modal__field">
-                Senha (mínimo 8 caracteres)
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={100}
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Crie uma senha segura"
-                />
-              </label>
-              <label className="rc-modal__field">
-                Confirmar senha
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={100}
-                  value={regPasswordConfirm}
-                  onChange={(e) => setRegPasswordConfirm(e.target.value)}
-                  placeholder="Repita a senha"
-                />
-              </label>
+              <PasswordField
+                label="Senha (8 a 72 caracteres)"
+                required
+                autoComplete="new-password"
+                value={regPassword}
+                onChange={(e) => setRegPassword(e.target.value)}
+                placeholder="Crie uma senha segura"
+              >
+                <PasswordChecklist password={regPassword} />
+              </PasswordField>
+              <PasswordField
+                label="Confirmar senha"
+                required
+                autoComplete="new-password"
+                value={regPasswordConfirm}
+                onChange={(e) => setRegPasswordConfirm(e.target.value)}
+                placeholder="Repita a senha"
+              />
               <label className="rc-modal__field">
                 Sobre você (opcional)
                 <textarea
@@ -667,7 +740,7 @@ function AuthAccountModalContent({
                   <strong>Solicitar perfil Nativo / Produtor Cultural</strong>
                   <br />
                   Permite cadastrar locais após aprovação. Por segurança, sua conta inicia como{" "}
-                  <code>USUARIO</code> até a validação por um administrador.
+                  <strong>Usuário</strong> até a validação por um administrador.
                 </span>
               </label>
               <button type="submit" className="rc-modal__btn" disabled={busy}>
@@ -687,9 +760,9 @@ function AuthAccountModalContent({
           <>
             <div className="rc-account__header">
               <div>
-                <h2 className="rc-modal__title" style={{ marginBottom: 4 }}>
+                <h2 id="rc-modal-title" className="rc-modal__title" style={{ marginBottom: 4 }}>
                   {user.name}
-                  <span className="rc-account__badge">{user.role}</span>
+                  <span className="rc-account__badge">{friendlyLabel(user.role)}</span>
                 </h2>
                 <p className="rc-modal__subtitle" style={{ marginBottom: 0 }}>
                   {user.email}
@@ -723,7 +796,7 @@ function AuthAccountModalContent({
 
             {user.nativeRequested && user.role === "USUARIO" && (
               <div className="rc-modal__alert rc-modal__alert--info">
-                Sua solicitação para o perfil <strong>NATIVO</strong> está aguardando aprovação de um administrador.
+                Sua solicitação para o perfil <strong>Nativo</strong> está aguardando aprovação de um administrador.
               </div>
             )}
 
@@ -731,35 +804,35 @@ function AuthAccountModalContent({
               <button
                 type="button"
                 className={`rc-account__tab ${tab === "dados" ? "rc-account__tab--active" : ""}`}
-                onClick={() => setTab("dados")}
+                onClick={() => selectTab("dados")}
               >
                 Meus dados
               </button>
               <button
                 type="button"
                 className={`rc-account__tab ${tab === "favoritos" ? "rc-account__tab--active" : ""}`}
-                onClick={() => setTab("favoritos")}
+                onClick={() => selectTab("favoritos")}
               >
                 Favoritos
               </button>
               <button
                 type="button"
                 className={`rc-account__tab ${tab === "viagens" ? "rc-account__tab--active" : ""}`}
-                onClick={() => setTab("viagens")}
+                onClick={() => selectTab("viagens")}
               >
                 Minhas viagens
               </button>
               <button
                 type="button"
                 className={`rc-account__tab ${tab === "avaliacoes" ? "rc-account__tab--active" : ""}`}
-                onClick={() => setTab("avaliacoes")}
+                onClick={() => selectTab("avaliacoes")}
               >
                 Avaliações
               </button>
               <button
                 type="button"
                 className={`rc-account__tab ${tab === "atividades" ? "rc-account__tab--active" : ""}`}
-                onClick={() => setTab("atividades")}
+                onClick={() => selectTab("atividades")}
               >
                 Atividades
               </button>
@@ -767,7 +840,7 @@ function AuthAccountModalContent({
                 <button
                   type="button"
                   className={`rc-account__tab ${tab === "locais" ? "rc-account__tab--active" : ""}`}
-                  onClick={() => setTab("locais")}
+                  onClick={() => selectTab("locais")}
                 >
                   Meus locais
                 </button>
@@ -830,41 +903,35 @@ function AuthAccountModalContent({
             {tab === "dados" && (
               <form className="rc-modal__form" onSubmit={handlePasswordChange} aria-label="Trocar senha">
                 <h3 className="rc-modal__demos-title">Trocar senha</h3>
-                <label className="rc-modal__field">
-                  Senha atual
-                  <input
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    value={passwordForm.current}
-                    onChange={(e) => setPasswordForm((p) => ({ ...p, current: e.target.value }))}
-                  />
-                </label>
+                {passwordMsg && (
+                  <div className={`rc-modal__alert rc-modal__alert--${passwordMsg.kind}`} role="alert">
+                    {passwordMsg.text}
+                  </div>
+                )}
+                <PasswordField
+                  label="Senha atual"
+                  required
+                  autoComplete="current-password"
+                  value={passwordForm.current}
+                  onChange={(e) => setPasswordForm((p) => ({ ...p, current: e.target.value }))}
+                />
                 <div className="rc-modal__row">
-                  <label className="rc-modal__field">
-                    Nova senha (mínimo 8 caracteres)
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      maxLength={100}
-                      autoComplete="new-password"
-                      value={passwordForm.next}
-                      onChange={(e) => setPasswordForm((p) => ({ ...p, next: e.target.value }))}
-                    />
-                  </label>
-                  <label className="rc-modal__field">
-                    Confirmar nova senha
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      maxLength={100}
-                      autoComplete="new-password"
-                      value={passwordForm.confirm}
-                      onChange={(e) => setPasswordForm((p) => ({ ...p, confirm: e.target.value }))}
-                    />
-                  </label>
+                  <PasswordField
+                    label="Nova senha (8 a 72 caracteres)"
+                    required
+                    autoComplete="new-password"
+                    value={passwordForm.next}
+                    onChange={(e) => setPasswordForm((p) => ({ ...p, next: e.target.value }))}
+                  >
+                    <PasswordChecklist password={passwordForm.next} />
+                  </PasswordField>
+                  <PasswordField
+                    label="Confirmar nova senha"
+                    required
+                    autoComplete="new-password"
+                    value={passwordForm.confirm}
+                    onChange={(e) => setPasswordForm((p) => ({ ...p, confirm: e.target.value }))}
+                  />
                 </div>
                 <div>
                   <button type="submit" className="rc-modal__btn rc-modal__btn--ghost" disabled={busy}>
@@ -943,7 +1010,7 @@ function AuthAccountModalContent({
                       <button
                         type="button"
                         className="rc-modal__btn rc-modal__btn--danger rc-modal__btn--sm"
-                        onClick={() => handleDeleteTrip(trip.id)}
+                        onClick={() => handleDeleteTrip(trip)}
                       >
                         Excluir
                       </button>
@@ -1147,10 +1214,10 @@ function AuthAccountModalContent({
                         Estado (UF)
                         <input
                           required
-                          maxLength={150}
+                          maxLength={2}
                           placeholder="SP"
                           value={newPlace.state}
-                          onChange={(e) => setNewPlace((p) => ({ ...p, state: e.target.value }))}
+                          onChange={(e) => setNewPlace((p) => ({ ...p, state: e.target.value.toUpperCase() }))}
                         />
                       </label>
                     </div>
@@ -1205,6 +1272,8 @@ function AuthAccountModalContent({
                         Latitude (opcional)
                         <input
                           type="number"
+                          min="-90"
+                          max="90"
                           step="any"
                           placeholder="-23.55052"
                           value={newPlace.latitude}
@@ -1215,6 +1284,8 @@ function AuthAccountModalContent({
                         Longitude (opcional)
                         <input
                           type="number"
+                          min="-180"
+                          max="180"
                           step="any"
                           placeholder="-46.63331"
                           value={newPlace.longitude}
@@ -1226,7 +1297,9 @@ function AuthAccountModalContent({
                       Site oficial (opcional)
                       <input
                         type="url"
-                        placeholder="https://"
+                        pattern="https?://\S+"
+                        title="Informe um endereço começando com http:// ou https://"
+                        placeholder="https://…"
                         value={newPlace.officialWebsite}
                         onChange={(e) => setNewPlace((p) => ({ ...p, officialWebsite: e.target.value }))}
                       />
@@ -1273,7 +1346,7 @@ function AuthAccountModalContent({
                         <div>
                           <h4>
                             {pl.name}{" "}
-                            <span className={`rc-status-pill rc-status-pill--${pl.status}`}>{pl.status}</span>
+                            <span className={`rc-status-pill rc-status-pill--${pl.status}`}>{friendlyLabel(pl.status)}</span>
                           </h4>
                           <p>
                             {pl.city} - {pl.state}
@@ -1322,12 +1395,12 @@ function AuthAccountModalContent({
 
         {institutional && (
           <>
-            <h2 className="rc-modal__title">{institutional.title}</h2>
+            <h2 id="rc-modal-title" className="rc-modal__title">{institutional.title}</h2>
             <p className="rc-modal__subtitle">{institutional.subtitle}</p>
             {institutional.isContact ? (
               contactSent ? (
                 <div className="rc-modal__alert rc-modal__alert--success">
-                  Mensagem registrada localmente na sessão (formulário institucional demonstrativo — o backend atual não possui envio automático de e-mail).
+                  Mensagem registrada apenas neste navegador. Este formulário é uma demonstração e ainda não envia e-mails.
                 </div>
               ) : (
                 <form
@@ -1349,7 +1422,7 @@ function AuthAccountModalContent({
                   }}
                 >
                   <div className="rc-modal__alert rc-modal__alert--info" style={{ marginBottom: 4 }}>
-                    Atendimento demonstrativo: para contato técnico oficial, utilize o repositório Guia-Cultural.
+                    Atendimento demonstrativo: a mensagem não é enviada por e-mail.
                   </div>
                   <label className="rc-modal__field">
                     Seu nome
