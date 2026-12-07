@@ -59,8 +59,39 @@ function formatPlacePrice(price, estimatedCost) {
   return "Consulte";
 }
 
-function normalizeText(value = "") {
-  return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Limite de páginas (de 50 locais) por grupo, para não sobrecarregar a API em cidades grandes
+const MAX_PAGES_PER_GROUP = 4;
+const EMPTY_CITY = { culture: [], food: [], lodging: [], loading: false, error: "" };
+
+// Busca locais da cidade página por página (até MAX_PAGES_PER_GROUP)
+async function fetchCityPlaces(params) {
+  const all = [];
+  for (let page = 0; page < MAX_PAGES_PER_GROUP; page++) {
+    const res = await placesService.getPagedPlaces({ ...params, page, size: 50 });
+    const content = Array.isArray(res?.content) ? res.content : [];
+    all.push(...content);
+    if (res?.last !== false || content.length === 0) break;
+  }
+  return all;
+}
+
+function uniqueById(places) {
+  const seen = new Set();
+  return places.filter((p) => {
+    if (seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  });
+}
+
+// Imagem (foto própria ou ilustração da categoria) e texto de preço para os cartões
+function enrichPlace(p) {
+  return {
+    ...p,
+    imageUrl: p.coverImage ? cardImageUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
+    fallbackUrl: getPlaceFallbackImage(p.categoryName),
+    priceLabel: formatPlacePrice(p.price, p.estimatedCost),
+  };
 }
 
 const initialStart = toIsoDate(7);
@@ -129,14 +160,13 @@ export default function useItineraryBuilder() {
     destination: searchParams.get("destino") || "",
   }));
   const [categories, setCategories] = useState([]);
-  const [approvedPlaces, setApprovedPlaces] = useState([]);
   const [savedTrips, setSavedTrips] = useState([]);
   const [activeTrip, setActiveTrip] = useState(null);
   const [persistedDays, setPersistedDays] = useState([]);
   const [recommendationInfo, setRecommendationInfo] = useState("");
   const [isPreviewMode, setIsPreviewMode] = useState(false);
-  // Restaurantes e hospedagens reais da cidade escolhida (carregados da API ao mudar o destino)
-  const [cityPlaces, setCityPlaces] = useState({ key: "", food: [], lodging: [], loading: false, error: "" });
+  // Locais reais da cidade escolhida (passeios, restaurantes e hospedagens), carregados ao mudar o destino
+  const [cityCatalog, setCityCatalog] = useState({ key: "", ...EMPTY_CITY });
 
   const [generated, setGenerated] = useState(false);
   const [activeDay, setActiveDay] = useState(0);
@@ -154,22 +184,14 @@ export default function useItineraryBuilder() {
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
+  // Só as categorias carregam ao abrir a página; os locais vêm depois que a cidade é escolhida
   useEffect(() => {
     let active = true;
-    Promise.all([
-      categoriesService.getAll().catch(() => []),
-      placesService.getPublicPlaces().catch(() => []),
-    ])
-      .then(([cats, pls]) => {
-        if (!active) return;
-        setCategories(Array.isArray(cats) ? cats : []);
-        const enriched = (Array.isArray(pls) ? pls : []).map((p) => ({
-          ...p,
-          imageUrl: p.coverImage ? cardImageUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
-          fallbackUrl: getPlaceFallbackImage(p.categoryName),
-          priceLabel: formatPlacePrice(p.price, p.estimatedCost),
-        }));
-        setApprovedPlaces(enriched);
+    categoriesService
+      .getAll()
+      .catch(() => [])
+      .then((cats) => {
+        if (active) setCategories(Array.isArray(cats) ? cats : []);
       })
       .finally(() => {
         if (active) setLoadingCatalog(false);
@@ -316,6 +338,69 @@ export default function useItineraryBuilder() {
     return undefined;
   }, [isAuthenticated, loadSavedTrip, searchParams]);
 
+  // Categorias da etapa de atrações (sem Gastronomia e Hospedagem, que têm etapas próprias)
+  const attractionCategories = useMemo(
+    () => categories.filter((cat) => !isFoodCategory(cat.name) && !isLodgingCategory(cat.name)),
+    [categories]
+  );
+  const attractionCatIds = attractionCategories.map((cat) => cat.id).join(",");
+  const foodCatId = categories.find((cat) => isFoodCategory(cat.name))?.id || null;
+  const lodgingCatId = categories.find((cat) => isLodgingCategory(cat.name))?.id || null;
+  const destinationInfo = useMemo(() => parseDestination(form.destination, form.state), [form.destination, form.state]);
+  const cityKey = destinationInfo.city ? `${destinationInfo.city}|${destinationInfo.state}` : "";
+
+  useEffect(() => {
+    // Espera as categorias para separar passeios, restaurantes e hospedagens
+    if (!cityKey || loadingCatalog) return undefined;
+    let active = true;
+    const base = { city: destinationInfo.city, state: destinationInfo.state || undefined };
+    const cultureIds = attractionCatIds ? attractionCatIds.split(",") : [];
+    // Uma busca por categoria de passeio; sem categorias conhecidas, busca tudo e tira comida/hospedagem
+    const loadCulture = () =>
+      cultureIds.length
+        ? Promise.all(cultureIds.map((catId) => fetchCityPlaces({ ...base, catId }))).then((lists) => lists.flat())
+        : fetchCityPlaces(base).then((list) =>
+            list.filter((p) => !isFoodCategory(p.categoryName) && !isLodgingCategory(p.categoryName))
+          );
+    // Espera a pessoa parar de digitar o destino antes de buscar
+    const timer = window.setTimeout(() => {
+      setCityCatalog((prev) => ({ ...prev, key: cityKey, loading: true, error: "" }));
+      Promise.all([
+        loadCulture(),
+        foodCatId ? fetchCityPlaces({ ...base, catId: foodCatId }) : [],
+        lodgingCatId ? fetchCityPlaces({ ...base, catId: lodgingCatId }) : [],
+      ])
+        .then(([culture, food, lodging]) => {
+          if (!active) return;
+          setCityCatalog({
+            key: cityKey,
+            culture: uniqueById(culture).map(enrichPlace),
+            food: food.map(enrichPlace),
+            lodging: lodging.map(enrichPlace),
+            loading: false,
+            error: "",
+          });
+        })
+        .catch((err) => {
+          if (!active) return;
+          setCityCatalog({
+            key: cityKey,
+            ...EMPTY_CITY,
+            error: err.message || "Não foi possível carregar os locais desta cidade.",
+          });
+        });
+    }, 400);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [attractionCatIds, cityKey, destinationInfo.city, destinationInfo.state, foodCatId, lodgingCatId, loadingCatalog]);
+
+  // Só usa a lista quando ela é da cidade atual
+  const currentCity = cityCatalog.key === cityKey ? cityCatalog : EMPTY_CITY;
+  const cityLoading = Boolean(cityKey) && (loadingCatalog || cityCatalog.key !== cityKey || cityCatalog.loading);
+  const approvedPlaces = currentCity.culture;
+
   const groupCount = groupSizes[form.group] ?? 1;
   const selectedPlaces = useMemo(
     () => approvedPlaces.filter((place) => form.attractions.includes(place.id)),
@@ -335,34 +420,9 @@ export default function useItineraryBuilder() {
   const budget = budgetStatus(totals, form.budgetProfile, form.days);
   const formView = useMemo(() => ({ ...form, costs }), [form, costs]);
 
-  const availableCities = useMemo(() => {
-    const map = new Map();
-    approvedPlaces.forEach((p) => {
-      const label = `${p.city} - ${p.state}`;
-      map.set(label, (map.get(label) || 0) + 1);
-    });
-    return [...map.entries()].map(([label, count]) => ({ label, count }));
-  }, [approvedPlaces]);
-
+  // Os locais já vêm só da cidade escolhida; aqui ficam os filtros de categoria e preço
   const filteredAttractions = useMemo(() => {
-    const destTokens = normalizeText(form.destination)
-      .split(/[-,|/–]+/)
-      .map((t) => t.trim())
-      .filter((t) => t.length >= 2);
-
-    // "Salvador – BA": locais da cidade escolhida. O estado só vale quando a cidade não tem locais cadastrados.
-    const matchesCity = (place) => {
-      const cityNorm = normalizeText(place.city);
-      return Boolean(cityNorm) && destTokens.some((tok) => cityNorm === tok || (tok.length > 3 && cityNorm.includes(tok)));
-    };
-    const matchesState = (place) => destTokens.includes(normalizeText(place.state));
-    const byDestination = destTokens.length === 0
-      ? approvedPlaces
-      : approvedPlaces.some(matchesCity)
-        ? approvedPlaces.filter(matchesCity)
-        : approvedPlaces.filter(matchesState);
-
-    return byDestination.filter((place) => {
+    return approvedPlaces.filter((place) => {
       // Restaurantes e hospedagens têm etapas próprias (alimentação e hospedagem)
       if (isFoodCategory(place.categoryName) || isLodgingCategory(place.categoryName)) {
         return false;
@@ -379,74 +439,19 @@ export default function useItineraryBuilder() {
       }
       return true;
     });
-  }, [approvedPlaces, form.attractionFilter, form.categoryIds, form.destination]);
+  }, [approvedPlaces, form.attractionFilter, form.categoryIds]);
 
-  // Categorias da etapa de atrações (sem Gastronomia e Hospedagem, que têm etapas próprias)
-  const attractionCategories = useMemo(
-    () => categories.filter((cat) => !isFoodCategory(cat.name) && !isLodgingCategory(cat.name)),
-    [categories]
-  );
-  const foodCatId = categories.find((cat) => isFoodCategory(cat.name))?.id || null;
-  const lodgingCatId = categories.find((cat) => isLodgingCategory(cat.name))?.id || null;
-  const destinationInfo = useMemo(() => parseDestination(form.destination, form.state), [form.destination, form.state]);
-  const cityKey = destinationInfo.city ? `${destinationInfo.city}|${destinationInfo.state}` : "";
-
-  useEffect(() => {
-    if (!cityKey) return undefined;
-    let active = true;
-    const loadCategory = (catId) =>
-      catId
-        ? placesService
-            .getPagedPlaces({
-              city: destinationInfo.city,
-              state: destinationInfo.state || undefined,
-              catId,
-              page: 0,
-              size: 50,
-            })
-            .then((res) => (Array.isArray(res?.content) ? res.content : []))
-        : Promise.resolve([]);
-    const timer = window.setTimeout(() => {
-      setCityPlaces((prev) => ({ ...prev, key: cityKey, loading: true, error: "" }));
-      Promise.all([loadCategory(foodCatId), loadCategory(lodgingCatId)])
-        .then(([food, lodging]) => {
-          if (!active) return;
-          const enrich = (p) => ({
-            ...p,
-            imageUrl: p.coverImage ? cardImageUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
-            fallbackUrl: getPlaceFallbackImage(p.categoryName),
-            priceLabel: formatPlacePrice(p.price, p.estimatedCost),
-          });
-          setCityPlaces({ key: cityKey, food: food.map(enrich), lodging: lodging.map(enrich), loading: false, error: "" });
-        })
-        .catch((err) => {
-          if (!active) return;
-          setCityPlaces({
-            key: cityKey,
-            food: [],
-            lodging: [],
-            loading: false,
-            error: err.message || "Não foi possível carregar os restaurantes e hospedagens desta cidade.",
-          });
-        });
-    }, 300);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [cityKey, destinationInfo.city, destinationInfo.state, foodCatId, lodgingCatId]);
-
-  // Só usa a lista quando ela é da cidade atual; ordena pela proximidade dos passeios escolhidos
-  const currentCityPlaces = cityPlaces.key === cityKey ? cityPlaces : { food: [], lodging: [], loading: false, error: "" };
+  // Restaurantes e hospedagens ordenados pela proximidade dos passeios escolhidos (ou dos passeios da cidade)
   const proximityReference = selectedPlaces.length > 0 ? selectedPlaces : filteredAttractions;
   const cityFood = useMemo(
-    () => orderByProximity(currentCityPlaces.food, proximityReference),
-    [currentCityPlaces.food, proximityReference]
+    () => orderByProximity(currentCity.food, proximityReference),
+    [currentCity.food, proximityReference]
   );
   const cityLodging = useMemo(
-    () => orderByProximity(currentCityPlaces.lodging, proximityReference),
-    [currentCityPlaces.lodging, proximityReference]
+    () => orderByProximity(currentCity.lodging, proximityReference),
+    [currentCity.lodging, proximityReference]
   );
+
   const stayPlace = cityLodging.find((p) => p.id === form.stayPlaceId) || null;
   const chosenFoodPlaces = cityFood.filter((p) => form.foodPlaces.includes(p.id));
 
@@ -705,18 +710,17 @@ export default function useItineraryBuilder() {
     cityName: destinationInfo.city,
     cityFood,
     cityLodging,
-    cityPlacesLoading: currentCityPlaces.loading,
-    cityPlacesError: currentCityPlaces.error,
+    cityPlacesLoading: cityLoading,
+    cityPlacesError: currentCity.error,
     stayPlace,
     chosenFoodPlaces,
-    availableCities,
     savedTrips,
     activeTrip,
     loadSavedTrip,
     deleteSavedTrip,
     updateItineraryItem,
     deleteItineraryItem,
-    loadingCatalog,
+    loadingCatalog: cityLoading,
     submitting,
     generated,
     isPreviewMode,

@@ -212,7 +212,6 @@ export default function Roteiros() {
                 form={builder.form}
                 update={builder.update}
                 themeKey={themeKey}
-                availableCities={builder.availableCities}
                 hidden={stepIndex !== 0}
               />
               <StyleStep
