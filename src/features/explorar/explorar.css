@@ -681,6 +681,11 @@
   background: var(--exp-orange);
 }
 
+/* Preço não informado: cor neutra (não é gratuito nem pago) */
+.exp-card__price--unknown {
+  background: var(--rc-muted);
+}
+
 /* Botão de favorito posicionado no canto inferior direito da foto para não colidir com categoria/preço */
 .exp-card__fav {
   position: absolute;
@@ -932,6 +937,10 @@
 
 .exp-modal__price.is-paid {
   background: var(--exp-orange);
+}
+
+.exp-modal__price.is-unknown {
+  background: var(--rc-muted);
 }
 
 .exp-modal__nav {

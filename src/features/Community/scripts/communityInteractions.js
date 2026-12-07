@@ -253,7 +253,6 @@ const VIEWS={
  <div class="community-form__field"><label for="s-nova">Nova senha</label><input class="community-form__input" id="s-nova" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"><div class="community-form__error" data-e="nova"></div></div>
  <div class="community-form__field"><label for="s-conf">Confirmar nova senha</label><input class="community-form__input" id="s-conf" type="password" autocomplete="new-password"><div class="community-form__error" data-e="conf"></div></div>
  <button class="community-button community-button--themed" type="submit">Salvar nova senha</button></form>
- <h3>Esqueceu a senha?</h3><p style="margin:0 0 .8rem;font-weight:700;color:var(--community-muted)">Enviamos um link de redefinição para <b style="color:var(--community-navy)">${esc(P.email)}</b>.</p><button class="community-button community-button--small community-button--ghost" data-forgot>Enviar link</button>
  <h3>Sair da conta</h3><button class="community-button community-perigo community-button--small" data-sair>${ic('x')}Sair da conta</button>`};
 function renderConta(){const s=SECS.find(x=>x[0]===contaSec);
  $$('.community-account-panel__item').forEach(b=>b.setAttribute('aria-current',b.dataset.sec===contaSec));
@@ -266,7 +265,6 @@ on(contaEl,'click',e=>{
  const s=e.target.closest('[data-sec]');if(s){contaSec=s.dataset.sec;return renderConta()}
  const t=e.target.closest('[data-tema]');if(t){temaK=t.dataset.tema;try{localStorage.setItem(TK,temaK)}catch{/* A troca de tema continua ativa durante esta sessão. */}return aplicaTema()}
  if(e.target.closest('[data-go]')){closeConta();return $('#escrever')?.scrollIntoView()}
- if(e.target.closest('[data-forgot]'))return toast('Use a recuperação ou edição de perfil na conta principal.');
  if(e.target.closest('[data-sair]')){closeConta();$('#out')?.classList.add('is-visible')}});
 on(contaEl,'submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='fdados'){const nome=$('#d-nome').value.trim(),em=$('#d-email').value.trim();

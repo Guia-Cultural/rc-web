@@ -1,11 +1,14 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import SectionHeader from "./SectionHeader";
 
-export function ResidentTipsSection({ tips, user, place, onRegister, onManage }) {
+// Seção "Moradores": só avaliações reais de Nativos da cidade do local (selo "Nativo de {cidade}").
+// Sem avaliações de moradores e sem ações para o usuário, a seção não aparece.
+export function ResidentTipsSection({ reviews = [], user, place, onRegister, onManage }) {
   const canCreate = user?.role === "NATIVO" || user?.role === "ADMIN";
   const canEdit = user && (user.role === "ADMIN" || Number(user.id) === Number(place.userId));
+  const nativeReviews = reviews.filter((review) => review.authorLocalNative && review.commentary);
+
+  if (nativeReviews.length === 0 && !canEdit && !canCreate) return null;
 
   const actions = (
     <div className="lact">
@@ -30,125 +33,37 @@ export function ResidentTipsSection({ tips, user, place, onRegister, onManage })
         <SectionHeader
           icon="home"
           badge="Nativos"
-          lead="Colaboradores nativos podem submeter novos locais culturais para avaliação."
+          lead="Avaliações reais de quem mora na cidade deste local."
           split
           action={actions}
         >
           Contribuições de <em className="hl">quem mora aqui</em>
         </SectionHeader>
-        <div className="fbs">
-          {tips.map((tip) => (
-            <article className="fbc rv" key={tip.id}>
-              <span className="tipt">
-                <LegacyIcon name="home" />
-                {tip.role} (exemplo ilustrativo)
-              </span>
-              <p style={{ fontWeight: 700, fontSize: "1.02rem" }}>“{tip.text}”</p>
-              <div className="rby" style={{ marginTop: 12 }}>
-                <span className="av2">{tip.author[0]}</span>
-                <div>
-                  <strong style={{ display: "block", color: "var(--navy)" }}>{tip.author}</strong>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function VisitorRoutesSection({ routes, place }) {
-  const navigate = useNavigate();
-  const [expandedId, setExpandedId] = useState(null);
-
-  return (
-    <section className="lsec w" id="roteiros">
-      <div className="wrap">
-        <SectionHeader
-          icon="map"
-          badge="Roteiros"
-          lead="Planeje um roteiro real passando por este destino na nossa ferramenta de itinerários."
-          split
-          action={
-            <button
-              className="btn"
-              type="button"
-              onClick={() => navigate(`/roteiros?destino=${encodeURIComponent(place.city)}`)}
-            >
-              <LegacyIcon name="plus" />
-              Criar roteiro para {place.city}
-            </button>
-          }
-        >
-          Roteiros sugeridos <em className="hl">(modelos ilustrativos)</em>
-        </SectionHeader>
-        <div className="rgrid">
-          {routes.map((route, idx) => {
-            const isOpen = expandedId === route.id;
-            return (
-              <article
-                className={`rcard rv ${isOpen ? "open" : ""}`}
-                style={{ "--d": `${idx * 0.08}s` }}
-                key={route.id}
-              >
-                <header className="rh">
-                  <h4>{route.title}</h4>
-                  <span className="rl">
-                    <LegacyIcon name="heart" />
-                    {route.likes}
+        {nativeReviews.length === 0 ? (
+          <p className="hint">Ainda não há avaliações de moradores desta cidade para este local.</p>
+        ) : (
+          <div className="fbs">
+            {nativeReviews.slice(0, 6).map((review) => {
+              const authorName = review.userName || "Morador";
+              return (
+                <article className="fbc rv" key={review.id}>
+                  <span className="tipt">
+                    <LegacyIcon name="home" />
+                    Nativo de {review.authorCity}
                   </span>
-                </header>
-                <div className="rb">
-                  <div className="rmeta">
-                    <span>
-                      <LegacyIcon name="calendar" />
-                      {route.duration}
-                    </span>
-                    <span>
-                      <LegacyIcon name="dollar" />
-                      {route.budget}
-                    </span>
+                  <p style={{ fontWeight: 700, fontSize: "1.02rem" }}>“{review.commentary}”</p>
+                  <div className="rby" style={{ marginTop: 12 }}>
+                    <span className="av2">{authorName[0]?.toUpperCase() || "M"}</span>
+                    <div>
+                      <strong style={{ display: "block", color: "var(--navy)" }}>{authorName}</strong>
+                      <small>Nota {Number(review.assessment || 0)} de 5</small>
+                    </div>
                   </div>
-                  <ol className="rsteps">
-                    {route.stops.map((stop, stepIdx) => (
-                      <li key={stop} className={!isOpen && stepIdx >= 3 ? "hid" : undefined}>
-                        {stop}
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="rtip">
-                    <LegacyIcon name="r-bulb" />
-                    <span>Sugestão ilustrativa adaptável no planejador real.</span>
-                  </div>
-                  <div className="rby">
-                    <span className="av2">{route.author[0]}</span>
-                    <span>Por {route.author}</span>
-                  </div>
-                </div>
-                <footer className="rfoot">
-                  {route.stops.length > 3 && (
-                    <button
-                      type="button"
-                      className="btn ghost xs"
-                      onClick={() => setExpandedId(isOpen ? null : route.id)}
-                    >
-                      {isOpen ? "Ver menos" : "Ver todas as paradas"}
-                    </button>
-                  )}
-                  <button
-                    className="btn xs rsave"
-                    type="button"
-                    onClick={() => navigate(`/roteiros?destino=${encodeURIComponent(place.city)}`)}
-                  >
-                    <LegacyIcon name="map" />
-                    Planejar roteiro real
-                  </button>
-                </footer>
-              </article>
-            );
-          })}
-        </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

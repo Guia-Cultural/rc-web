@@ -87,18 +87,20 @@ VITE_API_URL=http://localhost:8081
 | `/admin` | **Painel Administrativo** (`AdminPage.jsx`) | Exclusivo para `ADMIN`: aprovação/rejeição de locais (`EM_AVALIACAO`, `APROVADO`, `REJEITADO` com motivo) com pré-visualização das imagens enviadas, CRUD de categorias e aprovação de solicitações para `NATIVO` / alteração de roles. |
 | `/comunidade` | **Comunidade & Blog** (`Community.jsx`) | Layout e identidade preservados com header/footer unificados e indicação explícita de que os posts/artigos são conteúdo demonstrativo fora do escopo transacional do MVP. |
 
-- **Modal de Autenticação e Conta (`AuthAccountModal.jsx`)**: login (com preenchimento rápido das contas demo), cadastro com fluxo explícito de solicitação `NATIVO` (não concede privilégio imediato) e painel de conta com abas **Meus Dados**, **Favoritos**, **Minhas Viagens** e **Meus Locais** (incluindo envio de novo local com campos opcionais e upload multipart com retentativa segura em caso de falha parcial).
+- **Modal de Autenticação e Conta (`AuthAccountModal.jsx`)**: login (com preenchimento rápido do e-mail das contas demo em `dev`), cadastro com fluxo explícito de solicitação `NATIVO` (não concede privilégio imediato) e painel de conta com abas **Meus Dados**, **Favoritos**, **Minhas Viagens** e **Meus Locais** (incluindo envio de novo local com campos opcionais e upload multipart com retentativa segura em caso de falha parcial).
 - **Roteamento SPA na Vercel (`vercel.json`)**: configurado rewrite global para `/index.html`, permitindo recarregar diretamente rotas como `/explorar`, `/local/:id`, `/roteiros` e `/admin`.
 
 ---
 
 ## Contas Demonstrativas
 
-Quando o backend `rc-service` sobe com o `DataInitializer` ativo, estão disponíveis as contas (senha **`Senha@123`**):
+Somente no ambiente local (`dev`), o `DataInitializer` do `rc-service` cria as contas abaixo **se** a variável `APP_SEED_DEMO_PASSWORD` estiver definida no `.env` local do backend (arquivo não versionado). A senha não fica no código, no README nem no bundle do frontend; os botões de conta demo do modal (exibidos só em `npm run dev`) preenchem apenas o e-mail.
 
 - **Administrador (`ADMIN`):** `admin@rotacultural.com`
 - **Nativo (`NATIVO`):** `nativo@rotacultural.com`
 - **Usuário (`USUARIO`):** `usuario@rotacultural.com`
+
+Em produção (`prod`) essas contas não são criadas.
 
 ---
 

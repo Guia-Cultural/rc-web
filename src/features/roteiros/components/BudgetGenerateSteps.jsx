@@ -24,8 +24,8 @@ export function BudgetStep({ form, setCost, selectBudgetProfile, budget, totals,
             Quanto você quer <em className="hl">gastar?</em>
           </h2>
           <p className="lead">
-            Os valores por pessoa são calculados pela hospedagem, refeições, ingressos e transportes escolhidos.
-            Ajuste qualquer categoria à mão; escolher um estilo recalcula tudo.
+            Hospedagem, refeições e ingressos são calculados pelas suas escolhas; o transporte é o valor que você
+            informar. Ajuste qualquer categoria à mão; escolher um estilo recalcula os valores calculados.
           </p>
         </div>
 
@@ -104,6 +104,7 @@ export function GenerateStep({
   isAuthenticated,
   onGenerate,
   onReset,
+  editingTripId = null,
   hidden = false,
 }) {
   const summaryRows = [
@@ -128,7 +129,7 @@ export function GenerateStep({
           </h2>
           <p className="lead">
             {isAuthenticated
-              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu itinerário no banco de dados."
+              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu roteiro."
               : "Gere uma prévia com recomendações reais ou entre na sua conta para salvar viagem e itinerário no banco."}
           </p>
         </div>
@@ -150,9 +151,11 @@ export function GenerateStep({
               <LegacyIcon name="sparkles" />
               {submitting
                 ? "Gerando roteiro..."
-                : isAuthenticated
-                  ? "Gerar e salvar roteiro"
-                  : "Gerar prévia do roteiro"}
+                : !isAuthenticated
+                  ? "Gerar prévia do roteiro"
+                  : editingTripId
+                    ? `Atualizar roteiro #${editingTripId}`
+                    : "Gerar e salvar roteiro"}
             </button>
             <button className="btn ghost" type="button" onClick={onReset} disabled={submitting}>
               Recomeçar

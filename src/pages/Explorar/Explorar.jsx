@@ -16,7 +16,7 @@ import { placesService } from "../../services/placesService";
 const PAGE_SIZE = 12;
 
 export default function Explorar() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { openModal } = useModal();
   const navigate = useNavigate();
 
@@ -207,6 +207,7 @@ export default function Explorar() {
         place={selectedPlace}
         isFav={selectedPlace ? activeFavoriteIds.includes(selectedPlace.id) : false}
         isAuthenticated={isAuthenticated}
+        currentUserId={user?.id ?? null}
         onClose={() => setSelectedPlace(null)}
         onToggleFavorite={handleToggleFavorite}
         onOpenFull={handleOpenFull}

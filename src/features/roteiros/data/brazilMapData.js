@@ -96,31 +96,6 @@ export const BUDGET_PRESETS = {
   "Sem preocupações": [350, 250, 150, 100],
 };
 
-export const STAY_OPTIONS_BY_TYPE = {
-  hotel: [
-    { id: "hotel-centro", name: "Hotel Centro Histórico", price: 240, rating: 4.6, neighborhood: "Centro" },
-    { id: "hotel-jardins", name: "Hotel Boutique Jardim", price: 320, rating: 4.8, neighborhood: "Vila Nova" },
-    { id: "hotel-orla", name: "Grand Hotel Panorâmico", price: 460, rating: 4.9, neighborhood: "Mirante Sul" },
-  ],
-  pousada: [
-    { id: "pousada-flor", name: "Pousada Solar das Flores", price: 145, rating: 4.7, neighborhood: "Largo da Matriz" },
-    { id: "pousada-casa", name: "Pousada Recanto Cultural", price: 185, rating: 4.8, neighborhood: "Santa Teresa" },
-    { id: "pousada-charme", name: "Pousada Alto da Colina", price: 250, rating: 4.9, neighborhood: "Morro Verde" },
-  ],
-  casa: [
-    { id: "casa-quintal", name: "Casa com Quintal Arborizado", price: 220, rating: 4.7, neighborhood: "Bairro Bom Fim" },
-    { id: "casa-varanda", name: "Sobrado com Varanda Ampla", price: 290, rating: 4.8, neighborhood: "Vila Madalena" },
-  ],
-  apartamento: [
-    { id: "apt-studio", name: "Studio Próximo ao Metrô", price: 165, rating: 4.6, neighborhood: "Centro Novo" },
-    { id: "apt-familia", name: "Apartamento Cultural 2 Quartos", price: 225, rating: 4.7, neighborhood: "Orla" },
-  ],
-  camping: [
-    { id: "camp-parque", name: "Camping Raízes da Serra", price: 50, rating: 4.6, neighborhood: "Parque Municipal" },
-    { id: "camp-lago", name: "Eco Camping Lagoa Clara", price: 75, rating: 4.8, neighborhood: "Estrada Real" },
-  ],
-};
-
 export function buildDividerMaskUrl(kind = "wave") {
   let d = "";
   if (kind === "wave") {

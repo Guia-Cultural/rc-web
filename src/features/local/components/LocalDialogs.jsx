@@ -151,9 +151,9 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   return (
     <DialogShell title="Cadastrar local cultural" icon="plus" onClose={onClose} wide>
       <p className="hint">
-        Locais cadastrados por perfis Nativo iniciam com status EM_AVALIACAO até aprovação por um administrador.
+        Locais cadastrados por perfis Nativo ficam em avaliação até a aprovação de um administrador.
       </p>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {error && <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <h4>1. Informações</h4>
@@ -274,6 +274,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Latitude (opcional)
             <input
               type="number"
+              min="-90"
+              max="90"
               step="any"
               placeholder="-23.55052"
               value={form.latitude}
@@ -284,6 +286,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Longitude (opcional)
             <input
               type="number"
+              min="-180"
+              max="180"
               step="any"
               placeholder="-46.63331"
               value={form.longitude}
@@ -362,24 +366,26 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   );
 }
 
-function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage, onSetCover }) {
+function ManageDialog({ place, isAdmin, categories = [], onClose, onUpdate, onDeleteImage, onSetCover, onDeletePlace }) {
   const existingImages = place.uploadedImages || [];
+  // Se já existe uma alteração aguardando aprovação, o formulário começa com ela (o dono continua de onde parou)
+  const source = place.pendingEdit && !isAdmin ? { ...place, ...place.pendingEdit } : place;
   const [form, setForm] = useState({
-    name: place.name || "",
-    description: place.description || "",
-    catId: place.catId ? String(place.catId) : categories[0]?.id ? String(categories[0].id) : "",
-    address: place.address || "",
-    city: place.city || "",
-    state: place.state || "",
-    country: place.country || "Brasil",
-    latitude: place.latitude ?? "",
-    longitude: place.longitude ?? "",
-    businessHours: place.businessHours || "",
-    price: place.price || "GRATUITO",
-    estimatedCost: place.estimatedCost ?? "",
-    officialWebsite: place.officialWebsite || "",
-    ticketLink: place.ticketLink || "",
-    contact: place.contact || "",
+    name: source.name || "",
+    description: source.description || "",
+    catId: source.catId ? String(source.catId) : categories[0]?.id ? String(categories[0].id) : "",
+    address: source.address || "",
+    city: source.city || "",
+    state: source.state || "",
+    country: source.country || "Brasil",
+    latitude: source.latitude ?? "",
+    longitude: source.longitude ?? "",
+    businessHours: source.businessHours || "",
+    price: source.price || "GRATUITO",
+    estimatedCost: source.estimatedCost ?? "",
+    officialWebsite: source.officialWebsite || "",
+    ticketLink: source.ticketLink || "",
+    contact: source.contact || "",
   });
   const [newFiles, setNewFiles] = useState([]);
   const [error, setError] = useState("");
@@ -415,7 +421,23 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
 
   return (
     <DialogShell title="Editar local e galeria" icon="settings" onClose={onClose} wide>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {place.status === "APROVADO" && !isAdmin && (
+        <p className="hint" style={{ color: "var(--rc-info)", fontWeight: 700 }}>
+          {place.hasPendingEdit
+            ? "Este local tem uma alteração aguardando aprovação. Ao salvar, ela é substituída por esta nova versão."
+            : "Este local já está publicado: as alterações e as fotos novas passam por análise antes de aparecer na página pública."}
+        </p>
+      )}
+      {place.pendingEditRejectionReason && (
+        <p className="hint" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>
+          Alteração recusada: {place.pendingEditRejectionReason}
+        </p>
+      )}
+      {error && (
+        <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>
+          {error}
+        </p>
+      )}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <label className="full">
@@ -509,9 +531,14 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
                       outline: img.cover ? "3px solid #f5b800" : "none",
                     }}
                   />
+                  {img.pending && (
+                    <small style={{ fontWeight: 700, textAlign: "center", color: "var(--rc-warning)" }}>
+                      Aguardando aprovação
+                    </small>
+                  )}
                   {img.cover ? (
                     <small style={{ fontWeight: 700, textAlign: "center" }}>★ Capa</small>
-                  ) : (
+                  ) : img.pending ? null : (
                     <button type="button" className="btn ghost xs" disabled={busy} onClick={() => onSetCover(img.id)}>
                       Definir capa
                     </button>
@@ -539,6 +566,21 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
           <button className="btn ghost" type="button" onClick={onClose}>
             Cancelar
           </button>
+          {onDeletePlace && (
+            <button
+              className="btn line"
+              type="button"
+              disabled={busy}
+              style={{ color: "var(--rc-danger)", borderColor: "var(--rc-danger)" }}
+              onClick={() => {
+                if (window.confirm(`Excluir "${place.name}"? Favoritos, avaliações e paradas de roteiro deste local também serão removidos.`)) {
+                  onDeletePlace();
+                }
+              }}
+            >
+              Excluir local
+            </button>
+          )}
           <button className="btn" type="submit" disabled={busy}>
             {busy ? "Salvando..." : "Salvar alterações"}
           </button>
@@ -660,7 +702,7 @@ function ReportDialog({ place, onClose, onSubmit }) {
             <textarea maxLength={500} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
           </label>
         </div>
-        {error && <p role="alert" style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+        {error && <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
         <div className="row">
           <button className="btn ghost" type="button" onClick={onClose}>
             Cancelar
@@ -682,8 +724,10 @@ export default function LocalDialogs({
   onCreatePlace,
   onUpdatePlace,
   onDeleteImage,
+  onDeletePlace,
   onSetCover,
   onReport,
+  isAdmin = false,
 }) {
   if (!modal) return null;
   if (modal === "report" && place) {
@@ -696,11 +740,13 @@ export default function LocalDialogs({
     return (
       <ManageDialog
         place={place}
+        isAdmin={isAdmin}
         categories={categories}
         onClose={onClose}
         onUpdate={onUpdatePlace}
         onDeleteImage={onDeleteImage}
         onSetCover={onSetCover}
+        onDeletePlace={onDeletePlace}
       />
     );
   }

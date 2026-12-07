@@ -317,6 +317,11 @@
   background: var(--orange);
 }
 
+/* Preço não informado: cor neutra (não é gratuito nem pago) */
+.destinos__price.destinos__price--unknown {
+  background: var(--rc-muted);
+}
+
 .destinos__favorite {
   position: absolute;
   left: 10px;

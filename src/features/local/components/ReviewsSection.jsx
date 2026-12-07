@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { reviewAuthorBadge } from "../../../utils/labels";
 import SectionHeader from "./SectionHeader";
 
 function Stars({ value }) {
@@ -44,6 +45,7 @@ function ReviewForm({ initialRating, initialText, isEdit, onSubmit }) {
               />
               <label htmlFor={`rc-rate-${score}`} title={`${score} estrelas`}>
                 <LegacyIcon name="star" />
+                <span className="sr">{score === 1 ? "1 estrela" : `${score} estrelas`}</span>
               </label>
             </Fragment>
           ))}
@@ -73,6 +75,7 @@ export default function ReviewsSection({
   onOpenAuth,
   onSaveReview,
   onDeleteReview,
+  isOwner = false,
 }) {
   const [showAllReviews, setShowAllReviews] = useState(false);
   const myExisting = user ? reviews.find((r) => Number(r.userId) === Number(user.id)) : null;
@@ -137,6 +140,7 @@ export default function ReviewsSection({
               )}
               {visibleReviews.map((review) => {
                 const authorName = review.userName || `Usuário #${review.userId}`;
+                const badge = reviewAuthorBadge(review);
                 const canDelete = user && (user.role === "ADMIN" || Number(user.id) === Number(review.userId));
                 const formattedDate = review.dateCreate
                   ? new Date(review.dateCreate).toLocaleDateString("pt-BR")
@@ -147,6 +151,11 @@ export default function ReviewsSection({
                       <span className="av2">{authorName[0]?.toUpperCase() || "U"}</span>
                       <div>
                         <b>{authorName}</b>
+                        {badge && (
+                          <span className={`rc-author-badge rc-author-badge--${badge.kind}`} style={{ display: "table" }}>
+                            {badge.text}
+                          </span>
+                        )}
                         {formattedDate && <small style={{ display: "block" }}>{formattedDate}</small>}
                       </div>
                       <span style={{ marginLeft: "auto" }}>
@@ -159,7 +168,9 @@ export default function ReviewsSection({
                         type="button"
                         className="btn ghost xs"
                         style={{ marginTop: 8 }}
-                        onClick={() => onDeleteReview(review.id)}
+                        onClick={() => {
+                          if (window.confirm("Excluir esta avaliação?")) onDeleteReview(review.id);
+                        }}
                       >
                         Excluir avaliação
                       </button>
@@ -198,6 +209,8 @@ export default function ReviewsSection({
                   Entrar para avaliar
                 </button>
               </div>
+            ) : isOwner ? (
+              <p className="hint">Este local foi cadastrado por você. Quem cadastrou um local não pode avaliá-lo.</p>
             ) : (
               <ReviewForm
                 key={myExisting ? `${myExisting.id}-${myExisting.assessment}-${myExisting.commentary}` : "new"}

@@ -48,14 +48,32 @@ const CATEGORY_THEMES = {
   cidades: { key: "cidades", icon: "building", color: "#4F46E5", soft: "#EEF2FF", badge: "#A5B4FC" },
   aventura: { key: "aventura", icon: "compass", color: "#EA580C", soft: "#FFF1E6", badge: "#FDBA74" },
   gastronomia: { key: "gastronomia", icon: "home", color: "#E11D48", soft: "#FFEBEF", badge: "#FDA4AF" },
+  hospedagem: { key: "hospedagem", icon: "r-bed", color: "#0E7490", soft: "#E0F7FA", badge: "#67E8F9" },
 };
+
+function normalizeCategory(categoryName = "") {
+  return String(categoryName || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+// Categoria "Hospedagem" (hotéis, pousadas, hostels...) vinda do OpenStreetMap
+export function isLodgingCategory(categoryName = "") {
+  const norm = normalizeCategory(categoryName);
+  return norm.includes("hosped") || norm.includes("hotel") || norm.includes("pousada") || norm.includes("hostel");
+}
+
+// Categoria "Gastronomia & Sabores" (restaurantes, cafés, lanchonetes, sorveterias...)
+export function isFoodCategory(categoryName = "") {
+  const norm = normalizeCategory(categoryName);
+  return norm.includes("gastr") || norm.includes("sabores") || norm.includes("comid") || norm.includes("restaur");
+}
 
 export function resolveCategoryTheme(categoryName = "") {
   const norm = String(categoryName).toLowerCase();
+  if (isLodgingCategory(categoryName)) return CATEGORY_THEMES.hospedagem;
+  if (isFoodCategory(categoryName)) return CATEGORY_THEMES.gastronomia;
   if (norm.includes("praia") || norm.includes("litoral")) return CATEGORY_THEMES.praias;
   if (norm.includes("natur") || norm.includes("eco") || norm.includes("parque")) return CATEGORY_THEMES.natureza;
   if (norm.includes("avent") || norm.includes("trilha") || norm.includes("serra")) return CATEGORY_THEMES.aventura;
-  if (norm.includes("gastr") || norm.includes("sabores") || norm.includes("comid")) return CATEGORY_THEMES.gastronomia;
   if (norm.includes("urb") || norm.includes("cidad")) return CATEGORY_THEMES.cidades;
   return CATEGORY_THEMES.historia;
 }
@@ -99,8 +117,18 @@ export function groupPlacesIntoRails(places = []) {
   return Array.from(map.values()).filter((rail) => rail.items.length > 0);
 }
 
+// Preço desconhecido (ex.: restaurante ou hotel importado do OpenStreetMap) não é "Gratuito" nem "Pago"
+export const UNKNOWN_PRICE_LABEL = "Preço não informado";
+
+// "free" | "paid" | "unknown" — usado para escolher a cor da etiqueta de preço
+export function priceKind(place) {
+  if (!place || place.price === null || place.price === undefined || place.price === "") return "unknown";
+  return place.price === "GRATUITO" ? "free" : "paid";
+}
+
 export function formatPlacePrice(place) {
   if (!place) return "Consulte";
+  if (priceKind(place) === "unknown") return UNKNOWN_PRICE_LABEL;
   if (place.price === "GRATUITO") return "Gratuito";
   if (place.estimatedCost !== null && place.estimatedCost !== undefined) {
     return `R$ ${Number(place.estimatedCost).toFixed(0)}`;

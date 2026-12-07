@@ -55,6 +55,7 @@ export default function Header() {
               key={item.to}
               to={item.to}
               className={`header__link ${item.match(location.pathname) ? "header__link--active" : ""}`}
+              aria-current={item.match(location.pathname) ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
