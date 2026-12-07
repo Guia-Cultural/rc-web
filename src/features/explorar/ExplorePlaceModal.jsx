@@ -10,6 +10,7 @@ export default function ExplorePlaceModal({
   place,
   isFav,
   isAuthenticated,
+  currentUserId = null,
   onClose,
   onToggleFavorite,
   onOpenFull,
@@ -61,6 +62,7 @@ export default function ExplorePlaceModal({
   const safeSlide = slideIndex % photos.length;
   const theme = resolveCategoryTheme(place.categoryName);
   const kind = priceKind(place);
+  const isOwner = currentUserId !== null && Number(currentUserId) === Number(place.userId);
 
   const handleSubmitReview = async (event) => {
     event.preventDefault();
@@ -268,6 +270,9 @@ export default function ExplorePlaceModal({
               );
             })}
 
+            {isOwner ? (
+              <p className="exp-modal__empty-rev">Este local foi cadastrado por você. Quem cadastrou um local não pode avaliá-lo.</p>
+            ) : (
             <form className="exp-review-form" onSubmit={handleSubmitReview}>
               {reviewError && <div style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{reviewError}</div>}
               {reviewSuccess && <div style={{ color: "#047857", fontWeight: 700 }}>{reviewSuccess}</div>}
@@ -305,6 +310,7 @@ export default function ExplorePlaceModal({
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       </div>

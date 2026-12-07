@@ -75,6 +75,7 @@ export default function ReviewsSection({
   onOpenAuth,
   onSaveReview,
   onDeleteReview,
+  isOwner = false,
 }) {
   const [showAllReviews, setShowAllReviews] = useState(false);
   const myExisting = user ? reviews.find((r) => Number(r.userId) === Number(user.id)) : null;
@@ -208,6 +209,8 @@ export default function ReviewsSection({
                   Entrar para avaliar
                 </button>
               </div>
+            ) : isOwner ? (
+              <p className="hint">Este local foi cadastrado por você. Quem cadastrou um local não pode avaliá-lo.</p>
             ) : (
               <ReviewForm
                 key={myExisting ? `${myExisting.id}-${myExisting.assessment}-${myExisting.commentary}` : "new"}

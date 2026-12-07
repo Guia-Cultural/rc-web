@@ -121,6 +121,7 @@ export default function Location() {
           onOpenAuth={() => openModal("entrar")}
           onSaveReview={page.saveReview}
           onDeleteReview={page.deleteReview}
+          isOwner={Boolean(page.user && Number(page.user.id) === Number(page.place.userId))}
         />
         <ResidentTipsSection
           tips={page.sampleTips}
