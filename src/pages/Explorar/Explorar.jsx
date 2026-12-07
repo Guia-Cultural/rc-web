@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
@@ -7,7 +7,6 @@ import ExploreFilterBar from "../../features/explorar/ExploreFilterBar";
 import ExploreHero from "../../features/explorar/ExploreHero";
 import ExploreMarquee from "../../features/explorar/ExploreMarquee";
 import ExplorePlaceModal from "../../features/explorar/ExplorePlaceModal";
-import { sortExplorarPlaces } from "../../features/explorar/exploreHelpers";
 import "../../features/explorar/explorar.css";
 import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
@@ -104,6 +103,7 @@ export default function Explorar() {
         city: filters.city || undefined,
         state: filters.state || undefined,
         price: filters.price || undefined,
+        sort: sortBy,
         page,
         size: PAGE_SIZE,
       });
@@ -127,14 +127,12 @@ export default function Explorar() {
         setLoading(false);
       }
     }
-  }, [filters, page]);
+  }, [filters, page, sortBy]);
 
   useEffect(() => {
     const timer = window.setTimeout(fetchPagedPlaces, 180);
     return () => window.clearTimeout(timer);
   }, [fetchPagedPlaces]);
-
-  const sortedPlaces = useMemo(() => sortExplorarPlaces(places, sortBy), [places, sortBy]);
 
   const hasActiveFilters = Boolean(
     filters.q || filters.catId || filters.city || filters.state || filters.price
@@ -201,14 +199,13 @@ export default function Explorar() {
         sortBy={sortBy}
         categories={categories}
         hasActiveFilters={hasActiveFilters}
-        totalPages={pageInfo.totalPages}
         onFilterChange={handleFilterChange}
-        onSortChange={setSortBy}
+        onSortChange={(value) => { setPage(0); setSortBy(value); }}
         onClearFilters={clearFilters}
       />
 
       <ExploreCatalog
-        places={sortedPlaces}
+        places={places}
         pageInfo={pageInfo}
         loading={loading}
         error={error}

@@ -78,28 +78,6 @@ export function resolveCategoryTheme(categoryName = "") {
   return CATEGORY_THEMES.historia;
 }
 
-const PRICE_ORDER = { GRATUITO: 0, BARATO: 1, MODERADO: 2, CARO: 3 };
-
-export function sortExplorarPlaces(places, sortKey = "nota") {
-  const list = Array.isArray(places) ? [...places] : [];
-  if (sortKey === "az") {
-    return list.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "pt-BR"));
-  }
-  if (sortKey === "free") {
-    return list.sort((a, b) => {
-      const pa = PRICE_ORDER[a.price] ?? 9;
-      const pb = PRICE_ORDER[b.price] ?? 9;
-      if (pa !== pb) return pa - pb;
-      return Number(b.averageRating || 0) - Number(a.averageRating || 0);
-    });
-  }
-  return list.sort((a, b) => {
-    const diff = Number(b.averageRating || 0) - Number(a.averageRating || 0);
-    if (diff !== 0) return diff;
-    return Number(b.reviewCount || 0) - Number(a.reviewCount || 0);
-  });
-}
-
 export function groupPlacesIntoRails(places = []) {
   const map = new Map();
   for (const place of places) {
