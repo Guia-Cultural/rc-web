@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import logo from "../../assets/icons/rotaCulturalLogoHeader.svg";
+import logo from "../../assets/icons/rotaCulturalLogo.svg";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
 import ButtonAccount from "./ButtonAccount/ButtonAccount";

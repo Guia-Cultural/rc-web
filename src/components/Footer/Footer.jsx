@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Footer.css";
 import ButtonFooter from "./ButtonFooter/ButtonFooter";
 import ButtonContact from "./ButtonContact/ButtonContact";
-import logoFooter from "../../assets/icons/rotaCulturalLogoFooter.svg";
+import logoFooter from "../../assets/icons/rotaCulturalLogo.svg";
 import { useModal } from "../../context/ModalContext";
 
 const SOCIAL_LINKS = [
