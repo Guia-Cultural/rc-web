@@ -272,6 +272,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   border: 2px solid #F3EBCB;
   animation: up .55s var(--ease) both;
   animation-delay: var(--destinos-delay,0s);
@@ -355,6 +356,7 @@
   flex-direction: column;
   gap: .35rem;
   flex: 1;
+  min-width: 0;
 }
 
 .destinos__place-card .destinos__place-category {
@@ -375,6 +377,7 @@
   font-size: 1.1rem;
   font-weight: 900;
   line-height: 1.25;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -394,6 +397,9 @@
 .destinos__place-card .button {
   margin-top: auto;
   justify-content: center;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
   padding: .55rem 1rem;
   font-size: .85rem;
 }

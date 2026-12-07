@@ -691,6 +691,7 @@
   box-shadow: 0 12px 30px rgba(16, 27, 59, 0.09);
   display: flex;
   flex-direction: column;
+  min-width: 0;
   cursor: pointer;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -798,6 +799,7 @@
   flex-direction: column;
   gap: 0.45rem;
   flex: 1;
+  min-width: 0;
 }
 
 .exp-card__meta {
@@ -819,6 +821,7 @@
   font-weight: 900;
   line-height: 1.25;
   color: var(--exp-navy);
+  overflow-wrap: anywhere;
 }
 
 .exp-card__desc {
@@ -838,6 +841,8 @@
   padding-top: 0.65rem;
   border-top: 1px dashed var(--exp-line);
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
   justify-content: space-between;
   align-items: center;
 }
