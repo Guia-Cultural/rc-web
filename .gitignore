@@ -32,6 +32,8 @@ Thumbs.db
 coverage/
 tmp/
 qa-artifacts/
+test-results/
+playwright-report/
 *.tsbuildinfo
 qa-*.png
 /scripts/

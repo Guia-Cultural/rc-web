@@ -7,7 +7,6 @@ export default function ExploreFilterBar({
   sortBy,
   categories,
   hasActiveFilters,
-  totalPages = 1,
   onFilterChange,
   onSortChange,
   onClearFilters,
@@ -125,18 +124,14 @@ export default function ExploreFilterBar({
           </select>
 
           <select
-            aria-label={totalPages > 1 ? "Ordenar resultados da página atual" : "Ordenar resultados"}
-            title={
-              totalPages > 1
-                ? "Este seletor ordena apenas os locais da página atual."
-                : "Ordenar resultados"
-            }
+            aria-label="Ordenar resultados"
+            title="Locais com fotos próprias primeiro; a ordenação se aplica a todo o catálogo."
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
           >
-            <option value="nota">{totalPages > 1 ? "Página: Melhor avaliados" : "Melhor avaliados"}</option>
-            <option value="az">{totalPages > 1 ? "Página: A a Z" : "A a Z"}</option>
-            <option value="free">{totalPages > 1 ? "Página: Gratuitos primeiro" : "Gratuitos primeiro"}</option>
+            <option value="nota">Melhor avaliados</option>
+            <option value="az">A a Z</option>
+            <option value="free">Gratuitos primeiro</option>
           </select>
 
           <div className="exp-fb__controls-foot">
