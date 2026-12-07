@@ -96,7 +96,7 @@ export default function ExploreFilterBar({
           aria-label={totalPages > 1 ? "Ordenar resultados da página atual" : "Ordenar resultados"}
           title={
             totalPages > 1
-              ? "A API pagina sem ordenação global; este seletor ordena apenas a página atual."
+              ? "Este seletor ordena apenas os locais da página atual."
               : "Ordenar resultados"
           }
           value={sortBy}

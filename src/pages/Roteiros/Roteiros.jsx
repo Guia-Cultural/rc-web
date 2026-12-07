@@ -319,7 +319,7 @@ export default function Roteiros() {
               <div className="lcard saved-trips-card">
                 <div className="saved-trips-head">
                   <div>
-                    <span className="badge">Salvos no banco (Trip + Itinerary)</span>
+                    <span className="badge">Seus roteiros salvos</span>
                     <h2>Meus roteiros anteriores</h2>
                   </div>
                 </div>

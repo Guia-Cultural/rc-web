@@ -17,6 +17,7 @@ import { feedbacksService } from "../../services/feedbacksService";
 import { REPORT_STATUS_LABEL, reportReasonLabel, reportsService } from "../../services/reportsService";
 import { placesService } from "../../services/placesService";
 import { usersService } from "../../services/usersService";
+import { friendlyLabel } from "../../utils/labels";
 import "./AdminPage.css";
 
 function downloadCsv(filename, csvText) {
@@ -266,7 +267,11 @@ export default function AdminPage() {
 
   const handleCreateCategory = async (e) => {
     e.preventDefault();
-    if (!newCategoryName.trim()) return;
+    if (!newCategoryName.trim()) {
+      setFeedback("");
+      setError("Informe o nome da categoria (não use apenas espaços).");
+      return;
+    }
     setBusyAction(true);
     setError("");
     setFeedback("");
@@ -586,12 +591,21 @@ export default function AdminPage() {
                           {photos.length > 0 && (
                             <div className="adm-thumbs">
                               {photos.slice(0, 4).map((photo) => (
-                                <img key={photo.id} src={photo.url} alt={pl.name} loading="lazy" />
+                                <img
+                                  key={photo.id}
+                                  src={photo.url}
+                                  alt={pl.name}
+                                  loading="lazy"
+                                  onError={(e) => {
+                                    // Foto indisponível: some da grade em vez de mostrar ícone quebrado
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                />
                               ))}
                             </div>
                           )}
                           {pl.rejectionReason && (
-                            <p style={{ color: "#b91c1c", fontWeight: 800 }}>
+                            <p style={{ color: "var(--rc-danger)", fontWeight: 800 }}>
                               Motivo atual: {pl.rejectionReason}
                             </p>
                           )}
@@ -683,12 +697,12 @@ export default function AdminPage() {
                           #{u.id} — {u.name}{" "}
                           {u.nativeRequested && u.role === "USUARIO" && (
                             <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
-                              Solicitou NATIVO
+                              Solicitou perfil Nativo
                             </span>
                           )}
                         </h3>
                         <p>
-                          {u.email} • Perfil atual: <strong>{u.role}</strong>
+                          {u.email} • Perfil atual: <strong>{friendlyLabel(u.role)}</strong>
                           {u.cep ? ` • CEP ${u.cep}` : ""}
                         </p>
                       </div>
@@ -699,11 +713,16 @@ export default function AdminPage() {
                         aria-label={`Papel de ${u.name}`}
                         value={u.role}
                         disabled={u.id === user.id || busyAction}
-                        onChange={(e) => handleRoleUpdate(u.id, e.target.value)}
+                        onChange={(e) => {
+                          const nextRole = e.target.value;
+                          if (window.confirm(`Alterar o perfil de ${u.name} para ${friendlyLabel(nextRole)}?`)) {
+                            handleRoleUpdate(u.id, nextRole);
+                          }
+                        }}
                       >
-                        <option value="USUARIO">USUARIO</option>
-                        <option value="NATIVO">NATIVO</option>
-                        <option value="ADMIN">ADMIN</option>
+                        <option value="USUARIO">Usuário</option>
+                        <option value="NATIVO">Nativo</option>
+                        <option value="ADMIN">Administrador</option>
                       </select>
                       {u.nativeRequested && u.role === "USUARIO" && (
                         <button

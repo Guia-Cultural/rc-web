@@ -129,7 +129,7 @@ export function GenerateStep({
           </h2>
           <p className="lead">
             {isAuthenticated
-              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu itinerário no banco de dados."
+              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu roteiro."
               : "Gere uma prévia com recomendações reais ou entre na sua conta para salvar viagem e itinerário no banco."}
           </p>
         </div>

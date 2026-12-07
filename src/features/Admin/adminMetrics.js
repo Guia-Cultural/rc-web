@@ -125,7 +125,7 @@ export function buildPlacesCsv(places = []) {
 export function buildUsersCsv(users = []) {
   const headers = ["id", "nome", "email", "papel", "cep", "solicitou_nativo"];
   const rows = users.map((u) =>
-    [u.id, u.name, u.email, u.role, u.cep || "", u.nativeRequested ? "sim" : "nao"]
+    [u.id, u.name, u.email, u.role, u.cep || "", u.nativeRequested ? "sim" : "não"]
       .map(escapeCsvCell)
       .join(",")
   );
