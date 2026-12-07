@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Footer.css";
 import ButtonFooter from "./ButtonFooter/ButtonFooter";
 import ButtonContact from "./ButtonContact/ButtonContact";
+import logoFooter from "../../assets/icons/rotaCulturalLogo.svg";
 import { useModal } from "../../context/ModalContext";
 
 const SOCIAL_LINKS = [
@@ -58,10 +59,13 @@ export default function Footer() {
         </div>
 
         <div className="footer__container-middle">
-          {/* Marca textual V2: "Rota" em Caveat Brush amarelo + "Cultural" em Nunito 900 escuro */}
+          {/* Logotipo Rota Cultural */}
           <Link to="/" className="footer__logo" aria-label="Rota Cultural - Sua viagem começa aqui">
-            <span className="footer__logo-rota">Rota</span>
-            <span className="footer__logo-cultural">Cultural</span>
+            <img
+              src={logoFooter}
+              alt="Rota Cultural - Sua viagem começa aqui"
+              className="footer__logo-img"
+            />
           </Link>
 
           <div className="footer__line-vertical"></div>

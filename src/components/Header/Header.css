@@ -81,28 +81,16 @@
 
 .header__logo {
   display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
   text-decoration: none;
   white-space: nowrap;
   flex: none;
 }
 
-.header__logo-rota {
-  font-family: var(--brush, "Caveat Brush", cursive);
-  font-weight: 400;
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--header-txt-color-destaque);
-}
-
-.header__logo-cultural {
-  font-family: var(--body, "Nunito", sans-serif);
-  font-weight: 900;
-  font-size: 1.625rem;
-  line-height: 1;
-  color: var(--header-txt-color);
-  letter-spacing: -0.4px;
+.header__logo-img {
+  height: 52px;
+  width: auto;
+  display: block;
 }
 
 
@@ -205,6 +193,10 @@
   .header__actions {
     gap: 0.5rem;
   }
+
+  .header__logo-img {
+    height: 46px;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -260,12 +252,8 @@
     gap: 0.75rem;
   }
 
-  .header__logo-rota {
-    font-size: 1.7rem;
-  }
-
-  .header__logo-cultural {
-    font-size: 1.38rem;
+  .header__logo-img {
+    height: 42px;
   }
 
   .header__actions {

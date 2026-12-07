@@ -100,28 +100,16 @@
 
 .footer__logo {
   display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
   text-decoration: none;
   white-space: nowrap;
   flex: none;
 }
 
-.footer__logo-rota {
-  font-family: var(--brush, "Caveat Brush", cursive);
-  font-weight: 400;
-  font-size: clamp(2.8rem, 4.8vw, 4rem);
-  line-height: 1;
-  color: var(--footer-color-top);
-}
-
-.footer__logo-cultural {
-  font-family: var(--footer-font-nunito);
-  font-weight: var(--footer-font-weight-black);
-  font-size: clamp(2.25rem, 3.8vw, 3.25rem);
-  line-height: 1;
-  color: var(--footer-txt-title);
-  letter-spacing: -0.6px;
+.footer__logo-img {
+  height: 92px;
+  width: auto;
+  display: block;
 }
 
 .footer__line-vertical {
@@ -251,6 +239,9 @@
 @media (max-width: 640px) {
   .footer__logo {
     flex-basis: 100%;
+  }
+  .footer__logo-img {
+    height: 72px;
   }
   .footer__institucional,
   .footer__suporte {
