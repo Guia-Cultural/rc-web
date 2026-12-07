@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { useModal } from "../../../context/ModalContext";
-import { resolveAssetUrl } from "../../../services/apiClient";
+import { cardImageUrl } from "../../../services/apiClient";
 import { categoriesService } from "../../../services/categoriesService";
 import { itinerariesService } from "../../../services/itinerariesService";
 import { placesService } from "../../../services/placesService";
@@ -154,7 +154,7 @@ export default function useItineraryBuilder() {
         setCategories(Array.isArray(cats) ? cats : []);
         const enriched = (Array.isArray(pls) ? pls : []).map((p) => ({
           ...p,
-          imageUrl: p.coverImage ? resolveAssetUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
+          imageUrl: p.coverImage ? cardImageUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
           priceLabel: formatPlacePrice(p.price, p.estimatedCost),
         }));
         setApprovedPlaces(enriched);
@@ -326,23 +326,28 @@ export default function useItineraryBuilder() {
       .map((t) => t.trim())
       .filter((t) => t.length >= 2);
 
-    return approvedPlaces.filter((place) => {
+    // "Salvador – BA": locais da cidade escolhida. O estado só vale quando a cidade não tem locais cadastrados.
+    const matchesCity = (place) => {
+      const cityNorm = normalizeText(place.city);
+      return Boolean(cityNorm) && destTokens.some((tok) => cityNorm === tok || (tok.length > 3 && cityNorm.includes(tok)));
+    };
+    const matchesState = (place) => destTokens.includes(normalizeText(place.state));
+    const byDestination = destTokens.length === 0
+      ? approvedPlaces
+      : approvedPlaces.some(matchesCity)
+        ? approvedPlaces.filter(matchesCity)
+        : approvedPlaces.filter(matchesState);
+
+    return byDestination.filter((place) => {
       if (form.categoryIds.length > 0 && !form.categoryIds.includes(place.catId)) {
         return false;
       }
       if (form.attractionFilter === "free" && place.price !== "GRATUITO") {
         return false;
       }
-      if (form.attractionFilter === "paid" && place.price === "GRATUITO") {
+      // Preço desconhecido (ex.: local importado) não é tratado como pago.
+      if (form.attractionFilter === "paid" && (!place.price || place.price === "GRATUITO")) {
         return false;
-      }
-      if (destTokens.length > 0) {
-        const cityNorm = normalizeText(place.city);
-        const stateNorm = normalizeText(place.state);
-        const matchesDest = destTokens.some(
-          (tok) => cityNorm.includes(tok) || tok.includes(cityNorm) || stateNorm === tok
-        );
-        if (!matchesDest) return false;
       }
       return true;
     });
