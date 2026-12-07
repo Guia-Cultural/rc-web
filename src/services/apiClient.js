@@ -46,6 +46,14 @@ export function resolveAssetUrl(url) {
   return url;
 }
 
+// Cards pequenos usam a miniatura de 500 px do Wikimedia Commons em vez da de 1280 px (capa e galeria).
+export function cardImageUrl(url) {
+  const resolved = resolveAssetUrl(url);
+  return /^https:\/\/thumb\.wikimedia\.org\/.+\/(1280|960)px-/.test(resolved)
+    ? resolved.replace(/\/(1280|960)px-/, "/500px-")
+    : resolved;
+}
+
 const DEFAULT_STATUS_MESSAGES = {
   400: "Dados inválidos enviados na requisição.",
   401: "Sua sessão expirou ou as credenciais são inválidas.",

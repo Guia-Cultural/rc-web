@@ -280,7 +280,7 @@ export function AttractionsStep({
                   onClick={openModal}
                   aria-label={`Ver detalhes de ${item.name}`}
                 >
-                  <img src={item.imageUrl} alt={item.name} />
+                  <img src={item.imageUrl} alt={item.name} loading="lazy" />
                   <span className="nt">
                     ★ {item.reviewCount > 0 ? String(item.averageRating).replace(".", ",") : "Novo"}
                   </span>
