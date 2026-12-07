@@ -24,11 +24,6 @@ export default function Location() {
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
-    if (!page.place) return;
-    document.title = `${page.place.name} – Rota Cultural`;
-  }, [page.place]);
-
-  useEffect(() => {
     const onScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       setScrollPct(scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0);
@@ -73,8 +68,12 @@ export default function Location() {
     return (
       <main className="location-page js">
         <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
-          <h1>Não foi possível abrir este local</h1>
-          <p>{page.error || "Nenhum local aprovado disponível."}</p>
+          <h1>{page.notFound ? "Local não encontrado" : "Não foi possível abrir este local"}</h1>
+          <p>
+            {page.notFound
+              ? "Não encontramos este local. Ele pode ter sido removido ou o endereço está incorreto."
+              : page.error || "Nenhum local aprovado disponível."}
+          </p>
           <Link className="btn" to="/explorar" style={{ marginTop: 16 }}>
             Voltar ao Explorar
           </Link>

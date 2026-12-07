@@ -8,6 +8,7 @@ import { favoritesService } from "../../../services/favoritesService";
 import { reportsService } from "../../../services/reportsService";
 import { feedbacksService } from "../../../services/feedbacksService";
 import { placesService } from "../../../services/placesService";
+import { friendlyLabel } from "../../../utils/labels";
 import { localImage } from "../data/images";
 import { residentTips, themes, visitorRoutes } from "../data/localData";
 
@@ -111,6 +112,7 @@ export default function useLocalPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [modal, setModal] = useState(null);
   const [lightbox, setLightbox] = useState(null);
   const [toast, setToast] = useState("");
@@ -140,6 +142,7 @@ export default function useLocalPage() {
   const loadCatalogAndPlace = useCallback(async () => {
     setLoading(true);
     setError("");
+    setNotFound(false);
     try {
       const catsPromise = categoriesService.getAll().catch(() => []);
       const pagedPromise = placesService
@@ -181,7 +184,13 @@ export default function useLocalPage() {
         }
       }
     } catch (err) {
-      setError(err.message || "Não foi possível carregar os dados do local.");
+      // 404 (ou 400 para id inválido) em /places/:id significa que o local não existe
+      if (err.status === 404 || err.status === 400) {
+        setNotFound(true);
+        setError("Local não encontrado.");
+      } else {
+        setError(err.message || "Não foi possível carregar os dados do local.");
+      }
       setCurrentApiPlace(null);
     } finally {
       setLoading(false);
@@ -369,7 +378,7 @@ export default function useLocalPage() {
     showToast(
       status === "APROVADO"
         ? "Local cadastrado e aprovado."
-        : "Local enviado para avaliação do administrador (EM_AVALIACAO)."
+        : "Local enviado e em avaliação pelo administrador."
     );
     await loadCatalogAndPlace();
     if (targetId) {
@@ -427,7 +436,7 @@ export default function useLocalPage() {
     if (!place?.id) return;
     try {
       await placesService.updateStatus(place.id, status, rejectionReason);
-      showToast(`Status alterado para ${status}.`);
+      showToast(`Status alterado para ${friendlyLabel(status).toLowerCase()}.`);
       await loadCatalogAndPlace();
     } catch (err) {
       showToast(err.message || "Erro ao atualizar status.");
@@ -437,6 +446,7 @@ export default function useLocalPage() {
   return {
     loading,
     error,
+    notFound,
     place,
     allPlaces: adaptedList,
     categories,
