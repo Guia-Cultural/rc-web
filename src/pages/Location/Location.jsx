@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { useModal } from "../../context/ModalContext";
 import AdminSection from "../../features/local/components/AdminSection";
-import { ResidentTipsSection, VisitorRoutesSection } from "../../features/local/components/CommunitySections";
+import { ResidentTipsSection } from "../../features/local/components/CommunitySections";
 import GallerySection from "../../features/local/components/GallerySection";
 import { HoursSection, LocationSection } from "../../features/local/components/HoursLocationSections";
 import InformationSection from "../../features/local/components/InformationSection";
@@ -22,11 +22,6 @@ export default function Location() {
   const rootRef = useRef(null);
   const [scrollPct, setScrollPct] = useState(0);
   const [showTop, setShowTop] = useState(false);
-
-  useEffect(() => {
-    if (!page.place) return;
-    document.title = `${page.place.name} – Rota Cultural`;
-  }, [page.place]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -73,8 +68,12 @@ export default function Location() {
     return (
       <main className="location-page js">
         <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
-          <h1>Não foi possível abrir este local</h1>
-          <p>{page.error || "Nenhum local aprovado disponível."}</p>
+          <h1>{page.notFound ? "Local não encontrado" : "Não foi possível abrir este local"}</h1>
+          <p>
+            {page.notFound
+              ? "Não encontramos este local. Ele pode ter sido removido ou o endereço está incorreto."
+              : page.error || "Nenhum local aprovado disponível."}
+          </p>
           <Link className="btn" to="/explorar" style={{ marginTop: 16 }}>
             Voltar ao Explorar
           </Link>
@@ -83,6 +82,12 @@ export default function Location() {
     );
   }
 
+  // A seção "Moradores" só aparece com avaliações reais de Nativos ou com ações para o usuário
+  const showResidents =
+    page.reviews.some((review) => review.authorLocalNative && review.commentary) ||
+    page.user?.role === "NATIVO" ||
+    page.user?.role === "ADMIN" ||
+    Boolean(page.user && Number(page.user.id) === Number(page.place.userId));
   const theme = page.place.themeObj;
   const dividerMask = buildDividerMaskUrl(theme.div);
   const style = {
@@ -106,9 +111,10 @@ export default function Location() {
           isFavorite={page.isFavorite}
           onFavorite={page.toggleFavorite}
           onShare={page.share}
+          onReport={page.openReport}
           onChoosePlace={page.choosePlace}
         />
-        <LocalNavigation progress={scrollPct} />
+        <LocalNavigation progress={scrollPct} showResidents={showResidents} />
         <InformationSection place={page.place} />
         <GallerySection place={page.place} onOpen={page.setLightbox} />
         <HoursSection place={page.place} />
@@ -121,15 +127,15 @@ export default function Location() {
           onOpenAuth={() => openModal("entrar")}
           onSaveReview={page.saveReview}
           onDeleteReview={page.deleteReview}
+          isOwner={Boolean(page.user && Number(page.user.id) === Number(page.place.userId))}
         />
         <ResidentTipsSection
-          tips={page.sampleTips}
+          reviews={page.reviews}
           user={page.user}
           place={page.place}
           onRegister={() => page.setModal("place")}
           onManage={() => page.setModal("manage")}
         />
-        <VisitorRoutesSection routes={page.sampleRoutes} place={page.place} />
         <OtherPlacesSection
           places={page.visiblePlaces}
           allPlaces={page.allPlaces}
@@ -175,7 +181,10 @@ export default function Location() {
           onCreatePlace={page.createPlace}
           onUpdatePlace={page.updatePlace}
           onDeleteImage={page.deletePlaceImage}
+          onDeletePlace={page.deletePlace}
           onSetCover={page.setPlaceCover}
+          onReport={page.reportPlace}
+          isAdmin={page.user?.role === "ADMIN"}
         />
         <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
           {page.toast}

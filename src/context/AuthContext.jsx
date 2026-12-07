@@ -120,13 +120,15 @@ export function AuthProvider({ children }) {
   );
 
   const register = useCallback(
-    async ({ name, email, password, cep, bio, requestNative }) => {
+    async ({ name, email, password, cep, bio, requestNative, city, state }) => {
       await authService.register({
         name,
         email,
         password,
         cep: cep || null,
         bio: bio || null,
+        city: city || null,
+        state: state || null,
         role: requestNative ? "NATIVO" : "USUARIO",
         requestNative: Boolean(requestNative),
       });

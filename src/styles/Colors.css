@@ -53,6 +53,30 @@
 }
 
 /* ==========================================================================
+   TOKENS SEMÂNTICOS — texto, estados, raio, transição e camadas
+   Valores idênticos aos já usados nas telas; use estes nomes em código novo.
+========================================================================== */
+
+:root {
+  /* Texto principal escuro (cor de "tinta") */
+  --rc-ink: #0f172a;
+
+  /* Estados de feedback */
+  --rc-success: #047857;
+  --rc-warning: #b45309;
+  --rc-danger: #b91c1c;
+  --rc-info: var(--rc-blue-strong);
+
+  /* Forma e movimento */
+  --rc-radius-sm: 12px;
+  --rc-radius-pill: 999px;
+  --rc-duration: 0.2s;
+
+  /* Camada dos modais/overlays (mesmo valor do modal de conta e do admin) */
+  --rc-z-modal: 1200;
+}
+
+/* ==========================================================================
    ESTILIZAÇÃO EM EFEITO CASCATA
 ========================================================================== */
 

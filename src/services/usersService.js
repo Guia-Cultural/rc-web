@@ -13,6 +13,12 @@ export const usersService = {
       body: data,
     });
   },
+  changeOwnPassword(currentPassword, newPassword) {
+    return apiRequest("/user/me/password", {
+      method: "PATCH",
+      body: { currentPassword, newPassword },
+    });
+  },
   updateRole(id, role) {
     return apiRequest(`/user/${id}/role`, {
       method: "PATCH",

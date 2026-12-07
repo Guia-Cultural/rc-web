@@ -114,8 +114,8 @@ export default function Roteiros() {
     estilo: themeKey !== "neutro",
     quem: Boolean(builder.form.group && builder.form.days),
     atr: builder.form.categoryIds.length > 0 || builder.form.attractions.length > 0,
-    comer: builder.form.meals.length > 0 || builder.form.food.length > 0,
-    dormir: Boolean(builder.form.stay),
+    comer: builder.form.meals.length > 0 || builder.form.food.length > 0 || builder.form.foodPlaces.length > 0,
+    dormir: Boolean(builder.form.stay || builder.form.stayPlaceId),
     mover: builder.form.transports.length > 0,
     grana: builder.totals.perPerson > 0,
     fim: true,
@@ -212,7 +212,6 @@ export default function Roteiros() {
                 form={builder.form}
                 update={builder.update}
                 themeKey={themeKey}
-                availableCities={builder.availableCities}
                 hidden={stepIndex !== 0}
               />
               <StyleStep
@@ -227,7 +226,7 @@ export default function Roteiros() {
               />
               <AttractionsStep
                 form={builder.form}
-                categories={builder.categories}
+                categories={builder.attractionCategories}
                 places={builder.filteredAttractions}
                 loading={builder.loadingCatalog}
                 update={builder.update}
@@ -238,22 +237,34 @@ export default function Roteiros() {
               <FoodStep
                 form={builder.form}
                 toggle={builder.toggle}
+                cityName={builder.cityName}
+                places={builder.cityFood}
+                loading={builder.cityPlacesLoading}
+                error={builder.cityPlacesError}
+                onDetail={setDetail}
                 hidden={stepIndex !== 4}
               />
               <StayStep
                 form={builder.form}
                 update={builder.update}
+                cityName={builder.cityName}
+                places={builder.cityLodging}
+                loading={builder.cityPlacesLoading}
+                error={builder.cityPlacesError}
                 onDetail={setDetail}
                 hidden={stepIndex !== 5}
               />
               <TransportStep
                 form={builder.form}
                 toggle={builder.toggle}
+                setCost={builder.setCost}
                 hidden={stepIndex !== 6}
               />
               <BudgetStep
                 form={builder.form}
-                update={builder.update}
+                setCost={builder.setCost}
+                selectBudgetProfile={builder.selectBudgetProfile}
+                budget={builder.budget}
                 totals={builder.totals}
                 groupCount={builder.groupCount}
                 hidden={stepIndex !== 7}
@@ -265,6 +276,7 @@ export default function Roteiros() {
                 submitting={builder.submitting}
                 isAuthenticated={isAuthenticated}
                 onGenerate={builder.generate}
+                editingTripId={builder.activeTrip?.id || null}
                 onReset={() => {
                   builder.reset();
                   setThemeKey("neutro");
@@ -316,7 +328,7 @@ export default function Roteiros() {
               <div className="lcard saved-trips-card">
                 <div className="saved-trips-head">
                   <div>
-                    <span className="badge">Salvos no banco (Trip + Itinerary)</span>
+                    <span className="badge">Seus roteiros salvos</span>
                     <h2>Meus roteiros anteriores</h2>
                   </div>
                 </div>
@@ -362,6 +374,7 @@ export default function Roteiros() {
           theme={theme}
           themeKey={themeKey}
           totals={builder.totals}
+          budget={builder.budget}
           itinerary={builder.itinerary}
           activeTrip={builder.activeTrip}
           activeDay={builder.activeDay}
@@ -374,6 +387,10 @@ export default function Roteiros() {
           onDetail={setDetail}
           isPreviewMode={builder.isPreviewMode}
           recommendationInfo={builder.recommendationInfo}
+          cityName={builder.cityName}
+          stayPlace={builder.stayPlace}
+          cityLodging={builder.cityLodging}
+          foodPlaces={builder.chosenFoodPlaces.length > 0 ? builder.chosenFoodPlaces : builder.cityFood}
           onPromptLogin={builder.promptLoginToSave}
           onUpdateItem={builder.updateItineraryItem}
           onDeleteItem={builder.deleteItineraryItem}

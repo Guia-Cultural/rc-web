@@ -6,7 +6,17 @@ const QUICK_REASONS = [
   "Local duplicado ou fora do escopo cultural.",
 ];
 
-export function AdminRejectModal({ place, busy, onConfirm, onClose }) {
+// Usado para recusar um local novo e também uma alteração proposta (title, minLength e quickReasons mudam)
+export function AdminRejectModal({
+  place,
+  busy,
+  onConfirm,
+  onClose,
+  title = null,
+  minLength = 1,
+  quickReasons = QUICK_REASONS,
+  confirmLabel = "Confirmar rejeição",
+}) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
@@ -28,6 +38,10 @@ export function AdminRejectModal({ place, busy, onConfirm, onClose }) {
       setError("Informe o motivo da rejeição para orientar o colaborador.");
       return;
     }
+    if (trimmed.length < minLength) {
+      setError(`Escreva um motivo com pelo menos ${minLength} caracteres.`);
+      return;
+    }
     setError("");
     onConfirm(place.id, trimmed);
   };
@@ -41,13 +55,13 @@ export function AdminRejectModal({ place, busy, onConfirm, onClose }) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="adm-modal">
-        <h3>Rejeitar local #{place.id}</h3>
+        <h3>{title || `Rejeitar local #${place.id}`}</h3>
         <p className="adm-modal__sub">
           Informe o motivo para <strong>{place.name}</strong>:
         </p>
 
         <div className="adm-quick-chips">
-          {QUICK_REASONS.map((preset) => (
+          {quickReasons.map((preset) => (
             <button
               key={preset}
               type="button"
@@ -73,13 +87,17 @@ export function AdminRejectModal({ place, busy, onConfirm, onClose }) {
               placeholder="Descreva o que precisa ser ajustado..."
             />
           </label>
-          {error && <p className="adm-err">{error}</p>}
+          {error && (
+            <p className="adm-err" role="alert">
+              {error}
+            </p>
+          )}
           <div className="adm-modal__actions">
             <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={busy}>
               Cancelar
             </button>
             <button type="submit" className="adm-btn adm-btn--red" disabled={busy}>
-              {busy ? "Salvando..." : "Confirmar rejeição"}
+              {busy ? "Salvando..." : confirmLabel}
             </button>
           </div>
         </form>

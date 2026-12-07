@@ -886,3 +886,104 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Alterações pendentes: valor atual × proposto (só os campos que mudaram) */
+.adm-diff {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.adm-diff__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.adm-diff__label {
+  grid-column: 1 / -1;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+.adm-diff__cell {
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--rc-radius-sm);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+  background: #f1f5f9;
+}
+
+.adm-diff__cell--new {
+  background: #dcfce7;
+  color: var(--rc-success);
+  font-weight: 700;
+}
+
+.adm-diff__cell small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--adm-muted);
+  text-transform: uppercase;
+}
+
+.adm-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.adm-photos img {
+  width: 120px;
+  max-width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: var(--rc-radius-sm);
+}
+
+/* Cartão do catálogo automático */
+.adm-sync {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.adm-sync div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.adm-sync dt {
+  font-weight: 900;
+}
+
+.adm-sync dd {
+  margin: 0;
+}
+
+.adm-sync__counts {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.adm-sync__counts li {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--rc-radius-pill);
+  background: #f1f5f9;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .adm-diff__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

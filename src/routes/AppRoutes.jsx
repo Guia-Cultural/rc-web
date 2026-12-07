@@ -11,6 +11,7 @@ const Location = lazy(() => import("../pages/Location/Location"));
 const Roteiros = lazy(() => import("../pages/Roteiros/Roteiros"));
 const Community = lazy(() => import("../pages/Community/Community"));
 const AdminPage = lazy(() => import("../pages/Admin/AdminPage"));
+const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
 
 function RouteFallback() {
   return (
@@ -43,7 +44,7 @@ export default function AppRoutes() {
         <Route path="/comunidade" element={<Community />} />
         <Route path="/blog" element={<Navigate to="/comunidade" replace />} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   );

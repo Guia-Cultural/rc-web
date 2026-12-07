@@ -4,6 +4,9 @@ export const feedbacksService = {
   getAll() {
     return apiRequest("/feedbacks");
   },
+  getMine() {
+    return apiRequest("/feedbacks/me");
+  },
   getByPlace(locId) {
     return apiRequest(`/feedbacks/place/${locId}`);
   },

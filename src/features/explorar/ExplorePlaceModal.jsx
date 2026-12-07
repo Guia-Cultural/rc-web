@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { feedbacksService } from "../../services/feedbacksService";
-import { formatPlacePrice, resolveCategoryTheme } from "./exploreHelpers";
-import { getPlaceGalleryUrls } from "./exploreMedia";
+import { reviewAuthorBadge } from "../../utils/labels";
+import { formatPlacePrice, priceKind, resolveCategoryTheme } from "./exploreHelpers";
+import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 
 export default function ExplorePlaceModal({
   place,
   isFav,
   isAuthenticated,
+  currentUserId = null,
   onClose,
   onToggleFavorite,
   onOpenFull,
@@ -59,7 +61,8 @@ export default function ExplorePlaceModal({
   const photos = getPlaceGalleryUrls(place);
   const safeSlide = slideIndex % photos.length;
   const theme = resolveCategoryTheme(place.categoryName);
-  const isFree = place.price === "GRATUITO";
+  const kind = priceKind(place);
+  const isOwner = currentUserId !== null && Number(currentUserId) === Number(place.userId);
 
   const handleSubmitReview = async (event) => {
     event.preventDefault();
@@ -78,7 +81,7 @@ export default function ExplorePlaceModal({
       });
       setReviews((prev) => [created, ...prev]);
       setCommentary("");
-      setReviewSuccess("Avaliação registrada no banco com sucesso.");
+      setReviewSuccess("Avaliação publicada!");
       onNotify?.("Avaliação publicada!");
     } catch (err) {
       setReviewError(err.message || "Não foi possível publicar sua avaliação.");
@@ -104,8 +107,16 @@ export default function ExplorePlaceModal({
         </button>
 
         <div className="exp-modal__media">
-          <img src={photos[safeSlide]} alt={`${place.name} — foto ${safeSlide + 1}`} />
-          <span className={`exp-modal__price ${!isFree ? "is-paid" : ""}`}>
+          <img
+            key={photos[safeSlide]}
+            src={photos[safeSlide]}
+            alt={`${place.name} — foto ${safeSlide + 1}`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = getExploreFallbackImage(place.categoryName);
+            }}
+          />
+          <span className={`exp-modal__price is-${kind}`}>
             {formatPlacePrice(place)}
           </span>
           {photos.length > 1 && (
@@ -160,7 +171,8 @@ export default function ExplorePlaceModal({
                 <LegacyIcon name="dollar" /> Entrada e custo
               </small>
               <strong>
-                {formatPlacePrice(place)} {isFree ? "· Acesso livre" : "· Consulte bilheteria"}
+                {formatPlacePrice(place)}
+                {kind === "free" ? " · Acesso livre" : kind === "paid" ? " · Consulte bilheteria" : ""}
               </strong>
             </div>
 
@@ -235,20 +247,34 @@ export default function ExplorePlaceModal({
                 Este local ainda não possui avaliações. Seja o primeiro a opinar!
               </p>
             )}
-            {reviews.map((rev) => (
+            {reviews.map((rev) => {
+              const badge = reviewAuthorBadge(rev);
+              return (
               <div className="exp-review-item" key={rev.id}>
                 <div className="exp-review-item__head">
-                  <span>{rev.userName || "Viajante"}</span>
+                  <span>
+                    {rev.userName || "Viajante"}
+                    {badge && (
+                      <>
+                        {" "}
+                        <span className={`rc-author-badge rc-author-badge--${badge.kind}`}>{badge.text}</span>
+                      </>
+                    )}
+                  </span>
                   <span>
                     <LegacyIcon name="star" /> {Number(rev.assessment || 0).toFixed(1)}
                   </span>
                 </div>
                 {rev.commentary && <p>{rev.commentary}</p>}
               </div>
-            ))}
+              );
+            })}
 
+            {isOwner ? (
+              <p className="exp-modal__empty-rev">Este local foi cadastrado por você. Quem cadastrou um local não pode avaliá-lo.</p>
+            ) : (
             <form className="exp-review-form" onSubmit={handleSubmitReview}>
-              {reviewError && <div style={{ color: "#b91c1c", fontWeight: 700 }}>{reviewError}</div>}
+              {reviewError && <div style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{reviewError}</div>}
               {reviewSuccess && <div style={{ color: "#047857", fontWeight: 700 }}>{reviewSuccess}</div>}
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <label style={{ fontWeight: 800, fontSize: "0.86rem" }}>
@@ -267,6 +293,7 @@ export default function ExplorePlaceModal({
                 </label>
               </div>
               <textarea
+                aria-label="Comentário"
                 rows={2}
                 maxLength={500}
                 placeholder={
@@ -283,6 +310,7 @@ export default function ExplorePlaceModal({
                 </button>
               </div>
             </form>
+            )}
           </div>
         </div>
       </div>

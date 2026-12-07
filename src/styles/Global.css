@@ -575,3 +575,21 @@ select.form-field {
   }
 
 }
+
+/* Selo do autor nas avaliações ("Nativo de ..." ou "Comunidade") */
+.rc-author-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: var(--rc-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--rc-muted);
+  background: #eef2f7;
+}
+
+.rc-author-badge--native {
+  color: var(--rc-success);
+  background: #dcfce7;
+}

@@ -1,21 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LegacyIcon from "../../../components/common/LegacyIcon";
-import { STAY_OPTIONS_BY_TYPE } from "../data/brazilMapData";
 import { roteiroImage } from "../data/images";
 import { stays } from "../data/roteiroData";
 import { GuideIllustration } from "./RoteiroGuideIllustrations";
 import RoteiroScene from "./RoteiroScene";
 import StepHeader from "./StepHeader";
+import { activityAt, buildDaySchedule, groupCountOf, minutesToClock, stayUnits } from "../utils/tripPlanner";
 
 const brl = (value) => `R$ ${Math.round(Number(value || 0)).toLocaleString("pt-BR")}`;
-
-const VOUCHERS = ["VR", "VA", "Pix", "Cartão"];
-const GUIDE_MARKETS = [
-  { name: "Mercado Central", hours: "07:00–22:00", meters: 320, accepts: ["VR", "VA", "Pix", "Cartão"] },
-  { name: "Empório do Bairro", hours: "08:00–21:00", meters: 580, accepts: ["VA", "Pix", "Cartão"] },
-  { name: "Minimercado 24h", hours: "24 horas", meters: 890, accepts: ["Pix", "Cartão"] },
-];
 
 const THEME_TIPS = {
   aventura: "Leia as regras de segurança de cada atividade e confirme clima e calçados adequados.",
@@ -75,6 +68,7 @@ export default function ItineraryResults({
   theme,
   themeKey = "neutro",
   totals,
+  budget,
   itinerary,
   activeTrip,
   activeDay,
@@ -87,6 +81,10 @@ export default function ItineraryResults({
   onPromptLogin,
   onUpdateItem,
   onDeleteItem,
+  cityName = "",
+  stayPlace = null,
+  cityLodging = [],
+  foodPlaces = [],
 }) {
   const navigate = useNavigate();
   const rootRef = useRef(null);
@@ -109,24 +107,28 @@ export default function ItineraryResults({
   const [clockLive, setClockLive] = useState(true);
   const [clockPlaying, setClockPlaying] = useState(false);
 
-  const [selectedVouchers, setSelectedVouchers] = useState([]);
   const [activeNavSection, setActiveNavSection] = useState("#rcustos");
 
-  const stayTypeMeta = stays.find((item) => item.id === form.stay) || stays[1];
-  const stayOptions = useMemo(
-    () => STAY_OPTIONS_BY_TYPE[stayTypeMeta.id] || [],
-    [stayTypeMeta.id]
+  // Tipo de hospedagem (só para a estimativa do orçamento) e hospedagem real escolhida na cidade
+  const stayTypeMeta = stays.find((item) => item.id === form.stay) || null;
+  const stayName = stayPlace?.name || "Sua hospedagem";
+  const staySuggestions = stayPlace ? [] : cityLodging.slice(0, 3);
+  const foodNearby = foodPlaces.slice(0, 3);
+
+  // Agenda coerente do dia ativo (refeições, ritmo, visitas e deslocamentos)
+  const daySchedule = useMemo(
+    () => buildDaySchedule({ items: (active.items || []).slice(0, 9), meals: form.meals, pace: form.pace }),
+    [active.items, form.meals, form.pace]
   );
-  const chosenStay = useMemo(
-    () =>
-      stayOptions.find((o) => o.id === form.stayOptionName) ||
-      stayOptions[0] || {
-        name: `${stayTypeMeta.name} Centro`,
-        price: stayTypeMeta.price,
-        neighborhood: "Centro",
-      },
-    [form.stayOptionName, stayOptions, stayTypeMeta.name, stayTypeMeta.price]
-  );
+  const visitByStop = useMemo(() => {
+    const map = new Map();
+    daySchedule.forEach((ev) => {
+      if (ev.kind === "visit") map.set(ev.stopIndex, ev);
+    });
+    return map;
+  }, [daySchedule]);
+  const dayStart = daySchedule.length ? daySchedule[0].start : 6 * 60;
+  const dayEnd = daySchedule.length ? daySchedule[daySchedule.length - 1].end : 23 * 60;
 
   const totalStopsCount = useMemo(
     () => itinerary.reduce((acc, day) => acc + day.items.length, 0),
@@ -139,21 +141,25 @@ export default function ItineraryResults({
     const dayItems = active.items || [];
     const list = [
       {
-        name: chosenStay.name,
+        name: stayName,
         kind: "Hospedagem",
         hours: "Saída do dia",
         timeLabel: "08:30",
+        startMin: 8 * 60 + 30,
         color: "#0F172A",
         isHome: true,
         city: cityTag,
-        description: stayTypeMeta.description,
-        image: stayTypeMeta.image,
+        description: stayPlace
+          ? `${stayPlace.address || "Endereço não informado"} · ${stayPlace.city}`
+          : "Ponto de partida e de volta de cada dia.",
+        imageUrl: stayPlace?.imageUrl,
       },
       ...dayItems.slice(0, 9).map((item, idx) => ({
         name: item.name,
         kind: item.group || "Atração",
         hours: item.hours,
-        timeLabel: String(item.hours || "").split(/[–-]/)[0] || `${9 + idx * 2}:00`,
+        timeLabel: visitByStop.has(idx) ? minutesToClock(visitByStop.get(idx).start) : "",
+        startMin: visitByStop.get(idx)?.start,
         color: theme.accent || "#0B5BFF",
         priceLabel: item.priceLabel,
         description: item.description || "Parada real selecionada no catálogo do Rota Cultural.",
@@ -168,40 +174,55 @@ export default function ItineraryResults({
       const y = Math.round(i % 2 === 0 ? 100 + ((i * 29) % 55) : 250 + ((i * 23) % 55));
       return { ...stop, x, y };
     });
-  }, [active.items, chosenStay.name, form.destination, stayTypeMeta.description, stayTypeMeta.image, theme.accent]);
+  }, [active.items, form.destination, stayName, stayPlace, theme.accent, visitByStop]);
 
   const routePathD = useMemo(() => buildCatmullRomPath(mapStops), [mapStops]);
 
+  // Simulação: percorre as paradas e leva o relógio ao horário de chegada de cada uma
   useEffect(() => {
     if (!simPlaying || mapStops.length <= 1) return undefined;
-    const timer = window.setInterval(() => {
-      setSimIndex((prev) => {
-        const next = prev + 1;
-        if (next >= mapStops.length) {
-          setSimPlaying(false);
-          return prev;
-        }
-        setSelectedStopIdx(next);
-        return next;
-      });
+    const timer = window.setTimeout(() => {
+      const next = simIndex + 1;
+      if (next >= mapStops.length) {
+        setSimPlaying(false);
+        return;
+      }
+      setSimIndex(next);
+      setSelectedStopIdx(next);
+      if (mapStops[next].startMin !== undefined) {
+        setClockLive(false);
+        setClockMinutes(mapStops[next].startMin);
+      }
     }, 1400);
-    return () => window.clearInterval(timer);
-  }, [mapStops.length, simPlaying]);
+    return () => window.clearTimeout(timer);
+  }, [mapStops, simIndex, simPlaying]);
 
+  // Cronômetro: avança 15 min por passo entre o início e o fim da agenda do dia
   useEffect(() => {
     if (!clockPlaying) return undefined;
     const timer = window.setInterval(() => {
       setClockMinutes((prev) => {
-        const next = prev + 30;
-        if (next >= 23 * 60) {
+        const next = prev + 15;
+        if (next >= dayEnd) {
           setClockPlaying(false);
-          return 23 * 60;
+          return dayEnd;
         }
         return next;
       });
     }, 450);
     return () => window.clearInterval(timer);
-  }, [clockPlaying]);
+  }, [clockPlaying, dayEnd]);
+
+  const jumpClock = (minutes) => {
+    setClockPlaying(false);
+    setClockLive(false);
+    setClockMinutes(Math.max(0, Math.min(1439, minutes)));
+  };
+  const previousEventStart = () => {
+    const before = daySchedule.filter((ev) => ev.start < clockMinutes);
+    return before.length ? before[before.length - 1].start : dayStart;
+  };
+  const nextEventStart = () => daySchedule.find((ev) => ev.start > clockMinutes)?.start ?? dayEnd;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -252,6 +273,7 @@ export default function ItineraryResults({
 
   const handleRemoveItem = async (item) => {
     if (!onDeleteItem || !item?.id) return;
+    if (!window.confirm(`Remover "${item.name}" do roteiro? Esta ação não pode ser desfeita.`)) return;
     setItemBusy(true);
     setItemError("");
     try {
@@ -280,24 +302,24 @@ export default function ItineraryResults({
     [active.items, theme.accent]
   );
 
-  const currentActivity = clockWindows.find(
-    (w) =>
-      (clockMinutes >= w.startMin && clockMinutes < w.endMin) ||
-      (w.endMin > 1440 && clockMinutes + 1440 >= w.startMin && clockMinutes + 1440 < w.endMin)
-  );
-  const nextActivity = clockWindows
-    .filter((w) => w.startMin > clockMinutes)
-    .sort((a, b) => a.startMin - b.startMin)[0];
+  const clockActivity = activityAt(daySchedule, clockMinutes);
+  const currentActivity = clockActivity.current;
+  const nextActivity = clockActivity.next;
+  const idleLabel = {
+    antes: "O dia ainda não começou",
+    fim: "Programação do dia encerrada",
+    livre: "Tempo livre entre as atividades",
+    vazio: "Nenhuma atividade programada neste dia",
+  }[clockActivity.status];
 
-  const stayEstimated = Number(chosenStay.price || 0) * Math.max(1, form.days);
-  const choicesEstimate = totals.perPerson > 0 ? totals.perPerson : stayEstimated;
-  const budgetDiff = totals.perPerson - choicesEstimate;
+  // Mesma regra do planejador: noites = dias - 1 (mínimo 1) e unidades conforme o tipo e o grupo
+  const stayNights = Math.max(Number(form.days || 1) - 1, 1);
+  const stayUnitCount = stayTypeMeta ? stayUnits(stayTypeMeta.id, groupCountOf(form.group)) : 1;
+  const stayNightsLabel = `${stayNights} ${stayNights === 1 ? "noite" : "noites"} × ${stayUnitCount} ${stayUnitCount === 1 ? "unidade" : "unidades"}`;
+  const stayEstimated = stayTypeMeta ? stayTypeMeta.price * stayNights * stayUnitCount : 0;
 
   const destinationTitle = (form.destination || "Seu destino").split(/–|-|,/)[0].trim();
   const ribbonItems = theme.ribbon || ["Planeje", "Explore", "Viva", "Compartilhe"];
-  const filteredMarkets = GUIDE_MARKETS.filter((m) =>
-    selectedVouchers.every((v) => m.accepts.includes(v))
-  );
 
   const navItems = [
     ["#rcustos", "dollar", "Custos"],
@@ -475,16 +497,18 @@ export default function ItineraryResults({
             </div>
             <div className="k" style={{ "--i": 3 }}>
               <small>Referência de diárias</small>
-              <b>{brl(stayEstimated)}</b>
-              <p>{stayTypeMeta.name} ({form.days} diárias)</p>
+              <b>{stayTypeMeta ? brl(stayEstimated) : "—"}</b>
+              <p>{stayTypeMeta ? `${stayTypeMeta.name} (${stayNightsLabel})` : "Escolha um tipo de hospedagem"}</p>
             </div>
           </div>
           <p className="vd">
             {totals.perPerson <= 0
-              ? "Preencha valores no passo de Orçamento para comparar se as diárias cabem no teto planejado."
-              : budgetDiff >= 0
-                ? "Seu planejamento está equilibrado dentro do orçamento total por pessoa."
-                : "Considere ajustar hospedagem ou passeios pagos para manter o teto desejado."}
+              ? "Escolha hospedagem, refeições, transportes ou atrações pagas para estimar os custos."
+              : `Por pessoa: hospedagem ${brl(form.costs.lodging)} · alimentação ${brl(form.costs.food)} · ingressos ${brl(
+                  form.costs.tickets
+                )} · transporte ${brl(form.costs.transport)}. ${
+                  budget && budget.level !== "none" ? budget.message : ""
+                }`}
           </p>
         </div>
       </section>
@@ -494,64 +518,61 @@ export default function ItineraryResults({
           <StepHeader icon="r-bed" badge="Hospedagem">
             Sua <em className="hl">hospedagem</em>
           </StepHeader>
-          <div className="opts">
-            <article className="op" style={{ "--i": 0 }} aria-pressed="true">
-              <span className="bdg sg">
-                {form.stay ? "Sua escolha" : "Sugestão para o perfil"}
-              </span>
-              <span className="hd">
-                <LegacyIcon name="r-bed" />
-                {stayTypeMeta.name}
-              </span>
-              <b>{chosenStay.name}</b>
-              <small>{stayTypeMeta.description}</small>
-              <span className="pr">{brl(chosenStay.price)} por diária</span>
-              <small>
-                {form.days} diárias = {brl(stayEstimated)}
-              </small>
-              <div className="acf">
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  onClick={() =>
-                    onDetail?.({
-                      title: chosenStay.name,
-                      subtitle: `${stayTypeMeta.name} · ${chosenStay.neighborhood || "Centro"}`,
-                      description: stayTypeMeta.description,
-                      image: stayTypeMeta.image,
-                      gallery: stayTypeMeta.gallery,
-                      chips: stayTypeMeta.benefits,
-                      rows: [
-                        `Diária estimada: ${brl(chosenStay.price)}`,
-                        `${form.days} diárias: ${brl(stayEstimated)}`,
-                      ],
-                    })
-                  }
-                >
-                  Ver fotos
-                </button>
+          {stayPlace ? (
+            <div className="opts">
+              <article className="op" style={{ "--i": 0 }} data-selected="true">
+                <span className="bdg sg">Sua escolha</span>
+                <span className="hd">
+                  <LegacyIcon name="r-bed" />
+                  {stayPlace.categoryName || "Hospedagem"}
+                </span>
+                <b>{stayPlace.name}</b>
+                <small>{stayPlace.address || "Endereço não informado"}</small>
+                <span className="pr">{stayPlace.priceLabel}</span>
+                {stayTypeMeta && (
+                  <small>
+                    Estimativa do orçamento ({stayTypeMeta.name}): {stayNightsLabel} = {brl(stayEstimated)}
+                  </small>
+                )}
+                <div className="acf">
+                  <button type="button" className="btn sm ghost" onClick={() => navigate(`/local/${stayPlace.id}`)}>
+                    Ver página do local
+                  </button>
+                </div>
+              </article>
+            </div>
+          ) : staySuggestions.length > 0 ? (
+            <>
+              <p className="hint" style={{ marginTop: 8 }}>
+                Você ainda não escolheu uma hospedagem. Estas ficam perto dos seus passeios em {cityName || "seu destino"}:
+              </p>
+              <div className="opts">
+                {staySuggestions.map((place, idx) => (
+                  <article className="op" key={place.id} style={{ "--i": idx }}>
+                    <span className="hd">
+                      <LegacyIcon name="r-bed" />
+                      {place.categoryName || "Hospedagem"}
+                    </span>
+                    <b>{place.name}</b>
+                    <small>{place.address || "Endereço não informado"}</small>
+                    <span className="pr">{place.priceLabel}</span>
+                    <div className="acf">
+                      <button type="button" className="btn sm ghost" onClick={() => navigate(`/local/${place.id}`)}>
+                        Ver página do local
+                      </button>
+                    </div>
+                  </article>
+                ))}
               </div>
-            </article>
-            {stayOptions
-              .filter((o) => o.name !== chosenStay.name)
-              .slice(0, 2)
-              .map((alt, idx) => (
-                <article className="op" key={alt.id} style={{ "--i": idx + 1 }}>
-                  <span className="hd">
-                    <LegacyIcon name="r-bed" />
-                    Alternativa · {stayTypeMeta.name}
-                  </span>
-                  <b>{alt.name}</b>
-                  <small>
-                    Nota {String(alt.rating).replace(".", ",")} · {alt.neighborhood}
-                  </small>
-                  <span className="pr">{brl(alt.price)} por diária</span>
-                  <small>
-                    {form.days} diárias = {brl(alt.price * form.days)}
-                  </small>
-                </article>
-              ))}
-          </div>
+            </>
+          ) : (
+            <div className="lcard" style={{ marginTop: 12 }}>
+              <p style={{ margin: 0 }}>Ainda não temos hospedagens cadastradas nesta cidade.</p>
+            </div>
+          )}
+          <p className="hint" style={{ marginTop: 10 }}>
+            Não fazemos reservas nem pagamentos: confirme valores e vagas direto com a hospedagem.
+          </p>
         </div>
       </section>
 
@@ -560,7 +581,7 @@ export default function ItineraryResults({
           <StepHeader
             icon="calendar"
             badge="Cronograma"
-            lead="Distribuição gerada pelo backend com locais reais aprovados do banco de dados."
+            lead="Distribuição montada com locais reais aprovados."
           >
             Seu roteiro, <em className="hl">dia por dia</em>
           </StepHeader>
@@ -596,7 +617,11 @@ export default function ItineraryResults({
                 className="day-item"
                 key={`${item.id || item.locId || item.name}-${index}`}
               >
-                <span className="clock">{item.hours}</span>
+                <span className="clock">
+                  {visitByStop.has(index)
+                    ? `${minutesToClock(visitByStop.get(index).start)}–${minutesToClock(visitByStop.get(index).end)}`
+                    : item.hours}
+                </span>
                 <span className="line" />
                 <div className="it" style={{ flex: 1 }}>
                   <span className="bdg">
@@ -604,7 +629,10 @@ export default function ItineraryResults({
                   </span>
                   <b>{item.name}</b>
                   {item.description ? <small style={{ display: "block", marginBottom: 4 }}>{item.description}</small> : null}
-                  <small>{item.priceLabel}</small>
+                  <small>
+                    {item.priceLabel}
+                    {visitByStop.has(index) && item.hours ? ` · Funcionamento: ${item.hours}` : ""}
+                  </small>
 
                   {editingId === item.id && !isPreviewMode ? (
                     <form
@@ -612,7 +640,7 @@ export default function ItineraryResults({
                       onSubmit={(e) => handleSaveItem(e, item)}
                     >
                       {itemError && (
-                        <p style={{ color: "#b91c1c", fontWeight: 700 }}>{itemError}</p>
+                        <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{itemError}</p>
                       )}
                       <div className="itinerary-item-edit__row">
                         <label>
@@ -892,7 +920,7 @@ export default function ItineraryResults({
                             title: stop.name,
                             subtitle: `${stop.kind} · ${stop.hours}`,
                             description: stop.description,
-                            image: stop.image,
+                            imageUrl: stop.imageUrl,
                             rows: [
                               stop.priceLabel ? `Valor: ${stop.priceLabel}` : null,
                               stop.hours ? `Horário: ${stop.hours}` : null,
@@ -1032,12 +1060,12 @@ export default function ItineraryResults({
                 {currentActivity ? (
                   <>
                     <b>Em andamento</b>
-                    {currentActivity.name}
+                    {currentActivity.label} ({minutesToClock(currentActivity.start)}–{minutesToClock(currentActivity.end)})
                   </>
                 ) : (
                   <>
                     <b>Livre</b>
-                    Nenhuma atividade programada neste horário
+                    {idleLabel}
                   </>
                 )}
               </div>
@@ -1045,7 +1073,7 @@ export default function ItineraryResults({
                 {nextActivity ? (
                   <>
                     <b>Próxima</b>
-                    {nextActivity.name} começa em {formatStartsIn(nextActivity.startMin - clockMinutes)}
+                    {nextActivity.label} às {minutesToClock(nextActivity.start)} (em {formatStartsIn(nextActivity.start - clockMinutes)})
                   </>
                 ) : (
                   <>
@@ -1070,16 +1098,19 @@ export default function ItineraryResults({
               />
 
               <div className="b24">
-                {clockWindows.map((w) => (
-                  <s
-                    key={w.id}
-                    style={{
-                      left: `${(w.startMin / 14.4).toFixed(2)}%`,
-                      width: `${(Math.min(w.endMin - w.startMin, 1440 - w.startMin) / 14.4).toFixed(2)}%`,
-                      "--c": w.color,
-                    }}
-                  />
-                ))}
+                {daySchedule
+                  .filter((ev) => ev.end > ev.start && ev.kind !== "travel")
+                  .map((ev) => (
+                    <s
+                      key={`${ev.kind}-${ev.start}`}
+                      title={`${minutesToClock(ev.start)} ${ev.label}`}
+                      style={{
+                        left: `${(ev.start / 14.4).toFixed(2)}%`,
+                        width: `${(Math.min(ev.end - ev.start, 1440 - ev.start) / 14.4).toFixed(2)}%`,
+                        "--c": ev.kind === "meal" ? theme.contrast || "#FF6B00" : theme.accent || "#0B5BFF",
+                      }}
+                    />
+                  ))}
                 <em style={{ left: `${(clockMinutes / 14.4).toFixed(2)}%` }} />
               </div>
 
@@ -1108,12 +1139,23 @@ export default function ItineraryResults({
                   className="btn sm ghost"
                   type="button"
                   onClick={() => {
+                    if (!clockPlaying && (clockLive || clockMinutes < dayStart || clockMinutes >= dayEnd)) {
+                      setClockMinutes(dayStart);
+                    }
                     setClockLive(false);
-                    if (!clockPlaying) setClockMinutes(6 * 60);
                     setClockPlaying((v) => !v);
                   }}
                 >
                   {clockPlaying ? "Pausar relógio" : "Reproduzir o dia"}
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(previousEventStart())}>
+                  Voltar
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(nextEventStart())}>
+                  Avançar
+                </button>
+                <button className="btn sm ghost" type="button" onClick={() => jumpClock(dayStart)}>
+                  Reiniciar
                 </button>
               </div>
             </div>
@@ -1153,25 +1195,24 @@ export default function ItineraryResults({
           <StepHeader icon="r-bus" badge="Deslocamento">
             Como <em className="hl">se mover</em>
           </StepHeader>
-          <div className="opts">
-            {(form.transports.length ? form.transports : ["A pé", "Aplicativo"]).map(
-              (transport, index) => (
-                <article className="op" key={transport} style={{ "--i": index }}>
-                  <span className="hd">
-                    <LegacyIcon name="r-bus" />
-                    {transport}
-                  </span>
-                  <b>{index ? "Trechos mais longos" : "Centro e atrações próximas"}</b>
-                  <small>
-                    {index ? "Deslocamento conforme região" : "Ideal para passeios próximos"}
-                  </small>
-                  <span className="pr">
-                    {transport === "A pé" ? "Grátis" : "Conforme opção escolhida"}
-                  </span>
-                </article>
-              )
-            )}
-          </div>
+          {form.transports.length === 0 ? (
+            <div className="lcard">
+              <p style={{ margin: 0 }}>Você não escolheu meios de transporte. Use “Editar escolhas” para adicionar.</p>
+            </div>
+          ) : (
+            <ul className="cps" aria-label="Meios de transporte escolhidos" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {form.transports.map((transport) => (
+                <li className="cp" key={transport} data-on="true">
+                  {transport}
+                </li>
+              ))}
+            </ul>
+          )}
+          {Number(form.costs.transport) > 0 && (
+            <p className="hint" style={{ marginTop: 12 }}>
+              Gasto com transporte informado por você: {brl(form.costs.transport)} por pessoa.
+            </p>
+          )}
         </div>
       </section>
 
@@ -1180,81 +1221,41 @@ export default function ItineraryResults({
           <StepHeader
             icon="shield"
             badge="Guia local"
-            lead="Serviços essenciais e contatos úteis perto da hospedagem (referências ilustrativas)."
+            lead="Restaurantes reais da cidade e contatos de emergência úteis durante a viagem."
           >
-            Mercados, saúde e <em className="hl">segurança</em>
+            Comida, saúde e <em className="hl">segurança</em>
           </StepHeader>
 
           <h3 className="gtt">
-            <LegacyIcon name="home" />
-            Mercados perto da hospedagem
+            <LegacyIcon name="r-fork" />
+            Onde comer por perto
           </h3>
-          <div className="gf" role="group" aria-label="Filtrar pagamentos aceitos">
-            {VOUCHERS.map((voucher) => {
-              const pressed = selectedVouchers.includes(voucher);
-              return (
-                <button
-                  type="button"
-                  className="cp"
-                  key={voucher}
-                  aria-pressed={pressed}
-                  onClick={() =>
-                    setSelectedVouchers((curr) =>
-                      curr.includes(voucher)
-                        ? curr.filter((x) => x !== voucher)
-                        : [...curr, voucher]
-                    )
-                  }
-                >
-                  {voucher}
+          {foodNearby.length === 0 ? (
+            <div className="lcard">
+              <p style={{ margin: 0 }}>Ainda não temos restaurantes cadastrados nesta cidade.</p>
+            </div>
+          ) : (
+            <div className="gcs">
+              {foodNearby.map((place) => (
+                <button type="button" className="gc" key={place.id} onClick={() => navigate(`/local/${place.id}`)}>
+                  <span className="gth">
+                    <img src={place.imageUrl} alt="" loading="lazy" />
+                  </span>
+                  <span className="gb">
+                    <span className="hd">
+                      <LegacyIcon name="r-fork" />
+                      {place.categoryName || "Gastronomia"}
+                    </span>
+                    <b>{place.name}</b>
+                    <small>
+                      {place.address || "Endereço não informado"} · {place.businessHours || "Horário não informado"}
+                    </small>
+                  </span>
+                  <span className="gmore">Ver local</span>
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="gcs">
-            {filteredMarkets.map((m) => (
-              <button
-                type="button"
-                className="gc"
-                key={m.name}
-                onClick={() =>
-                  onDetail?.({
-                    title: m.name,
-                    subtitle: "Mercado perto da hospedagem",
-                    svgKind: "mk",
-                    chips: m.accepts.map((v) => `${v} aceito`),
-                    rows: [
-                      `Distância: ${m.meters} m a pé`,
-                      `Funcionamento: ${m.hours}`,
-                    ],
-                  })
-                }
-              >
-                <span className="gth">
-                  <GuideIllustration kind="mk" />
-                </span>
-                <span className="gb">
-                  <span className="hd">
-                    <LegacyIcon name="home" />
-                    Mercado
-                  </span>
-                  <b>{m.name}</b>
-                  <small>
-                    {m.meters} m a pé · {m.hours}
-                  </small>
-                  <span className="bds">
-                    {VOUCHERS.map((v) => (
-                      <i key={v} className={m.accepts.includes(v) ? "on" : ""}>
-                        {v}
-                      </i>
-                    ))}
-                  </span>
-                </span>
-                <span className="gmore">Ver detalhes</span>
-              </button>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <h3 className="gtt">
             <LegacyIcon name="heart" />
