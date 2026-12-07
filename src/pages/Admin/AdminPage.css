@@ -764,6 +764,9 @@
 
 .adm-modal {
   width: min(500px, 100%);
+  max-height: min(92dvh, calc(100dvh - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #ffffff;
   color: var(--adm-navy);
   border: 2px solid var(--adm-navy);
@@ -817,6 +820,7 @@
 
 .adm-modal__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
   margin-top: 1rem;

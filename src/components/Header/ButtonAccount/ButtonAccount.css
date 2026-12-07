@@ -64,6 +64,12 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
+@media (max-width: 1260px) {
+  .button-account__text {
+    max-width: 110px;
+  }
+}
+
 @media (max-width: 640px) {
   .button-account {
     padding: 4px;

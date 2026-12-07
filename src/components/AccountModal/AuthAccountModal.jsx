@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
 import { feedbacksService } from "../../services/feedbacksService";
@@ -153,6 +154,7 @@ function PasswordChecklist({ password }) {
 export default function AuthAccountModal() {
   const { modalAberto, openModal, closeModal } = useModal();
   const { user, login, register, logout, updateProfile } = useAuth();
+  useBodyScrollLock(Boolean(modalAberto));
   if (!modalAberto) return null;
   return (
     <AuthAccountModalContent
