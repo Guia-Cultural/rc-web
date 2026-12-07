@@ -476,9 +476,13 @@ export default function useItineraryBuilder() {
     }));
   };
 
-  // Escolher o perfil reaplica o cálculo automático em todos os campos
+  // Escolher o perfil reaplica o cálculo automático; o transporte digitado pela pessoa é mantido
   const selectBudgetProfile = (profileName) => {
-    setForm((current) => ({ ...current, budgetProfile: profileName, costsManual: [] }));
+    setForm((current) => ({
+      ...current,
+      budgetProfile: profileName,
+      costsManual: current.costsManual.filter((key) => key === "transport"),
+    }));
   };
 
   const toggle = (field, value) => {

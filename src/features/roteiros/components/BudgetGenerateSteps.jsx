@@ -24,8 +24,8 @@ export function BudgetStep({ form, setCost, selectBudgetProfile, budget, totals,
             Quanto você quer <em className="hl">gastar?</em>
           </h2>
           <p className="lead">
-            Os valores por pessoa são calculados pela hospedagem, refeições, ingressos e transportes escolhidos.
-            Ajuste qualquer categoria à mão; escolher um estilo recalcula tudo.
+            Hospedagem, refeições e ingressos são calculados pelas suas escolhas; o transporte é o valor que você
+            informar. Ajuste qualquer categoria à mão; escolher um estilo recalcula os valores calculados.
           </p>
         </div>
 

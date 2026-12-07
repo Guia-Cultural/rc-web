@@ -258,6 +258,7 @@ export default function Roteiros() {
               <TransportStep
                 form={builder.form}
                 toggle={builder.toggle}
+                setCost={builder.setCost}
                 hidden={stepIndex !== 6}
               />
               <BudgetStep

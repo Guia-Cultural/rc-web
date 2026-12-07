@@ -544,7 +544,7 @@ textarea.fi2{min-height:110px;resize:vertical}
 .cps{display:flex;flex-wrap:wrap;gap:.55rem}
 .cp{border:2px solid #0F172A;background:#fff;border-radius:999px;padding:.5rem 1.1rem;font-weight:800;transition:background .25s,translate .25s,box-shadow .25s}
 .cp:hover{translate:0 -3px}
-.cp[aria-pressed=true]{background:var(--t);box-shadow:3px 3px 0 #0F172A;animation:pop .35s var(--ease)}
+.cp[aria-pressed=true],.cp[data-on=true]{background:var(--t);box-shadow:3px 3px 0 #0F172A;animation:pop .35s var(--ease)}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:1.2rem;margin-top:1.4rem;margin-bottom:.4rem}
 .pk{position:relative;text-align:left;background:#fff;border:3px solid #0F172A;border-radius:22px;box-shadow:6px 6px 0 var(--t);padding:1.1rem 3.2rem 1.1rem 1.2rem;display:grid;gap:.3rem;transition:translate .25s var(--ease),box-shadow .25s,background .25s}
 .pk:hover{translate:-3px -3px;box-shadow:9px 9px 0 var(--t)}

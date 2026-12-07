@@ -1195,25 +1195,24 @@ export default function ItineraryResults({
           <StepHeader icon="r-bus" badge="Deslocamento">
             Como <em className="hl">se mover</em>
           </StepHeader>
-          <div className="opts">
-            {(form.transports.length ? form.transports : ["A pé", "Aplicativo"]).map(
-              (transport, index) => (
-                <article className="op" key={transport} style={{ "--i": index }}>
-                  <span className="hd">
-                    <LegacyIcon name="r-bus" />
-                    {transport}
-                  </span>
-                  <b>{index ? "Trechos mais longos" : "Centro e atrações próximas"}</b>
-                  <small>
-                    {index ? "Deslocamento conforme região" : "Ideal para passeios próximos"}
-                  </small>
-                  <span className="pr">
-                    {transport === "A pé" ? "Grátis" : "Conforme opção escolhida"}
-                  </span>
-                </article>
-              )
-            )}
-          </div>
+          {form.transports.length === 0 ? (
+            <div className="lcard">
+              <p style={{ margin: 0 }}>Você não escolheu meios de transporte. Use “Editar escolhas” para adicionar.</p>
+            </div>
+          ) : (
+            <ul className="cps" aria-label="Meios de transporte escolhidos" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {form.transports.map((transport) => (
+                <li className="cp" key={transport} data-on="true">
+                  {transport}
+                </li>
+              ))}
+            </ul>
+          )}
+          {Number(form.costs.transport) > 0 && (
+            <p className="hint" style={{ marginTop: 12 }}>
+              Gasto com transporte informado por você: {brl(form.costs.transport)} por pessoa.
+            </p>
+          )}
         </div>
       </section>
 
@@ -1224,7 +1223,7 @@ export default function ItineraryResults({
             badge="Guia local"
             lead="Restaurantes reais da cidade e contatos de emergência úteis durante a viagem."
           >
-            Mercados, saúde e <em className="hl">segurança</em>
+            Comida, saúde e <em className="hl">segurança</em>
           </StepHeader>
 
           <h3 className="gtt">

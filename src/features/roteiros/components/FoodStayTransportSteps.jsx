@@ -264,7 +264,7 @@ export function StayStep({ form, update, onDetail, cityName = "", places = [], l
   );
 }
 
-export function TransportStep({ form, toggle, hidden = false }) {
+export function TransportStep({ form, toggle, setCost, hidden = false }) {
   return (
     <div className={`wz ${!hidden ? "in" : ""}`} id="w-mover" hidden={hidden}>
       <div id="desloc">
@@ -277,7 +277,8 @@ export function TransportStep({ form, toggle, hidden = false }) {
             Como você vai <em className="hl">se mover?</em>
           </h2>
           <p className="lead">
-            Escolha os meios de transporte e veja estimativas, paradas e dicas para a região.
+            Escolha os meios de transporte. Se quiser, informe quanto pretende gastar com transporte por pessoa: esse
+            valor entra no orçamento.
           </p>
         </div>
         <div className="cps">
@@ -293,29 +294,26 @@ export function TransportStep({ form, toggle, hidden = false }) {
             </button>
           ))}
         </div>
-        {form.transports.length > 0 && (
-          <div className="opts">
-            {form.transports.map((transport, index) => (
-              <article className="op" key={transport} style={{ "--i": index }}>
-                <span className="hd">
-                  <LegacyIcon name="r-bus" />
-                  {transport}
-                </span>
-                <b>
-                  {transport === "A pé" ? "Melhor para o centro" : `Opção de ${transport.toLowerCase()}`}
-                </b>
-                <small>
-                  {transport === "A pé"
-                    ? "Sem custo · use calçado confortável"
-                    : `${10 + index * 7} min entre atrações`}
-                </small>
-                <span className="pr">
-                  {transport === "A pé" ? "Grátis" : `estimativa R$ ${8 + index * 5}`}
-                </span>
-              </article>
-            ))}
+        <div className="costs">
+          <div className="cost">
+            <span className="pi">
+              <LegacyIcon name="r-bus" />
+            </span>
+            <b>Gasto com transporte</b>
+            <label>
+              R$
+              <input
+                type="number"
+                min="0"
+                inputMode="numeric"
+                value={form.costs?.transport || ""}
+                placeholder="0"
+                onChange={(event) => setCost?.("transport", event.target.value)}
+                aria-label="Gasto com transporte por pessoa na viagem toda (opcional)"
+              />
+            </label>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
