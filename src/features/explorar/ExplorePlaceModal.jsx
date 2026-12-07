@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { feedbacksService } from "../../services/feedbacksService";
 import { formatPlacePrice, resolveCategoryTheme } from "./exploreHelpers";
-import { getPlaceGalleryUrls } from "./exploreMedia";
+import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 
 export default function ExplorePlaceModal({
   place,
@@ -78,7 +78,7 @@ export default function ExplorePlaceModal({
       });
       setReviews((prev) => [created, ...prev]);
       setCommentary("");
-      setReviewSuccess("Avaliação registrada no banco com sucesso.");
+      setReviewSuccess("Avaliação publicada!");
       onNotify?.("Avaliação publicada!");
     } catch (err) {
       setReviewError(err.message || "Não foi possível publicar sua avaliação.");
@@ -104,7 +104,15 @@ export default function ExplorePlaceModal({
         </button>
 
         <div className="exp-modal__media">
-          <img src={photos[safeSlide]} alt={`${place.name} — foto ${safeSlide + 1}`} />
+          <img
+            key={photos[safeSlide]}
+            src={photos[safeSlide]}
+            alt={`${place.name} — foto ${safeSlide + 1}`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = getExploreFallbackImage(place.categoryName);
+            }}
+          />
           <span className={`exp-modal__price ${!isFree ? "is-paid" : ""}`}>
             {formatPlacePrice(place)}
           </span>
@@ -248,7 +256,7 @@ export default function ExplorePlaceModal({
             ))}
 
             <form className="exp-review-form" onSubmit={handleSubmitReview}>
-              {reviewError && <div style={{ color: "#b91c1c", fontWeight: 700 }}>{reviewError}</div>}
+              {reviewError && <div style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{reviewError}</div>}
               {reviewSuccess && <div style={{ color: "#047857", fontWeight: 700 }}>{reviewSuccess}</div>}
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <label style={{ fontWeight: 800, fontSize: "0.86rem" }}>
@@ -267,6 +275,7 @@ export default function ExplorePlaceModal({
                 </label>
               </div>
               <textarea
+                aria-label="Comentário"
                 rows={2}
                 maxLength={500}
                 placeholder={

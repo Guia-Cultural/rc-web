@@ -6,7 +6,7 @@ import {
   groupPlacesIntoRails,
   resolveCategoryTheme,
 } from "./exploreHelpers";
-import { getPlaceGalleryUrls } from "./exploreMedia";
+import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 
 function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
   const theme = resolveCategoryTheme(place.categoryName);
@@ -19,7 +19,15 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
       onClick={() => onInspect(place)}
     >
       <div className="exp-card__media">
-        <img src={coverUrl} alt={place.name} loading="lazy" />
+        <img
+          src={coverUrl}
+          alt={place.name}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = getExploreFallbackImage(place.categoryName);
+          }}
+        />
         <span className="exp-card__tag" title={place.categoryName || "Cultural"}>
           <LegacyIcon name={theme.icon} />
           <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
@@ -176,7 +184,7 @@ export default function ExploreCatalog({
         {loading && (
           <div className="exp-state" role="status">
             <strong>Carregando locais culturais...</strong>
-            <p>Buscando página atual no banco de dados.</p>
+            <p>Carregando locais…</p>
           </div>
         )}
 

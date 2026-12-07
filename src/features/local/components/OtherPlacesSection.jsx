@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { localImage } from "../data/images";
 import { themes } from "../data/localData";
 import SectionHeader from "./SectionHeader";
 
@@ -27,7 +28,7 @@ export default function OtherPlacesSection({
         <SectionHeader
           icon="compass"
           badge="Destinos"
-          lead="Toque em um local aprovado no banco de dados para ver seus detalhes reais."
+          lead="Toque em um local para ver os detalhes. Os da mesma cidade aparecem primeiro."
         >
           Explore <em className="hl">outros locais</em>
         </SectionHeader>
@@ -128,8 +129,29 @@ export default function OtherPlacesSection({
                 style={{ "--d": `${idx * 0.05}s`, "--c": itemTheme.color }}
                 key={item.id}
               >
-                <div className="im" onClick={() => onChoose(item.id)}>
-                  <img src={item.cardUrl} alt={item.name} loading="lazy" />
+                <div
+                  className="im"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Ver ${item.name}`}
+                  onClick={() => onChoose(item.id)}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onChoose(item.id);
+                    }
+                  }}
+                >
+                  <img
+                    src={item.cardUrl}
+                    alt={item.name}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = localImage(itemTheme.card);
+                    }}
+                  />
                   <button
                     type="button"
                     className="fv"

@@ -44,6 +44,7 @@ function ReviewForm({ initialRating, initialText, isEdit, onSubmit }) {
               />
               <label htmlFor={`rc-rate-${score}`} title={`${score} estrelas`}>
                 <LegacyIcon name="star" />
+                <span className="sr">{score === 1 ? "1 estrela" : `${score} estrelas`}</span>
               </label>
             </Fragment>
           ))}
@@ -159,7 +160,9 @@ export default function ReviewsSection({
                         type="button"
                         className="btn ghost xs"
                         style={{ marginTop: 8 }}
-                        onClick={() => onDeleteReview(review.id)}
+                        onClick={() => {
+                          if (window.confirm("Excluir esta avaliação?")) onDeleteReview(review.id);
+                        }}
                       >
                         Excluir avaliação
                       </button>

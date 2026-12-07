@@ -155,6 +155,7 @@ export default function useItineraryBuilder() {
         const enriched = (Array.isArray(pls) ? pls : []).map((p) => ({
           ...p,
           imageUrl: p.coverImage ? cardImageUrl(p.coverImage) : getPlaceFallbackImage(p.categoryName),
+          fallbackUrl: getPlaceFallbackImage(p.categoryName),
           priceLabel: formatPlacePrice(p.price, p.estimatedCost),
         }));
         setApprovedPlaces(enriched);
