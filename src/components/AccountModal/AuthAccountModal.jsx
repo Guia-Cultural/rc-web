@@ -95,6 +95,20 @@ const INSTITUTIONAL_CONTENT = {
   },
 };
 
+// UF: só letras, maiúsculas, no máximo 2
+const toUf = (value) => value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+
+// Cidade e UF de origem: opcionais, mas obrigatórias para quem pede o perfil Nativo
+function validateCityState(city, state, required) {
+  const errors = {};
+  const cleanCity = city.trim();
+  if (required && !cleanCity) errors.city = "Informe sua cidade de origem para pedir o perfil Nativo.";
+  else if (cleanCity.length > 100) errors.city = "A cidade deve ter até 100 caracteres.";
+  if (required && !state) errors.state = "Informe a UF (2 letras).";
+  else if (state && !/^[A-Z]{2}$/.test(state)) errors.state = "A UF deve ter 2 letras, por exemplo: BA.";
+  return errors;
+}
+
 // Campo de senha com botão Mostrar/Ocultar. Os filhos (ex.: lista de requisitos) aparecem abaixo do campo.
 function PasswordField({ label, children, ...inputProps }) {
   const id = useId();
@@ -183,6 +197,13 @@ function AuthAccountModalContent({
   const [regCep, setRegCep] = useState("");
   const [regBio, setRegBio] = useState("");
   const [regNative, setRegNative] = useState(false);
+  const [regCity, setRegCity] = useState("");
+  const [regState, setRegState] = useState("");
+  const [regErrors, setRegErrors] = useState({});
+  const regCityId = useId();
+  const regStateId = useId();
+  const profileCityId = useId();
+  const profileStateId = useId();
 
   // Account tabs
   const [tab, setTab] = useState("dados");
@@ -191,7 +212,12 @@ function AuthAccountModalContent({
     email: user?.email || "",
     cep: user?.cep || "",
     bio: user?.bio || "",
+    city: user?.city || "",
+    state: user?.state || "",
   }));
+  const [profileErrors, setProfileErrors] = useState({});
+  // Nativo não pode trocar a própria cidade/UF (o backend recusa); os campos ficam só para leitura
+  const cityLocked = user?.role === "NATIVO";
   const [passwordForm, setPasswordForm] = useState({ current: "", next: "", confirm: "" });
   // Mensagem do formulário de troca de senha (aparece junto ao formulário, que fica no fim da aba)
   const [passwordMsg, setPasswordMsg] = useState(null);
@@ -351,6 +377,12 @@ function AuthAccountModalContent({
       setError("A confirmação de senha não confere.");
       return;
     }
+    const fieldErrors = validateCityState(regCity, regState, regNative);
+    setRegErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
+      setError("Revise os campos destacados.");
+      return;
+    }
     setBusy(true);
     try {
       await register({
@@ -360,11 +392,17 @@ function AuthAccountModalContent({
         cep: regCep,
         bio: regBio,
         requestNative: regNative,
+        city: regCity.trim(),
+        state: regState,
       });
       setRegPassword("");
       setRegPasswordConfirm("");
       closeModal();
     } catch (err) {
+      // Erros por campo vindos do backend (errors.city / errors.state), quando existirem
+      if (err.errors?.city || err.errors?.state) {
+        setRegErrors({ city: err.errors.city, state: err.errors.state });
+      }
       setError(err.message || "Não foi possível concluir o cadastro.");
     } finally {
       setBusy(false);
@@ -375,9 +413,17 @@ function AuthAccountModalContent({
     e.preventDefault();
     setError("");
     setSuccess("");
+    const fieldErrors = cityLocked ? {} : validateCityState(profileForm.city, profileForm.state, false);
+    setProfileErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
+      setError("Revise os campos destacados.");
+      return;
+    }
     setBusy(true);
     try {
-      await updateProfile(profileForm);
+      const { city, state, ...rest } = profileForm;
+      // Nativo não envia cidade/UF (não pode alterá-las)
+      await updateProfile(cityLocked ? rest : { ...rest, city: city.trim() || null, state: state || null });
       setSuccess("Dados da conta atualizados com sucesso.");
     } catch (err) {
       setError(err.message || "Erro ao atualizar dados.");
@@ -597,7 +643,7 @@ function AuthAccountModalContent({
             <p className="rc-modal__subtitle">
               Acesse sua conta para favoritar locais, avaliar experiências e salvar seus roteiros.
             </p>
-            {error && <div className="rc-modal__alert rc-modal__alert--error">{error}</div>}
+            {error && <div className="rc-modal__alert rc-modal__alert--error" role="alert">{error}</div>}
             <form className="rc-modal__form" onSubmit={handleLoginSubmit}>
               <label className="rc-modal__field">
                 E-mail
@@ -666,7 +712,7 @@ function AuthAccountModalContent({
             <p className="rc-modal__subtitle">
               Cadastre-se gratuitamente para planejar viagens e personalizar seus roteiros culturais.
             </p>
-            {error && <div className="rc-modal__alert rc-modal__alert--error">{error}</div>}
+            {error && <div className="rc-modal__alert rc-modal__alert--error" role="alert">{error}</div>}
             <form className="rc-modal__form" onSubmit={handleRegisterSubmit}>
               <label className="rc-modal__field">
                 Nome completo
@@ -743,6 +789,50 @@ function AuthAccountModalContent({
                   <strong>Usuário</strong> até a validação por um administrador.
                 </span>
               </label>
+              <div className="rc-modal__row">
+                <div className="rc-modal__field">
+                  <label htmlFor={regCityId}>
+                    Cidade de origem {regNative ? "(obrigatória para Nativo)" : "(opcional)"}
+                  </label>
+                  <input
+                    id={regCityId}
+                    type="text"
+                    maxLength={100}
+                    autoComplete="address-level2"
+                    required={regNative}
+                    value={regCity}
+                    aria-invalid={regErrors.city ? "true" : undefined}
+                    aria-describedby={regErrors.city ? `${regCityId}-erro` : undefined}
+                    onChange={(e) => setRegCity(e.target.value)}
+                    placeholder="Ex.: Salvador"
+                  />
+                  {regErrors.city && (
+                    <span id={`${regCityId}-erro`} className="rc-modal__field-error">
+                      {regErrors.city}
+                    </span>
+                  )}
+                </div>
+                <div className="rc-modal__field">
+                  <label htmlFor={regStateId}>UF {regNative ? "(obrigatória para Nativo)" : "(opcional)"}</label>
+                  <input
+                    id={regStateId}
+                    type="text"
+                    maxLength={2}
+                    autoComplete="address-level1"
+                    required={regNative}
+                    value={regState}
+                    aria-invalid={regErrors.state ? "true" : undefined}
+                    aria-describedby={regErrors.state ? `${regStateId}-erro` : undefined}
+                    onChange={(e) => setRegState(toUf(e.target.value))}
+                    placeholder="BA"
+                  />
+                  {regErrors.state && (
+                    <span id={`${regStateId}-erro`} className="rc-modal__field-error">
+                      {regErrors.state}
+                    </span>
+                  )}
+                </div>
+              </div>
               <button type="submit" className="rc-modal__btn" disabled={busy}>
                 {busy ? "Cadastrando..." : "Concluir cadastro"}
               </button>
@@ -847,8 +937,8 @@ function AuthAccountModalContent({
               )}
             </div>
 
-            {error && <div className="rc-modal__alert rc-modal__alert--error">{error}</div>}
-            {success && <div className="rc-modal__alert rc-modal__alert--success">{success}</div>}
+            {error && <div className="rc-modal__alert rc-modal__alert--error" role="alert">{error}</div>}
+            {success && <div className="rc-modal__alert rc-modal__alert--success" role="status">{success}</div>}
 
             {tab === "dados" && (
               <form className="rc-modal__form" onSubmit={handleProfileSave}>
@@ -883,6 +973,54 @@ function AuthAccountModalContent({
                     />
                   </label>
                 </div>
+                <div className="rc-modal__row">
+                  <div className="rc-modal__field">
+                    <label htmlFor={profileCityId}>Cidade de origem</label>
+                    <input
+                      id={profileCityId}
+                      type="text"
+                      maxLength={100}
+                      autoComplete="address-level2"
+                      readOnly={cityLocked}
+                      value={profileForm.city}
+                      aria-invalid={profileErrors.city ? "true" : undefined}
+                      aria-describedby={
+                        profileErrors.city ? `${profileCityId}-erro` : cityLocked ? `${profileCityId}-dica` : undefined
+                      }
+                      onChange={(e) => setProfileForm((p) => ({ ...p, city: e.target.value }))}
+                    />
+                    {profileErrors.city && (
+                      <span id={`${profileCityId}-erro`} className="rc-modal__field-error">
+                        {profileErrors.city}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rc-modal__field">
+                    <label htmlFor={profileStateId}>UF</label>
+                    <input
+                      id={profileStateId}
+                      type="text"
+                      maxLength={2}
+                      autoComplete="address-level1"
+                      readOnly={cityLocked}
+                      value={profileForm.state}
+                      aria-invalid={profileErrors.state ? "true" : undefined}
+                      aria-describedby={profileErrors.state ? `${profileStateId}-erro` : undefined}
+                      onChange={(e) => setProfileForm((p) => ({ ...p, state: toUf(e.target.value) }))}
+                    />
+                    {profileErrors.state && (
+                      <span id={`${profileStateId}-erro`} className="rc-modal__field-error">
+                        {profileErrors.state}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {cityLocked && (
+                  <p id={`${profileCityId}-dica`} className="rc-modal__subtitle" style={{ margin: 0, fontSize: "0.85rem" }}>
+                    No perfil Nativo, a cidade e a UF não podem ser alteradas por você. Se precisar mudar, fale com um
+                    administrador.
+                  </p>
+                )}
                 <label className="rc-modal__field">
                   Bio
                   <textarea
