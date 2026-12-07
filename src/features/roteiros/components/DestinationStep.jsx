@@ -62,47 +62,6 @@ export default function DestinationStep({
           </p>
         </div>
 
-        {availableCities.length > 0 && (
-          <div className="sugs" style={{ marginBottom: "1rem" }}>
-            <span>Destinos com locais reais cadastrados:</span>
-            {availableCities.map(({ label, count }) => {
-              const [cityPart, statePart] = label.split(" - ");
-              const cityName = cityPart || label;
-              const normalizedUf = statePart?.trim().toUpperCase();
-              return (
-                <button
-                  className="cp"
-                  type="button"
-                  key={label}
-                  onClick={() =>
-                    handlePickCity(cityName, normalizedUf ? { state: normalizedUf } : {})
-                  }
-                  aria-pressed={form.destination.toLowerCase() === cityName.toLowerCase()}
-                >
-                  {label} ({count})
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {themeKey !== "neutro" && destinationSuggestions[themeKey] ? (
-          <div className="sugs" style={{ marginBottom: "1rem" }}>
-            <span>Sugestões para {roteiroThemes[themeKey].label.toLowerCase()}:</span>
-            {destinationSuggestions[themeKey].map((destination) => (
-              <button
-                className="cp"
-                type="button"
-                key={destination}
-                onClick={() => handlePickCity(destination)}
-                aria-pressed={form.destination === destination}
-              >
-                {destination}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
         <div className="wz-map">
           <div className="brmap">
             <div id="brmap">
@@ -150,7 +109,6 @@ export default function DestinationStep({
                         key={`lbl-${code}`}
                         x={lx}
                         y={ly}
-                        className="cl"
                         style={COMPACT_LABEL_UFS.has(code) ? { fontSize: "9px" } : undefined}
                       >
                         {code}
@@ -216,24 +174,59 @@ export default function DestinationStep({
                     <small>Escolha uma cidade para seu roteiro</small>
                   </div>
                   <div className="ctys">
-                    {(cities[selectedState.code] || []).map((city, index) => {
-                      const destination = `${city} – ${selectedState.code}`;
-                      return (
-                        <button
-                          className="cty"
-                          type="button"
-                          key={city}
-                          onClick={() => handlePickCity(destination)}
-                          aria-pressed={form.destination === destination}
-                          style={{ "--i": index }}
-                        >
-                          <span className="city-art">
-                            <LegacyIcon name="building" />
-                          </span>
-                          <b>{city}</b>
-                        </button>
-                      );
-                    })}
+                    {(() => {
+                      const staticCities = cities[selectedState.code] || [];
+                      const apiCities = availableCities
+                        .map((item) => {
+                          const [cityPart, ufPart] = String(item.label || "").split(" - ");
+                          return {
+                            city: (cityPart || "").trim(),
+                            uf: (ufPart || "").trim().toUpperCase(),
+                            count: item.count || 0,
+                          };
+                        })
+                        .filter((item) => item.city && item.uf === selectedState.code);
+
+                      const seen = new Set();
+                      const merged = [];
+                      for (const item of apiCities) {
+                        const key = item.city.toLowerCase();
+                        if (seen.has(key)) continue;
+                        seen.add(key);
+                        merged.push({ name: item.city, count: item.count });
+                      }
+                      for (const name of staticCities) {
+                        const key = name.toLowerCase();
+                        if (seen.has(key)) continue;
+                        seen.add(key);
+                        merged.push({ name, count: 0 });
+                      }
+
+                      return merged.map(({ name: city, count }, index) => {
+                        const destination = `${city} – ${selectedState.code}`;
+                        const active =
+                          form.destination === destination ||
+                          form.destination.toLowerCase() === city.toLowerCase();
+                        return (
+                          <button
+                            className="cty"
+                            type="button"
+                            key={city}
+                            onClick={() => handlePickCity(destination)}
+                            aria-pressed={active}
+                            style={{ "--i": index }}
+                          >
+                            <span className="city-art">
+                              <LegacyIcon name="building" />
+                            </span>
+                            <b>
+                              {city}
+                              {count > 0 ? <small className="cty-count">{count} locais</small> : null}
+                            </b>
+                          </button>
+                        );
+                      });
+                    })()}
                   </div>
                 </>
               ) : (
@@ -261,6 +254,47 @@ export default function DestinationStep({
             </div>
           </div>
         </div>
+
+        {availableCities.length > 0 && (
+          <div className="sugs sugs--below" style={{ marginTop: "1.4rem" }}>
+            <span>Destinos com locais reais cadastrados:</span>
+            {availableCities.map(({ label, count }) => {
+              const [cityPart, statePart] = label.split(" - ");
+              const cityName = cityPart || label;
+              const normalizedUf = statePart?.trim().toUpperCase();
+              return (
+                <button
+                  className="cp"
+                  type="button"
+                  key={label}
+                  onClick={() =>
+                    handlePickCity(cityName, normalizedUf ? { state: normalizedUf } : {})
+                  }
+                  aria-pressed={form.destination.toLowerCase() === cityName.toLowerCase()}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {themeKey !== "neutro" && destinationSuggestions[themeKey] ? (
+          <div className="sugs sugs--below" style={{ marginTop: "0.9rem" }}>
+            <span>Sugestões para {roteiroThemes[themeKey].label.toLowerCase()}:</span>
+            {destinationSuggestions[themeKey].map((destination) => (
+              <button
+                className="cp"
+                type="button"
+                key={destination}
+                onClick={() => handlePickCity(destination)}
+                aria-pressed={form.destination === destination}
+              >
+                {destination}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -302,7 +302,7 @@ export function AttractionsStep({
                 </div>
                 <div className="acf">
                   <span className="pr">{item.priceLabel}</span>
-                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <div className="ac-actions">
                     <button type="button" className="linkbtn" onClick={openModal}>
                       Ver detalhes
                     </button>

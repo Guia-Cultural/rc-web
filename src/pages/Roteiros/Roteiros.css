@@ -24,7 +24,7 @@
   background: var(--cream);
   color: var(--navy);
   font-family: var(--body);
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .roteiros-page .city-art .i {
@@ -56,8 +56,9 @@
 }
 
 .roteiros-page .wz-map {
+  display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  gap: 2.2rem;
+  gap: 2.4rem;
   align-items: center;
 }
 
@@ -72,16 +73,105 @@
 
 .roteiros-page .brmap svg {
   width: 100%;
-  max-width: 620px;
+  max-width: none;
   max-height: none;
   height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.3));
   margin-inline: auto;
 }
 
+.roteiros-page .uf {
+  fill: #fff;
+  fill-opacity: 0.94;
+  stroke: var(--td);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  cursor: pointer;
+  outline: none;
+  transition: fill 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pop 0.55s var(--ease) both;
+  animation-delay: calc(var(--i) * 0.03s);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.roteiros-page .uf:hover,
+.roteiros-page .uf:focus-visible {
+  fill: var(--hi, #ffc107);
+  fill-opacity: 1;
+}
+
+.roteiros-page .uf[aria-pressed="true"] {
+  fill: var(--tx);
+  fill-opacity: 1;
+  stroke: #fff;
+  stroke-width: 2.2;
+}
+
+.roteiros-page .uf.rg {
+  fill: var(--rf);
+}
+
+.roteiros-page .uf.rg:hover,
+.roteiros-page .uf.rg:focus-visible {
+  fill: #fff;
+}
+
+.roteiros-page #topo[data-reg] .uf:not(.rg) {
+  fill-opacity: 1;
+  filter: saturate(0.5) brightness(0.72);
+}
+
+.roteiros-page #topo[data-reg] .uf[aria-pressed="true"] {
+  fill: var(--rs);
+  fill-opacity: 1;
+  stroke: #fff;
+  stroke-width: 2.2;
+}
+
+.roteiros-page .ul text {
+  font: 900 13px var(--body);
+  fill: var(--navy);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.roteiros-page .brmap text.cl {
+  font: 900 12px var(--body);
+  fill: var(--navy);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.roteiros-page .brmap .inset {
+  fill: rgba(255, 255, 255, 0.12);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-dasharray: 5 5;
+}
+
+.roteiros-page .brmap .it2 {
+  font: 900 11px var(--body);
+  fill: #fff;
+  text-anchor: middle;
+}
+
 .roteiros-page .mapname {
-  font: 900 clamp(1.15rem, 2vw, 1.45rem) var(--body);
-  margin-top: 0.55rem;
-  min-height: 2rem;
+  text-align: center;
+  font: 900 clamp(1.2rem, 2.1vw, 1.5rem) var(--body);
+  color: #fff;
+  margin-top: 0.6rem;
+  min-height: 2.2rem;
+}
+
+.roteiros-page .cty-count {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
 }
 
 .roteiros-page .scene .sky {
@@ -100,8 +190,14 @@
   }
 
   .roteiros-page .brmap svg {
-    max-width: 520px;
-    max-height: none;
+    max-width: 100%;
+    max-height: 44vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roteiros-page .uf {
+    animation: none;
   }
 }
 
@@ -378,4 +474,121 @@
   .roteiros-page .lact .btn {
     white-space: normal;
   }
+}
+
+/* Cards de atrações, alimentação e hospedagem sem corte de botões ou texto */
+.roteiros-page .acards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
+  gap: 1.2rem;
+  align-items: stretch;
+}
+
+.roteiros-page .ac {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.roteiros-page .ac .im {
+  flex: none;
+}
+
+.roteiros-page .ac .bd {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem 0.65rem;
+  min-width: 0;
+}
+
+.roteiros-page .ac b,
+.roteiros-page .ac small {
+  overflow-wrap: anywhere;
+}
+
+.roteiros-page .ac .acf {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem 1rem;
+  border-top: 1px dashed rgba(16, 27, 59, 0.14);
+  min-width: 0;
+}
+
+.roteiros-page .ac .acf .pr {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.roteiros-page .ac .ac-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.roteiros-page .ac .ac-actions .linkbtn {
+  flex: none;
+  padding: 0.35rem 0.25rem;
+}
+
+.roteiros-page .ac .ac-actions .btn {
+  flex: 1 1 118px;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+}
+
+.roteiros-page .opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
+  align-items: stretch;
+}
+
+.roteiros-page .op {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.roteiros-page .op b,
+.roteiros-page .op small {
+  overflow-wrap: anywhere;
+}
+
+.roteiros-page .op .pr {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.roteiros-page .op .acf {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.6rem;
+}
+
+.roteiros-page .op .acf .btn {
+  flex: 1 1 110px;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+}
+
+.roteiros-page .tcards {
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
 }
