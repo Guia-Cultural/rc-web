@@ -14,6 +14,19 @@ import { favoritesService } from "../../services/favoritesService";
 import { placesService } from "../../services/placesService";
 
 const PAGE_SIZE = 12;
+const EXPLORE_STATE_KEY = "rc_explorar_state";
+const EMPTY_FILTERS = { q: "", catId: "", city: "", state: "", price: "" };
+
+function readSavedExploreState() {
+  try {
+    const raw = sessionStorage.getItem(EXPLORE_STATE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function Explorar() {
   const { isAuthenticated, user } = useAuth();
@@ -32,16 +45,22 @@ export default function Explorar() {
   const [favoriteIds, setFavoriteIds] = useState([]);
   const activeFavoriteIds = isAuthenticated ? favoriteIds : [];
 
-  const [filters, setFilters] = useState({
-    q: "",
-    catId: "",
-    city: "",
-    state: "",
-    price: "",
-  });
-  const [page, setPage] = useState(0);
-  const [sortBy, setSortBy] = useState("nota");
-  const [showAllGrid, setShowAllGrid] = useState(false);
+  const [initialSaved] = useState(() => readSavedExploreState());
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_FILTERS,
+    ...(initialSaved?.filters || {}),
+  }));
+  const [page, setPage] = useState(() => (Number.isInteger(initialSaved?.page) && initialSaved.page >= 0 ? initialSaved.page : 0));
+  const [sortBy, setSortBy] = useState(() => initialSaved?.sortBy || "nota");
+  const [showAllGrid, setShowAllGrid] = useState(() => Boolean(initialSaved?.showAllGrid));
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(EXPLORE_STATE_KEY, JSON.stringify({ filters, page, sortBy, showAllGrid }));
+    } catch {
+      // ignora erro de armazenamento
+    }
+  }, [filters, page, sortBy, showAllGrid]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedPlace, setSelectedPlace] = useState(null);
@@ -129,7 +148,12 @@ export default function Explorar() {
   const clearFilters = () => {
     setPage(0);
     setShowAllGrid(false);
-    setFilters({ q: "", catId: "", city: "", state: "", price: "" });
+    setFilters(EMPTY_FILTERS);
+    try {
+      sessionStorage.removeItem(EXPLORE_STATE_KEY);
+    } catch {
+      // ignora erro de armazenamento
+    }
   };
 
   const handleToggleFavorite = async (placeId) => {
