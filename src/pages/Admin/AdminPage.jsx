@@ -11,13 +11,20 @@ import {
   computeActivityTimeline,
   computeAdminStats,
 } from "../../features/Admin/adminMetrics";
+import {
+  catalogRunCounts,
+  catalogRunStatusLabel,
+  catalogTriggerLabel,
+  diffPendingEdit,
+} from "../../features/Admin/adminModeration";
 import { resolveAssetUrl } from "../../services/apiClient";
+import { catalogService } from "../../services/catalogService";
 import { categoriesService } from "../../services/categoriesService";
 import { feedbacksService } from "../../services/feedbacksService";
 import { REPORT_STATUS_LABEL, reportReasonLabel, reportsService } from "../../services/reportsService";
 import { placesService } from "../../services/placesService";
 import { usersService } from "../../services/usersService";
-import { friendlyLabel } from "../../utils/labels";
+import { formatDateTimeBR, friendlyLabel } from "../../utils/labels";
 import "./AdminPage.css";
 
 function downloadCsv(filename, csvText) {
@@ -35,12 +42,63 @@ function downloadCsv(filename, csvText) {
 const TABS = [
   { id: "geral", label: "Visão geral", icon: "chart" },
   { id: "locais", label: "Locais", icon: "pin" },
+  { id: "alteracoes", label: "Alterações pendentes", icon: "pen" },
   { id: "usuarios", label: "Usuários e Nativos", icon: "users" },
   { id: "categorias", label: "Categorias", icon: "layers" },
   { id: "feedbacks", label: "Avaliações", icon: "star" },
   { id: "denuncias", label: "Denúncias", icon: "flag" },
   { id: "relatorios", label: "Relatórios", icon: "file" },
 ];
+
+const EDIT_REJECT_REASONS = [
+  "As informações novas não conferem com fontes oficiais.",
+  "A alteração remove dados importantes do local.",
+  "As fotos novas não mostram o local ou têm baixa qualidade.",
+];
+
+// Uma execução da importação automática (null = ainda não rodou)
+function CatalogRunInfo({ title, run }) {
+  return (
+    <div>
+      <h4 style={{ margin: "0.8rem 0 0.3rem" }}>{title}</h4>
+      {!run ? (
+        <p className="adm-muted" style={{ margin: 0 }}>Ainda não houve execução.</p>
+      ) : (
+        <>
+          <dl className="adm-sync">
+            <div>
+              <dt>Quando:</dt>
+              <dd>{formatDateTimeBR(run.startedAt) || "—"}</dd>
+            </div>
+            <div>
+              <dt>Situação:</dt>
+              <dd>
+                {catalogRunStatusLabel(run.status)}
+                {run.dryRun ? " (simulação, nada foi gravado)" : ""}
+              </dd>
+            </div>
+            <div>
+              <dt>Tipo:</dt>
+              <dd>{catalogTriggerLabel(run.triggerSource)}</dd>
+            </div>
+          </dl>
+          <ul className="adm-sync__counts" aria-label="Resumo da execução">
+            {catalogRunCounts(run).map((item) => (
+              <li key={item.label}>
+                {item.label}: {item.value}
+              </li>
+            ))}
+          </ul>
+          {run.lastError && (
+            <p className="adm-err" style={{ marginTop: 6 }}>
+              Último erro: {run.lastError}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 const REPORT_WINDOWS = [
   { days: 7, label: "7 dias" },
@@ -76,6 +134,11 @@ export default function AdminPage() {
   const [editingCatName, setEditingCatName] = useState("");
 
   const [rejectTarget, setRejectTarget] = useState(null);
+  const [pendingEdits, setPendingEdits] = useState([]);
+  const [pendingEditsError, setPendingEditsError] = useState("");
+  const [editRejectTarget, setEditRejectTarget] = useState(null);
+  // null = cartão escondido (sem permissão, endpoint inexistente ou ainda carregando)
+  const [catalogStatus, setCatalogStatus] = useState(null);
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -103,6 +166,21 @@ export default function AdminPage() {
       setError(err.message || "Erro ao carregar dados administrativos.");
     } finally {
       setLoading(false);
+    }
+    // Alterações pendentes e catálogo automático: falhas aqui não bloqueiam o resto do painel
+    try {
+      const edits = await placesService.getPendingEdits();
+      setPendingEdits(Array.isArray(edits) ? edits : []);
+      setPendingEditsError("");
+    } catch (err) {
+      setPendingEdits([]);
+      setPendingEditsError(err.message || "Não foi possível carregar as alterações pendentes.");
+    }
+    try {
+      setCatalogStatus(await catalogService.getSyncStatus());
+    } catch {
+      // 403/404 (ou backend sem o recurso): o cartão do catálogo fica escondido
+      setCatalogStatus(null);
     }
   }, [isAdmin]);
 
@@ -265,6 +343,30 @@ export default function AdminPage() {
     }
   };
 
+  // Aprova ou recusa a alteração proposta pelo dono de um local aprovado
+  const handleReviewPendingEdit = async (placeId, approve, reason = null) => {
+    setBusyAction(true);
+    setError("");
+    setFeedback("");
+    try {
+      await placesService.reviewPendingEdit(placeId, approve, reason);
+      setEditRejectTarget(null);
+      setFeedback(
+        approve
+          ? `Alteração do local #${placeId} aprovada e publicada.`
+          : `Alteração do local #${placeId} recusada. O dono verá o motivo.`
+      );
+      await loadAllAdminData();
+    } catch (err) {
+      setEditRejectTarget(null);
+      // 403 (alteração do próprio admin) e 409 (nada pendente) trazem a explicação do backend
+      setError(err.message || "Não foi possível revisar a alteração.");
+      if (err.status === 409) await loadAllAdminData();
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
   const handleCreateCategory = async (e) => {
     e.preventDefault();
     if (!newCategoryName.trim()) {
@@ -342,6 +444,8 @@ export default function AdminPage() {
       setConfirmTarget(null);
       await loadAllAdminData();
     } catch (err) {
+      // Fecha a confirmação para a mensagem do backend (ex.: 409 do último admin) ficar visível
+      setConfirmTarget(null);
       setError(err.message || "Não foi possível concluir a exclusão.");
     } finally {
       setBusyAction(false);
@@ -350,6 +454,7 @@ export default function AdminPage() {
 
   const badgeCountForTab = (tabId) => {
     if (tabId === "locais") return stats.pendingPlaces;
+    if (tabId === "alteracoes") return pendingEdits.length;
     if (tabId === "usuarios") return stats.nativeRequests;
     if (tabId === "categorias") return stats.totalCategories;
     if (tabId === "feedbacks") return stats.totalFeedbacks;
@@ -424,11 +529,15 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {error && <div className="adm-alert adm-alert--error">{error}</div>}
+          {error && (
+            <div className="adm-alert adm-alert--error" role="alert">
+              {error}
+            </div>
+          )}
           {feedback && (
             <>
               <div className="adm-alert adm-alert--success">{feedback}</div>
-              <div className="adm-toast" role="status">
+              <div className="adm-toast" role="status" aria-live="polite">
                 {feedback}
               </div>
             </>
@@ -486,6 +595,31 @@ export default function AdminPage() {
                 <AdminDonutChart title="Usuários por perfil" segments={stats.roleBreakdown} />
                 <AdminDonutChart title="Locais por categoria" segments={stats.categoryBreakdown} />
               </div>
+
+              {catalogStatus && (
+                <section className="adm-card" style={{ marginBottom: "1.4rem" }} aria-labelledby="adm-catalog-title">
+                  <h3 className="adm-card__title" id="adm-catalog-title">
+                    Catálogo automático
+                  </h3>
+                  <p className="adm-muted" style={{ marginTop: 0 }}>
+                    Restaurantes e hospedagens importados do OpenStreetMap. Somente leitura.
+                  </p>
+                  <dl className="adm-sync">
+                    <div>
+                      <dt>Agenda:</dt>
+                      <dd>{catalogStatus.schedule || "Não informada"}</dd>
+                    </div>
+                    <div>
+                      <dt>Próxima execução:</dt>
+                      <dd>{formatDateTimeBR(catalogStatus.nextScheduledRunAt) || "Não agendada"}</dd>
+                    </div>
+                  </dl>
+                  <div className="adm-two" style={{ marginBottom: 0 }}>
+                    <CatalogRunInfo title="Última execução" run={catalogStatus.lastRun} />
+                    <CatalogRunInfo title="Última execução agendada" run={catalogStatus.lastScheduledRun} />
+                  </div>
+                </section>
+              )}
 
               <section className="adm-card">
                 <h3 className="adm-card__title">Fila rápida de aprovação ({stats.pendingPlaces})</h3>
@@ -664,6 +798,104 @@ export default function AdminPage() {
             </section>
           )}
 
+          {tab === "alteracoes" && (
+            <section className="adm-card">
+              <h3 className="adm-card__title">Alterações aguardando aprovação ({pendingEdits.length})</h3>
+              <p className="adm-muted" style={{ marginTop: 0 }}>
+                Mudanças enviadas pelos donos de locais já publicados. A página pública só muda depois da aprovação.
+              </p>
+              {pendingEditsError && <div className="adm-alert adm-alert--error">{pendingEditsError}</div>}
+              {loading && pendingEdits.length === 0 && <p className="adm-muted">Carregando alterações...</p>}
+              {!loading && !pendingEditsError && pendingEdits.length === 0 && (
+                <p className="adm-muted">Nenhuma alteração aguardando aprovação.</p>
+              )}
+              <div className="adm-list">
+                {pendingEdits.map((pl) => {
+                  const changes = diffPendingEdit(pl, pl.pendingEdit, categories);
+                  const pendingPhotos = Array.isArray(pl.images) ? pl.images.filter((img) => img.pending) : [];
+                  const isOwnChange = Number(pl.userId) === Number(user.id);
+                  return (
+                    <article className="adm-item" key={pl.id} style={{ display: "block" }}>
+                      <div className="adm-item__info">
+                        <h3>
+                          #{pl.id} — {pl.name}
+                        </h3>
+                        <p>
+                          {pl.city} - {pl.state} • Enviada por {pl.creatorName || `usuário #${pl.userId}`}
+                          {pl.pendingEditSubmittedAt ? ` em ${formatDateTimeBR(pl.pendingEditSubmittedAt)}` : ""}
+                        </p>
+                      </div>
+                      {changes.length === 0 && pendingPhotos.length === 0 && (
+                        <p className="adm-muted">Nenhum campo diferente da versão publicada.</p>
+                      )}
+                      {changes.length > 0 && (
+                        <div className="adm-diff">
+                          {changes.map((change) => (
+                            <div className="adm-diff__row" key={change.field}>
+                              <span className="adm-diff__label">{change.label}</span>
+                              <span className="adm-diff__cell">
+                                <small>Atual</small>
+                                {change.current}
+                              </span>
+                              <span className="adm-diff__cell adm-diff__cell--new">
+                                <small>Proposto</small>
+                                {change.proposed}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {pendingPhotos.length > 0 && (
+                        <>
+                          <p style={{ margin: "0.4rem 0 0", fontWeight: 800 }}>
+                            Fotos novas aguardando aprovação ({pendingPhotos.length})
+                          </p>
+                          <div className="adm-photos">
+                            {pendingPhotos.map((img) => (
+                              <img
+                                key={img.id}
+                                src={resolveAssetUrl(img.url)}
+                                alt={`Foto nova de ${pl.name}`}
+                                loading="lazy"
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                      <div className="adm-item__actions">
+                        <button type="button" className="adm-btn adm-btn--ghost" onClick={() => navigate(`/local/${pl.id}`)}>
+                          Ver página pública
+                        </button>
+                        {isOwnChange ? (
+                          <span className="adm-muted">Outro administrador precisa revisar esta alteração, pois ela é sua.</span>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--approve"
+                              disabled={busyAction}
+                              onClick={() => handleReviewPendingEdit(pl.id, true)}
+                            >
+                              Aprovar alteração
+                            </button>
+                            <button
+                              type="button"
+                              className="adm-btn adm-btn--red"
+                              disabled={busyAction}
+                              onClick={() => setEditRejectTarget(pl)}
+                            >
+                              Recusar alteração
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {tab === "usuarios" && (
             <section className="adm-card">
               <div className="adm-toolbar">
@@ -694,7 +926,8 @@ export default function AdminPage() {
                       </span>
                       <div>
                         <h3>
-                          #{u.id} — {u.name}{" "}
+                          #{u.id} — {u.name}
+                          {Number(u.id) === Number(user.id) ? " (você)" : ""}{" "}
                           {u.nativeRequested && u.role === "USUARIO" && (
                             <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
                               Solicitou perfil Nativo
@@ -704,6 +937,7 @@ export default function AdminPage() {
                         <p>
                           {u.email} • Perfil atual: <strong>{friendlyLabel(u.role)}</strong>
                           {u.cep ? ` • CEP ${u.cep}` : ""}
+                          {u.city ? ` • ${u.city}${u.state ? `/${u.state}` : ""}` : ""}
                         </p>
                       </div>
                     </div>
@@ -712,7 +946,8 @@ export default function AdminPage() {
                         className="adm-select"
                         aria-label={`Papel de ${u.name}`}
                         value={u.role}
-                        disabled={u.id === user.id || busyAction}
+                        disabled={Number(u.id) === Number(user.id) || busyAction}
+                        title={Number(u.id) === Number(user.id) ? "Você não pode alterar o seu próprio perfil." : undefined}
                         onChange={(e) => {
                           const nextRole = e.target.value;
                           if (window.confirm(`Alterar o perfil de ${u.name} para ${friendlyLabel(nextRole)}?`)) {
@@ -734,7 +969,7 @@ export default function AdminPage() {
                           Aprovar Nativo
                         </button>
                       )}
-                      {u.id !== user.id && (
+                      {Number(u.id) !== Number(user.id) && (
                         <button
                           type="button"
                           className="adm-btn adm-btn--red"
@@ -1047,6 +1282,18 @@ export default function AdminPage() {
         busy={busyAction}
         onConfirm={(placeId, reason) => handleStatusChange(placeId, "REJEITADO", reason)}
         onClose={() => setRejectTarget(null)}
+      />
+
+      <AdminRejectModal
+        key={`edit-${editRejectTarget?.id || "none"}`}
+        place={editRejectTarget}
+        busy={busyAction}
+        title={editRejectTarget ? `Recusar alteração de "${editRejectTarget.name}"` : ""}
+        minLength={5}
+        quickReasons={EDIT_REJECT_REASONS}
+        confirmLabel="Recusar alteração"
+        onConfirm={(placeId, reason) => handleReviewPendingEdit(placeId, false, reason)}
+        onClose={() => setEditRejectTarget(null)}
       />
 
       <AdminConfirmModal
