@@ -22,3 +22,21 @@ export function reviewAuthorBadge(review) {
   }
   return { kind: "community", text: "Comunidade" };
 }
+
+// Data e hora em pt-BR. Datas com fuso (Z ou +00:00) são mostradas no horário de Brasília;
+// datas sem fuso (LocalDateTime do backend) já estão no horário de Brasília e são mostradas como vieram.
+export function formatDateTimeBR(value) {
+  if (!value) return "";
+  const text = String(value);
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) return text;
+  const hasZone = /(z|[+-]\d{2}:?\d{2})$/i.test(text);
+  return date.toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(hasZone ? { timeZone: "America/Sao_Paulo" } : {}),
+  });
+}

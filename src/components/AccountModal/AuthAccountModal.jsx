@@ -10,7 +10,7 @@ import { buildActivityTimeline, formatActivityDate } from "./accountActivity";
 import { placesService } from "../../services/placesService";
 import { tripsService } from "../../services/tripsService";
 import { usersService } from "../../services/usersService";
-import { friendlyLabel } from "../../utils/labels";
+import { formatDateTimeBR, friendlyLabel, reviewAuthorBadge } from "../../utils/labels";
 import { PASSWORD_RULES, passwordErrors } from "../../utils/passwordRules";
 import { fetchAddressByCep } from "../../utils/viacep";
 import {
@@ -427,6 +427,24 @@ function AuthAccountModalContent({
       setSuccess("Dados da conta atualizados com sucesso.");
     } catch (err) {
       setError(err.message || "Erro ao atualizar dados.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Dono desiste da alteração enviada: o local continua com a versão pública atual
+  const handleCancelPendingEdit = async (place) => {
+    if (!window.confirm(`Cancelar a alteração enviada para "${place.name}"? A versão publicada continua a mesma.`)) return;
+    setError("");
+    setSuccess("");
+    setBusy(true);
+    try {
+      await placesService.cancelPendingEdit(place.id);
+      const updatedList = await placesService.getMyPlaces();
+      setMyPlaces(Array.isArray(updatedList) ? updatedList : []);
+      setSuccess(`Alteração de "${place.name}" cancelada.`);
+    } catch (err) {
+      setError(err.message || "Não foi possível cancelar a alteração.");
     } finally {
       setBusy(false);
     }
@@ -1488,8 +1506,26 @@ function AuthAccountModalContent({
                           </h4>
                           <p>
                             {pl.city} - {pl.state}
-                            {pl.rejectionReason ? ` • Motivo: ${pl.rejectionReason}` : ""}
+                            {pl.status === "REJEITADO" && pl.rejectionReason ? ` • Motivo: ${pl.rejectionReason}` : ""}
                           </p>
+                          {pl.status === "APROVADO" && pl.hasPendingEdit && (
+                            <p>
+                              <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">
+                                Alteração aguardando aprovação
+                              </span>
+                              {pl.pendingEditSubmittedAt ? ` Enviada em ${formatDateTimeBR(pl.pendingEditSubmittedAt)}.` : ""}{" "}
+                              A página pública continua com a versão atual até a aprovação.
+                            </p>
+                          )}
+                          {pl.pendingEditRejectionReason && (
+                            <p className="rc-modal__field-error">Alteração recusada: {pl.pendingEditRejectionReason}</p>
+                          )}
+                          {Array.isArray(pl.images) && pl.images.some((img) => img.pending) && (
+                            <p>
+                              <span className="rc-status-pill rc-status-pill--EM_AVALIACAO">Aguardando aprovação</span>{" "}
+                              {pl.images.filter((img) => img.pending).length} foto(s) nova(s) em análise.
+                            </p>
+                          )}
                           {receivedFeedbacks[pl.id] && (
                             <div data-received-feedbacks={pl.id}>
                               <p>
@@ -1504,6 +1540,14 @@ function AuthAccountModalContent({
                               {receivedFeedbacks[pl.id].slice(0, 3).map((fb) => (
                                 <p key={fb.id}>
                                   {"★".repeat(Number(fb.assessment) || 0)} {fb.userName}
+                                  {reviewAuthorBadge(fb) && (
+                                    <>
+                                      {" "}
+                                      <span className={`rc-author-badge rc-author-badge--${reviewAuthorBadge(fb).kind}`}>
+                                        {reviewAuthorBadge(fb).text}
+                                      </span>
+                                    </>
+                                  )}
                                   {fb.commentary ? `: “${fb.commentary}”` : ""}
                                 </p>
                               ))}
@@ -1521,6 +1565,16 @@ function AuthAccountModalContent({
                           >
                             Visualizar
                           </button>
+                          {pl.status === "APROVADO" && pl.hasPendingEdit && (
+                            <button
+                              type="button"
+                              className="rc-modal__btn rc-modal__btn--danger rc-modal__btn--sm"
+                              disabled={busy}
+                              onClick={() => handleCancelPendingEdit(pl)}
+                            >
+                              Cancelar alteração
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
