@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import LegacyIcon from "../../../components/common/LegacyIcon";
-import { STAY_OPTIONS_BY_TYPE } from "../data/brazilMapData";
 import { roteiroImage } from "../data/images";
 import { stays } from "../data/roteiroData";
 import { GuideIllustration } from "./RoteiroGuideIllustrations";
@@ -10,13 +9,6 @@ import StepHeader from "./StepHeader";
 import { activityAt, buildDaySchedule, groupCountOf, minutesToClock, stayUnits } from "../utils/tripPlanner";
 
 const brl = (value) => `R$ ${Math.round(Number(value || 0)).toLocaleString("pt-BR")}`;
-
-const VOUCHERS = ["VR", "VA", "Pix", "Cartão"];
-const GUIDE_MARKETS = [
-  { name: "Mercado Central", hours: "07:00–22:00", meters: 320, accepts: ["VR", "VA", "Pix", "Cartão"] },
-  { name: "Empório do Bairro", hours: "08:00–21:00", meters: 580, accepts: ["VA", "Pix", "Cartão"] },
-  { name: "Minimercado 24h", hours: "24 horas", meters: 890, accepts: ["Pix", "Cartão"] },
-];
 
 const THEME_TIPS = {
   aventura: "Leia as regras de segurança de cada atividade e confirme clima e calçados adequados.",
@@ -89,6 +81,10 @@ export default function ItineraryResults({
   onPromptLogin,
   onUpdateItem,
   onDeleteItem,
+  cityName = "",
+  stayPlace = null,
+  cityLodging = [],
+  foodPlaces = [],
 }) {
   const navigate = useNavigate();
   const rootRef = useRef(null);
@@ -111,24 +107,13 @@ export default function ItineraryResults({
   const [clockLive, setClockLive] = useState(true);
   const [clockPlaying, setClockPlaying] = useState(false);
 
-  const [selectedVouchers, setSelectedVouchers] = useState([]);
   const [activeNavSection, setActiveNavSection] = useState("#rcustos");
 
-  const stayTypeMeta = stays.find((item) => item.id === form.stay) || stays[1];
-  const stayOptions = useMemo(
-    () => STAY_OPTIONS_BY_TYPE[stayTypeMeta.id] || [],
-    [stayTypeMeta.id]
-  );
-  const chosenStay = useMemo(
-    () =>
-      stayOptions.find((o) => o.id === form.stayOptionName) ||
-      stayOptions[0] || {
-        name: `${stayTypeMeta.name} Centro`,
-        price: stayTypeMeta.price,
-        neighborhood: "Centro",
-      },
-    [form.stayOptionName, stayOptions, stayTypeMeta.name, stayTypeMeta.price]
-  );
+  // Tipo de hospedagem (só para a estimativa do orçamento) e hospedagem real escolhida na cidade
+  const stayTypeMeta = stays.find((item) => item.id === form.stay) || null;
+  const stayName = stayPlace?.name || "Sua hospedagem";
+  const staySuggestions = stayPlace ? [] : cityLodging.slice(0, 3);
+  const foodNearby = foodPlaces.slice(0, 3);
 
   // Agenda coerente do dia ativo (refeições, ritmo, visitas e deslocamentos)
   const daySchedule = useMemo(
@@ -156,7 +141,7 @@ export default function ItineraryResults({
     const dayItems = active.items || [];
     const list = [
       {
-        name: chosenStay.name,
+        name: stayName,
         kind: "Hospedagem",
         hours: "Saída do dia",
         timeLabel: "08:30",
@@ -164,8 +149,10 @@ export default function ItineraryResults({
         color: "#0F172A",
         isHome: true,
         city: cityTag,
-        description: stayTypeMeta.description,
-        image: stayTypeMeta.image,
+        description: stayPlace
+          ? `${stayPlace.address || "Endereço não informado"} · ${stayPlace.city}`
+          : "Ponto de partida e de volta de cada dia.",
+        imageUrl: stayPlace?.imageUrl,
       },
       ...dayItems.slice(0, 9).map((item, idx) => ({
         name: item.name,
@@ -187,7 +174,7 @@ export default function ItineraryResults({
       const y = Math.round(i % 2 === 0 ? 100 + ((i * 29) % 55) : 250 + ((i * 23) % 55));
       return { ...stop, x, y };
     });
-  }, [active.items, chosenStay.name, form.destination, stayTypeMeta.description, stayTypeMeta.image, theme.accent, visitByStop]);
+  }, [active.items, form.destination, stayName, stayPlace, theme.accent, visitByStop]);
 
   const routePathD = useMemo(() => buildCatmullRomPath(mapStops), [mapStops]);
 
@@ -327,15 +314,12 @@ export default function ItineraryResults({
 
   // Mesma regra do planejador: noites = dias - 1 (mínimo 1) e unidades conforme o tipo e o grupo
   const stayNights = Math.max(Number(form.days || 1) - 1, 1);
-  const stayUnitCount = stayUnits(stayTypeMeta.id, groupCountOf(form.group));
+  const stayUnitCount = stayTypeMeta ? stayUnits(stayTypeMeta.id, groupCountOf(form.group)) : 1;
   const stayNightsLabel = `${stayNights} ${stayNights === 1 ? "noite" : "noites"} × ${stayUnitCount} ${stayUnitCount === 1 ? "unidade" : "unidades"}`;
-  const stayEstimated = Number(chosenStay.price || 0) * stayNights * stayUnitCount;
+  const stayEstimated = stayTypeMeta ? stayTypeMeta.price * stayNights * stayUnitCount : 0;
 
   const destinationTitle = (form.destination || "Seu destino").split(/–|-|,/)[0].trim();
   const ribbonItems = theme.ribbon || ["Planeje", "Explore", "Viva", "Compartilhe"];
-  const filteredMarkets = GUIDE_MARKETS.filter((m) =>
-    selectedVouchers.every((v) => m.accepts.includes(v))
-  );
 
   const navItems = [
     ["#rcustos", "dollar", "Custos"],
@@ -513,8 +497,8 @@ export default function ItineraryResults({
             </div>
             <div className="k" style={{ "--i": 3 }}>
               <small>Referência de diárias</small>
-              <b>{brl(stayEstimated)}</b>
-              <p>{stayTypeMeta.name} ({stayNightsLabel})</p>
+              <b>{stayTypeMeta ? brl(stayEstimated) : "—"}</b>
+              <p>{stayTypeMeta ? `${stayTypeMeta.name} (${stayNightsLabel})` : "Escolha um tipo de hospedagem"}</p>
             </div>
           </div>
           <p className="vd">
@@ -534,64 +518,61 @@ export default function ItineraryResults({
           <StepHeader icon="r-bed" badge="Hospedagem">
             Sua <em className="hl">hospedagem</em>
           </StepHeader>
-          <div className="opts">
-            <article className="op" style={{ "--i": 0 }} aria-pressed="true">
-              <span className="bdg sg">
-                {form.stay ? "Sua escolha" : "Sugestão para o perfil"}
-              </span>
-              <span className="hd">
-                <LegacyIcon name="r-bed" />
-                {stayTypeMeta.name}
-              </span>
-              <b>{chosenStay.name}</b>
-              <small>{stayTypeMeta.description}</small>
-              <span className="pr">{brl(chosenStay.price)} por diária</span>
-              <small>
-                {stayNightsLabel} = {brl(stayEstimated)}
-              </small>
-              <div className="acf">
-                <button
-                  type="button"
-                  className="btn sm ghost"
-                  onClick={() =>
-                    onDetail?.({
-                      title: chosenStay.name,
-                      subtitle: `${stayTypeMeta.name} · opção de referência (ilustrativa)`,
-                      description: stayTypeMeta.description,
-                      image: stayTypeMeta.image,
-                      gallery: stayTypeMeta.gallery,
-                      chips: stayTypeMeta.benefits,
-                      rows: [
-                        `Diária estimada: ${brl(chosenStay.price)}`,
-                        `${stayNightsLabel}: ${brl(stayEstimated)}`,
-                      ],
-                    })
-                  }
-                >
-                  Ver fotos
-                </button>
+          {stayPlace ? (
+            <div className="opts">
+              <article className="op" style={{ "--i": 0 }} data-selected="true">
+                <span className="bdg sg">Sua escolha</span>
+                <span className="hd">
+                  <LegacyIcon name="r-bed" />
+                  {stayPlace.categoryName || "Hospedagem"}
+                </span>
+                <b>{stayPlace.name}</b>
+                <small>{stayPlace.address || "Endereço não informado"}</small>
+                <span className="pr">{stayPlace.priceLabel}</span>
+                {stayTypeMeta && (
+                  <small>
+                    Estimativa do orçamento ({stayTypeMeta.name}): {stayNightsLabel} = {brl(stayEstimated)}
+                  </small>
+                )}
+                <div className="acf">
+                  <button type="button" className="btn sm ghost" onClick={() => navigate(`/local/${stayPlace.id}`)}>
+                    Ver página do local
+                  </button>
+                </div>
+              </article>
+            </div>
+          ) : staySuggestions.length > 0 ? (
+            <>
+              <p className="hint" style={{ marginTop: 8 }}>
+                Você ainda não escolheu uma hospedagem. Estas ficam perto dos seus passeios em {cityName || "seu destino"}:
+              </p>
+              <div className="opts">
+                {staySuggestions.map((place, idx) => (
+                  <article className="op" key={place.id} style={{ "--i": idx }}>
+                    <span className="hd">
+                      <LegacyIcon name="r-bed" />
+                      {place.categoryName || "Hospedagem"}
+                    </span>
+                    <b>{place.name}</b>
+                    <small>{place.address || "Endereço não informado"}</small>
+                    <span className="pr">{place.priceLabel}</span>
+                    <div className="acf">
+                      <button type="button" className="btn sm ghost" onClick={() => navigate(`/local/${place.id}`)}>
+                        Ver página do local
+                      </button>
+                    </div>
+                  </article>
+                ))}
               </div>
-            </article>
-            {stayOptions
-              .filter((o) => o.name !== chosenStay.name)
-              .slice(0, 2)
-              .map((alt, idx) => (
-                <article className="op" key={alt.id} style={{ "--i": idx + 1 }}>
-                  <span className="hd">
-                    <LegacyIcon name="r-bed" />
-                    Alternativa · {stayTypeMeta.name}
-                  </span>
-                  <b>{alt.name}</b>
-                  <small>
-                    Opção de referência (ilustrativa)
-                  </small>
-                  <span className="pr">{brl(alt.price)} por diária</span>
-                  <small>
-                    {stayNightsLabel} = {brl(alt.price * stayNights * stayUnitCount)}
-                  </small>
-                </article>
-              ))}
-          </div>
+            </>
+          ) : (
+            <div className="lcard" style={{ marginTop: 12 }}>
+              <p style={{ margin: 0 }}>Ainda não temos hospedagens cadastradas nesta cidade.</p>
+            </div>
+          )}
+          <p className="hint" style={{ marginTop: 10 }}>
+            Não fazemos reservas nem pagamentos: confirme valores e vagas direto com a hospedagem.
+          </p>
         </div>
       </section>
 
@@ -939,7 +920,7 @@ export default function ItineraryResults({
                             title: stop.name,
                             subtitle: `${stop.kind} · ${stop.hours}`,
                             description: stop.description,
-                            image: stop.image,
+                            imageUrl: stop.imageUrl,
                             rows: [
                               stop.priceLabel ? `Valor: ${stop.priceLabel}` : null,
                               stop.hours ? `Horário: ${stop.hours}` : null,
@@ -1241,81 +1222,41 @@ export default function ItineraryResults({
           <StepHeader
             icon="shield"
             badge="Guia local"
-            lead="Serviços essenciais e contatos úteis perto da hospedagem (referências ilustrativas)."
+            lead="Restaurantes reais da cidade e contatos de emergência úteis durante a viagem."
           >
             Mercados, saúde e <em className="hl">segurança</em>
           </StepHeader>
 
           <h3 className="gtt">
-            <LegacyIcon name="home" />
-            Mercados perto da hospedagem
+            <LegacyIcon name="r-fork" />
+            Onde comer por perto
           </h3>
-          <div className="gf" role="group" aria-label="Filtrar pagamentos aceitos">
-            {VOUCHERS.map((voucher) => {
-              const pressed = selectedVouchers.includes(voucher);
-              return (
-                <button
-                  type="button"
-                  className="cp"
-                  key={voucher}
-                  aria-pressed={pressed}
-                  onClick={() =>
-                    setSelectedVouchers((curr) =>
-                      curr.includes(voucher)
-                        ? curr.filter((x) => x !== voucher)
-                        : [...curr, voucher]
-                    )
-                  }
-                >
-                  {voucher}
+          {foodNearby.length === 0 ? (
+            <div className="lcard">
+              <p style={{ margin: 0 }}>Ainda não temos restaurantes cadastrados nesta cidade.</p>
+            </div>
+          ) : (
+            <div className="gcs">
+              {foodNearby.map((place) => (
+                <button type="button" className="gc" key={place.id} onClick={() => navigate(`/local/${place.id}`)}>
+                  <span className="gth">
+                    <img src={place.imageUrl} alt="" loading="lazy" />
+                  </span>
+                  <span className="gb">
+                    <span className="hd">
+                      <LegacyIcon name="r-fork" />
+                      {place.categoryName || "Gastronomia"}
+                    </span>
+                    <b>{place.name}</b>
+                    <small>
+                      {place.address || "Endereço não informado"} · {place.businessHours || "Horário não informado"}
+                    </small>
+                  </span>
+                  <span className="gmore">Ver local</span>
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="gcs">
-            {filteredMarkets.map((m) => (
-              <button
-                type="button"
-                className="gc"
-                key={m.name}
-                onClick={() =>
-                  onDetail?.({
-                    title: m.name,
-                    subtitle: "Mercado perto da hospedagem",
-                    svgKind: "mk",
-                    chips: m.accepts.map((v) => `${v} aceito`),
-                    rows: [
-                      `Distância: ${m.meters} m a pé`,
-                      `Funcionamento: ${m.hours}`,
-                    ],
-                  })
-                }
-              >
-                <span className="gth">
-                  <GuideIllustration kind="mk" />
-                </span>
-                <span className="gb">
-                  <span className="hd">
-                    <LegacyIcon name="home" />
-                    Mercado
-                  </span>
-                  <b>{m.name}</b>
-                  <small>
-                    {m.meters} m a pé · {m.hours}
-                  </small>
-                  <span className="bds">
-                    {VOUCHERS.map((v) => (
-                      <i key={v} className={m.accepts.includes(v) ? "on" : ""}>
-                        {v}
-                      </i>
-                    ))}
-                  </span>
-                </span>
-                <span className="gmore">Ver detalhes</span>
-              </button>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <h3 className="gtt">
             <LegacyIcon name="heart" />

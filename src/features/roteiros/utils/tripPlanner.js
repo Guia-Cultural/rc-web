@@ -1,6 +1,5 @@
 // Regras determinísticas do planejamento de viagem (funções puras, sem React).
 // Valores de referência são estimativas didáticas em R$ e ficam centralizados aqui.
-import { STAY_OPTIONS_BY_TYPE } from "../data/brazilMapData.js";
 import { groupSizes, stays } from "../data/roteiroData.js";
 
 // Custo médio de cada refeição por pessoa (perfil Moderado)
@@ -45,12 +44,9 @@ export function groupCountOf(group) {
   return groupSizes[group] ?? 1;
 }
 
-// Diária da hospedagem escolhida: opção específica, primeira opção do tipo ou preço do tipo
-export function stayNightlyRate(stayType, stayOptionId) {
+// Diária estimada pela faixa média do tipo de hospedagem (as hospedagens reais não informam preço)
+export function stayNightlyRate(stayType) {
   if (!stayType) return 0;
-  const options = STAY_OPTIONS_BY_TYPE[stayType] || [];
-  const option = options.find((o) => o.id === stayOptionId) || options[0];
-  if (option) return option.price;
   return stays.find((s) => s.id === stayType)?.price || 0;
 }
 
@@ -75,7 +71,7 @@ export function estimateTripCosts(form, selectedPlaces = []) {
   const nights = Math.max(days - 1, 1);
 
   const lodging = form.stay
-    ? (stayNightlyRate(form.stay, form.stayOptionName) * stayUnits(form.stay, people) * nights) / people
+    ? (stayNightlyRate(form.stay) * stayUnits(form.stay, people) * nights) / people
     : 0;
 
   const factor = PROFILE_FOOD_FACTOR[form.budgetProfile] ?? 1;
