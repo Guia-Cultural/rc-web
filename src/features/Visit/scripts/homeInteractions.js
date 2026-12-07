@@ -12,7 +12,13 @@ const CATEGORY_VISUALS = [
   { key: "Aventura", color: "#FF9A6B", icon: "compass", title: "Viva o Extraordinário", sub: "Para quem busca emoção e liberdade.", img: "surf", dark: "#E8222B", contrast: "#DC2626", accent: "#FF6B3D" },
 ];
 
+// Gastronomia e Hospedagem (lugares importados do OpenStreetMap) usam ilustrações neutras da categoria
+const FOOD_VISUAL = { key: "Gastronomia", color: "#FDA4AF", icon: "home", title: "Sabores da Cidade", sub: "Restaurantes, cafés e lanchonetes reais.", src: getExploreFallbackImage("Gastronomia"), dark: "#E11D48", contrast: "#BE123C", accent: "#FB7185" };
+const LODGING_VISUAL = { key: "Hospedagem", color: "#67E8F9", icon: "home", title: "Onde Ficar", sub: "Hotéis, pousadas e hostels reais.", src: getExploreFallbackImage("Hospedagem"), dark: "#0E7490", contrast: "#0E7490", accent: "#22D3EE" };
+
 function findCategoryVisual(categoryName = "") {
+  if (isLodgingCategory(categoryName)) return LODGING_VISUAL;
+  if (isFoodCategory(categoryName)) return FOOD_VISUAL;
   const norm = categoryName.toLowerCase();
   if (norm.includes("praia")) return CATEGORY_VISUALS[0];
   if (norm.includes("hist") || norm.includes("arte") || norm.includes("museu")) return CATEGORY_VISUALS[1];
@@ -426,7 +432,7 @@ export function initializeHomeInteractions({
         <button type="button" class="destinos__category reveal reveal--visible"
           style="--destinos-card-color:${visual.color};--destinos-accent:${visual.accent};--destinos-rotation:${name.length % 2 ? "3deg" : "-3deg"}"
           data-cat-id="${id ?? ""}" data-cat-name="${esc(name)}" aria-pressed="false">
-          <span class="destinos__image"><img src="${IMG[visual.img]}" alt="${esc(name)}"></span>
+          <span class="destinos__image"><img src="${visual.src || IMG[visual.img]}" alt="${esc(name)}"></span>
           <span class="destinos__tag">${ico(visual.icon)}${esc(name)}</span>
           <span class="destinos__copy"><b>${esc(visual.title)}</b><small>${esc(visual.sub)}</small></span>
           <span class="destinos__action"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
