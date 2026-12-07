@@ -8,7 +8,10 @@ import { favoritesService } from "../../../services/favoritesService";
 import { reportsService } from "../../../services/reportsService";
 import { feedbacksService } from "../../../services/feedbacksService";
 import { placesService } from "../../../services/placesService";
+import { sortByCityThenDistance } from "../../../utils/geo";
 import { friendlyLabel } from "../../../utils/labels";
+import { isFoodCategory, isLodgingCategory, priceKind, UNKNOWN_PRICE_LABEL } from "../../explorar/exploreHelpers";
+import { getExploreFallbackImage } from "../../explorar/exploreMedia";
 import { localImage } from "../data/images";
 import { residentTips, themes, visitorRoutes } from "../data/localData";
 
@@ -21,6 +24,7 @@ const PRICE_TEXT = {
 
 function resolveThemeKey(categoryName = "", city = "") {
   const hay = `${categoryName} ${city}`.toLowerCase();
+  if (isLodgingCategory(categoryName) || isFoodCategory(categoryName)) return "cidades";
   if (hay.includes("praia")) return "praias";
   if (hay.includes("natur") || hay.includes("eco") || hay.includes("parque")) return "natureza";
   if (hay.includes("avent") || hay.includes("trilha") || hay.includes("mirante")) return "aventura";
@@ -50,15 +54,23 @@ function adaptPlace(apiPlace) {
         license: img.license || "",
         licenseUrl: img.licenseUrl || "",
         sourceUrl: img.sourceUrl || "",
+        // Foto enviada para um local aprovado: aguarda revisão e ainda não é pública
+        pending: Boolean(img.pending),
       }))
     : [];
+  const publicImages = uploadedImages.filter((img) => !img.pending);
+
+  // Restaurantes e hospedagens sem foto usam só a ilustração da categoria (nunca a foto de outro lugar)
+  const usesCategoryIllustration = isFoodCategory(apiPlace.categoryName) || isLodgingCategory(apiPlace.categoryName);
+  const categoryIllustration = usesCategoryIllustration ? getExploreFallbackImage(apiPlace.categoryName) : "";
+  const fallbackKeys = usesCategoryIllustration ? [null] : theme.gallery;
 
   const gallery =
-    uploadedImages.length > 0
-      ? uploadedImages
-      : theme.gallery.map((key, idx) => ({
+    publicImages.length > 0
+      ? publicImages
+      : fallbackKeys.map((key, idx) => ({
           id: `fallback-${idx}`,
-          url: localImage(key),
+          url: categoryIllustration || localImage(key),
           name: `${apiPlace.name} — ilustrativa ${idx + 1}`,
           cover: idx === 0,
           uploaded: false,
@@ -66,11 +78,13 @@ function adaptPlace(apiPlace) {
 
   // Prioridade da imagem principal: 1) capa definida no local, 2) foto marcada como capa
   // ou primeira foto da galeria, 3) ilustração do tema (apenas decorativa, sinalizada na tela).
-  const coverPhoto = uploadedImages.find((img) => img.cover) || uploadedImages[0];
+  const coverPhoto = publicImages.find((img) => img.cover) || publicImages[0];
   const photoUrl = apiPlace.coverImage ? resolveAssetUrl(apiPlace.coverImage) : coverPhoto?.url || "";
-  const heroFallbackUrl = localImage(theme.hero);
+  const heroFallbackUrl = categoryIllustration || localImage(theme.hero);
   const heroUrl = photoUrl || heroFallbackUrl;
-  const cardUrl = (apiPlace.coverImage ? cardImageUrl(apiPlace.coverImage) : photoUrl) || localImage(theme.card);
+  const fallbackCardUrl = categoryIllustration || localImage(theme.card);
+  const cardUrl = (apiPlace.coverImage ? cardImageUrl(apiPlace.coverImage) : photoUrl) || fallbackCardUrl;
+  const kind = priceKind(apiPlace);
 
   return {
     ...apiPlace,
@@ -78,19 +92,25 @@ function adaptPlace(apiPlace) {
     themeObj: theme,
     location: `${apiPlace.city}, ${apiPlace.state}`,
     category: apiPlace.categoryName || "Cultural",
-    paid: apiPlace.price !== "GRATUITO",
+    // Preço desconhecido (price null) não conta como gratuito nem como pago
+    paid: kind === "paid",
+    free: kind === "free",
     priceLabel:
-      apiPlace.estimatedCost !== null && apiPlace.estimatedCost !== undefined
-        ? apiPlace.price === "GRATUITO"
-          ? "Gratuito"
-          : `R$ ${Number(apiPlace.estimatedCost).toFixed(2)}`
-        : PRICE_TEXT[apiPlace.price] || "Consulte o local",
+      kind === "unknown"
+        ? UNKNOWN_PRICE_LABEL
+        : apiPlace.estimatedCost !== null && apiPlace.estimatedCost !== undefined
+          ? apiPlace.price === "GRATUITO"
+            ? "Gratuito"
+            : `R$ ${Number(apiPlace.estimatedCost).toFixed(2)}`
+          : PRICE_TEXT[apiPlace.price] || "Consulte o local",
     heroUrl,
     heroIsPhoto: Boolean(photoUrl),
     heroFallbackUrl,
     cardUrl,
+    fallbackCardUrl,
     gallery,
     uploadedImages,
+    hasPublicPhotos: publicImages.length > 0,
   };
 }
 
@@ -161,7 +181,7 @@ export default function useLocalPage() {
         // "Outros destinos" começa pelos locais da mesma cidade do local aberto
         const sameCity = selected?.city
           ? await placesService
-              .getPagedPlaces({ city: selected.city, page: 0, size: 12 })
+              .getPagedPlaces({ city: selected.city, state: selected.state || undefined, page: 0, size: 12 })
               .then((res) => (Array.isArray(res?.content) ? res.content : []))
               .catch(() => [])
           : [];
@@ -242,12 +262,11 @@ export default function useLocalPage() {
         !query || `${item.name} ${item.location} ${item.category}`.toLocaleLowerCase("pt-BR").includes(query);
       const matchesState = !filters.state || item.state === filters.state;
       const matchesPrice =
-        !filters.price || (filters.price === "g" ? !item.paid : item.paid);
+        !filters.price || (filters.price === "g" ? item.free : item.paid);
       return matchesQuery && matchesState && matchesPrice;
     });
-    // Primeiro os locais da mesma cidade, depois os do mesmo estado (sort estável mantém a ordem original).
-    const proximity = (item) => (item.location === place?.location ? 0 : item.state === place?.state ? 1 : 2);
-    return place ? [...filtered].sort((a, b) => proximity(a) - proximity(b)) : filtered;
+    // Primeiro os locais da mesma cidade, depois os do mesmo estado; em cada grupo, os mais próximos primeiro.
+    return place ? sortByCityThenDistance(filtered, place) : filtered;
   }, [adaptedList, filters, place]);
 
   const sortedReviews = useMemo(() => {
@@ -388,12 +407,22 @@ export default function useLocalPage() {
 
   const updatePlace = async (payload, newFiles) => {
     if (!place?.id) return;
-    await placesService.update(place.id, payload);
+    const saved = await placesService.update(place.id, payload);
+    let uploaded = [];
     if (newFiles?.length) {
-      await placesService.uploadImages(place.id, newFiles, false);
+      uploaded = await placesService.uploadImages(place.id, newFiles, false);
     }
     setModal(null);
-    showToast("Local atualizado com sucesso.");
+    // Local aprovado editado pelo dono (resposta 202): a alteração vai para análise do administrador
+    const sentForReview = Boolean(saved?.hasPendingEdit) && saved?.status === "APROVADO";
+    const photosPending = Array.isArray(uploaded) && uploaded.some((img) => img?.pending);
+    if (sentForReview || photosPending) {
+      showToast(
+        "Alteração enviada para análise. A página pública continua com a versão atual até a aprovação."
+      );
+    } else {
+      showToast("Local atualizado com sucesso.");
+    }
     await loadCatalogAndPlace();
   };
 

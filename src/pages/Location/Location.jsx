@@ -178,6 +178,7 @@ export default function Location() {
           onDeletePlace={page.deletePlace}
           onSetCover={page.setPlaceCover}
           onReport={page.reportPlace}
+          isAdmin={page.user?.role === "ADMIN"}
         />
         <div className={`gtoast ${page.toast ? "show" : ""}`} role="status" aria-live="polite">
           {page.toast}

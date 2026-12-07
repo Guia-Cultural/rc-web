@@ -76,7 +76,7 @@ export function HoursSection({ place }) {
 
           <aside className="lcard rv">
             <h3>Entrada e faixa de preço</h3>
-            <p className="price-big">{place.paid ? place.priceLabel : "Grátis"}</p>
+            <p className="price-big">{place.free ? "Grátis" : place.priceLabel}</p>
             <p>
               {place.estimatedCost !== null && place.estimatedCost !== undefined
                 ? `Custo estimado informado: R$ ${Number(place.estimatedCost).toFixed(2)}`

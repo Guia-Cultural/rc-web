@@ -2,6 +2,8 @@ import LegacyIcon from "../../../components/common/LegacyIcon";
 import SectionHeader from "./SectionHeader";
 
 export default function InformationSection({ place }) {
+  // Restaurantes e hospedagens importados do OpenStreetMap exigem atribuição (licença ODbL)
+  const isOsm = place.source === "openstreetmap";
   const theme = place.themeObj;
   const ribbonWords = theme?.ribbons?.length ? theme.ribbons : ["Cultura", "História", "Arte", "Descoberta"];
   const repeatedRibbons = [...ribbonWords, ...ribbonWords, ...ribbonWords, ...ribbonWords];
@@ -94,14 +96,14 @@ export default function InformationSection({ place }) {
                 <span className="ib"><LegacyIcon name="clock" /></span>
                 <span>
                   <dt>Funcionamento</dt>
-                  <dd>{place.businessHours}</dd>
+                  <dd>{place.businessHours || "Horário não informado"}</dd>
                 </span>
               </div>
               <div>
                 <span className="ib"><LegacyIcon name="pin" /></span>
                 <span>
                   <dt>Endereço</dt>
-                  <dd>{place.address}</dd>
+                  <dd>{place.address || "Endereço não informado"}</dd>
                 </span>
               </div>
               {place.officialWebsite && (
@@ -148,7 +150,27 @@ export default function InformationSection({ place }) {
                   </span>
                 </div>
               )}
-              {place.origin === "IMPORTADO" && (
+              {isOsm && (
+                <div data-data-source>
+                  <span className="ib"><LegacyIcon name="globe" /></span>
+                  <span>
+                    <dt>Fonte dos dados</dt>
+                    <dd>
+                      {place.sourceUrl ? (
+                        <a href={place.sourceUrl} target="_blank" rel="noopener noreferrer">
+                          {place.attribution || "© Colaboradores do OpenStreetMap (ODbL)"}
+                        </a>
+                      ) : (
+                        place.attribution || "© Colaboradores do OpenStreetMap (ODbL)"
+                      )}
+                      <small style={{ display: "block", marginTop: 4 }}>
+                        Dados do OpenStreetMap; podem estar desatualizados.
+                      </small>
+                    </dd>
+                  </span>
+                </div>
+              )}
+              {!isOsm && place.origin === "IMPORTADO" && (
                 <div data-data-source>
                   <span className="ib"><LegacyIcon name="globe" /></span>
                   <span>

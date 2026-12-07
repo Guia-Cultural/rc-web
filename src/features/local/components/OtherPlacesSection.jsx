@@ -149,7 +149,7 @@ export default function OtherPlacesSection({
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.onerror = null;
-                      e.currentTarget.src = localImage(itemTheme.card);
+                      e.currentTarget.src = item.fallbackCardUrl || localImage(itemTheme.card);
                     }}
                   />
                   <button
@@ -164,8 +164,8 @@ export default function OtherPlacesSection({
                   >
                     <LegacyIcon name="heart" />
                   </button>
-                  <span className={`pr ${item.paid ? "p" : ""}`}>
-                    {item.paid ? item.priceLabel : "Grátis"}
+                  <span className={`pr ${item.paid ? "p" : item.free ? "" : "u"}`}>
+                    {item.free ? "Grátis" : item.priceLabel}
                   </span>
                 </div>
                 <div className="bd">

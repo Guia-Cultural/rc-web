@@ -3,7 +3,7 @@ import SectionHeader from "./SectionHeader";
 
 export default function GallerySection({ place, onOpen }) {
   const photos = place.gallery || [];
-  const hasUploaded = place.uploadedImages && place.uploadedImages.length > 0;
+  const hasUploaded = Boolean(place.hasPublicPhotos);
   const credited = photos.filter((photo) => photo.uploaded && photo.license);
 
   return (
