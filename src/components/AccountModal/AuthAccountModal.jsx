@@ -157,6 +157,8 @@ function AuthAccountModalContent({
   const [editingFeedbackId, setEditingFeedbackId] = useState(null);
   const [feedbackDraft, setFeedbackDraft] = useState({ assessment: 5, commentary: "" });
   const [myPlaces, setMyPlaces] = useState([]);
+  // Sitemap (Nativo) "Meus feedbacks": avaliações recebidas nos locais cadastrados pelo usuário.
+  const [receivedFeedbacks, setReceivedFeedbacks] = useState({});
   const [categories, setCategories] = useState([]);
   const [accountLoading, setAccountLoading] = useState(false);
 
@@ -231,7 +233,12 @@ function AuthAccountModalContent({
             categoriesService.getAll(),
           ]);
           if (!active) return;
-          setMyPlaces(Array.isArray(placesData) ? placesData : []);
+          const ownPlaces = Array.isArray(placesData) ? placesData : [];
+          setMyPlaces(ownPlaces);
+          const approved = ownPlaces.filter((pl) => pl.status === "APROVADO");
+          const lists = await Promise.all(approved.map((pl) => feedbacksService.getByPlace(pl.id).catch(() => [])));
+          if (!active) return;
+          setReceivedFeedbacks(Object.fromEntries(approved.map((pl, i) => [pl.id, Array.isArray(lists[i]) ? lists[i] : []])));
           const safeCats = Array.isArray(catsData) ? catsData : [];
           setCategories(safeCats);
           if (safeCats.length) {
@@ -1272,6 +1279,25 @@ function AuthAccountModalContent({
                             {pl.city} - {pl.state}
                             {pl.rejectionReason ? ` • Motivo: ${pl.rejectionReason}` : ""}
                           </p>
+                          {receivedFeedbacks[pl.id] && (
+                            <div data-received-feedbacks={pl.id}>
+                              <p>
+                                <strong>Avaliações recebidas:</strong>{" "}
+                                {receivedFeedbacks[pl.id].length === 0
+                                  ? "nenhuma ainda"
+                                  : `${receivedFeedbacks[pl.id].length} · média ${(
+                                      receivedFeedbacks[pl.id].reduce((sum, fb) => sum + Number(fb.assessment || 0), 0) /
+                                      receivedFeedbacks[pl.id].length
+                                    ).toFixed(1).replace(".", ",")} ★`}
+                              </p>
+                              {receivedFeedbacks[pl.id].slice(0, 3).map((fb) => (
+                                <p key={fb.id}>
+                                  {"★".repeat(Number(fb.assessment) || 0)} {fb.userName}
+                                  {fb.commentary ? `: “${fb.commentary}”` : ""}
+                                </p>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         <div className="rc-account__card-actions">
                           <button
