@@ -233,12 +233,3 @@ export function buildDividerMaskUrl(dividerKey = "wave") {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'><path d='${d}'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
-
-export const residentTips = [
-  { id: "f1", author: "Seu Antônio", role: "Guia local há 25 anos", text: "Prefira ir na primeira hora: a experiência fica mais tranquila e autêntica." },
-];
-
-export const visitorRoutes = [
-  { id: "v1", author: "Marina T.", title: "Fim de semana cultural completo", duration: "2 dias", budget: "Moderado", stops: ["Sábado 9h: visita principal com tempo livre", "Almoço em endereço tradicional próximo", "15h: mirante ou praça histórica para o pôr do sol", "Domingo 9h: passeio leve pelos arredores"], likes: 18 },
-  { id: "v2", author: "Renato C.", title: "Roteiro enxuto de um dia", duration: "1 dia", budget: "Econômico", stops: ["8h30: chegada cedo para evitar filas", "11h: exploração guiada das galerias", "13h: pausa para gastronomia local", "16h: caminhada de encerramento"], likes: 11 },
-];

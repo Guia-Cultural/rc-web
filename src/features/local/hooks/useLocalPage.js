@@ -13,7 +13,7 @@ import { friendlyLabel } from "../../../utils/labels";
 import { isFoodCategory, isLodgingCategory, priceKind, UNKNOWN_PRICE_LABEL } from "../../explorar/exploreHelpers";
 import { getExploreFallbackImage } from "../../explorar/exploreMedia";
 import { localImage } from "../data/images";
-import { residentTips, themes, visitorRoutes } from "../data/localData";
+import { themes } from "../data/localData";
 
 const PRICE_TEXT = {
   GRATUITO: "Entrada gratuita",
@@ -509,8 +509,6 @@ export default function useLocalPage() {
     filters,
     setFilters,
     visiblePlaces,
-    sampleTips: residentTips,
-    sampleRoutes: visitorRoutes,
     themeOverride,
     setThemeOverride,
     reload: loadCatalogAndPlace,

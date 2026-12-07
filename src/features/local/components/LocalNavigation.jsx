@@ -8,12 +8,12 @@ const links = [
   ["localizacao", "pin", "Localização"],
   ["avaliacoes", "star", "Avaliações"],
   ["feedbacks", "home", "Moradores"],
-  ["roteiros", "map", "Roteiros"],
   ["destinos", "compass", "Outros locais"],
 ];
 
-export default function LocalNavigation({ progress = 0 }) {
+export default function LocalNavigation({ progress = 0, showResidents = true }) {
   const [activeId, setActiveId] = useState("informacoes");
+  const visibleLinks = showResidents ? links : links.filter(([id]) => id !== "feedbacks");
 
   useEffect(() => {
     const sections = links
@@ -39,7 +39,7 @@ export default function LocalNavigation({ progress = 0 }) {
     <nav className="lnav" aria-label="Seções do local">
       <div className="wrap">
         <ul>
-          {links.map(([id, icon, label]) => (
+          {visibleLinks.map(([id, icon, label]) => (
             <li key={id}>
               <a href={`#${id}`} className={activeId === id ? "on" : undefined}>
                 <LegacyIcon name={icon} />

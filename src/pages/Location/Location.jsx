@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { useModal } from "../../context/ModalContext";
 import AdminSection from "../../features/local/components/AdminSection";
-import { ResidentTipsSection, VisitorRoutesSection } from "../../features/local/components/CommunitySections";
+import { ResidentTipsSection } from "../../features/local/components/CommunitySections";
 import GallerySection from "../../features/local/components/GallerySection";
 import { HoursSection, LocationSection } from "../../features/local/components/HoursLocationSections";
 import InformationSection from "../../features/local/components/InformationSection";
@@ -82,6 +82,12 @@ export default function Location() {
     );
   }
 
+  // A seção "Moradores" só aparece com avaliações reais de Nativos ou com ações para o usuário
+  const showResidents =
+    page.reviews.some((review) => review.authorLocalNative && review.commentary) ||
+    page.user?.role === "NATIVO" ||
+    page.user?.role === "ADMIN" ||
+    Boolean(page.user && Number(page.user.id) === Number(page.place.userId));
   const theme = page.place.themeObj;
   const dividerMask = buildDividerMaskUrl(theme.div);
   const style = {
@@ -108,7 +114,7 @@ export default function Location() {
           onReport={page.openReport}
           onChoosePlace={page.choosePlace}
         />
-        <LocalNavigation progress={scrollPct} />
+        <LocalNavigation progress={scrollPct} showResidents={showResidents} />
         <InformationSection place={page.place} />
         <GallerySection place={page.place} onOpen={page.setLightbox} />
         <HoursSection place={page.place} />
@@ -124,13 +130,12 @@ export default function Location() {
           isOwner={Boolean(page.user && Number(page.user.id) === Number(page.place.userId))}
         />
         <ResidentTipsSection
-          tips={page.sampleTips}
+          reviews={page.reviews}
           user={page.user}
           place={page.place}
           onRegister={() => page.setModal("place")}
           onManage={() => page.setModal("manage")}
         />
-        <VisitorRoutesSection routes={page.sampleRoutes} place={page.place} />
         <OtherPlacesSection
           places={page.visiblePlaces}
           allPlaces={page.allPlaces}
