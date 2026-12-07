@@ -116,6 +116,7 @@ export default function AdminPage() {
   const [reportDays, setReportDays] = useState(null);
   const [statusFilter, setStatusFilter] = useState("EM_AVALIACAO");
   const [placeQuery, setPlaceQuery] = useState("");
+  const [visiblePlacesCount, setVisiblePlacesCount] = useState(30);
   const [userQuery, setUserQuery] = useState("");
   const [onlyNativeRequests, setOnlyNativeRequests] = useState(false);
   const [feedbackQuery, setFeedbackQuery] = useState("");
@@ -684,7 +685,10 @@ export default function AdminPage() {
                     type="button"
                     className="adm-chip"
                     aria-pressed={statusFilter === opt.value}
-                    onClick={() => setStatusFilter(opt.value)}
+                    onClick={() => {
+                      setStatusFilter(opt.value);
+                      setVisiblePlacesCount(30);
+                    }}
                   >
                     {opt.label}
                   </button>
@@ -695,15 +699,19 @@ export default function AdminPage() {
                   aria-label="Buscar local, cidade ou autor"
                   placeholder="Buscar local, cidade ou autor..."
                   value={placeQuery}
-                  onChange={(e) => setPlaceQuery(e.target.value)}
+                  onChange={(e) => {
+                    setPlaceQuery(e.target.value);
+                    setVisiblePlacesCount(30);
+                  }}
                 />
               </div>
 
               {filteredPlaces.length === 0 ? (
                 <p className="adm-muted">Nenhum local encontrado para os filtros atuais.</p>
               ) : (
-                <div className="adm-list">
-                  {filteredPlaces.map((pl) => {
+                <>
+                  <div className="adm-list">
+                    {filteredPlaces.slice(0, visiblePlacesCount).map((pl) => {
                     const photos =
                       Array.isArray(pl.images) && pl.images.length > 0
                         ? pl.images.map((img) => ({ id: img.id, url: resolveAssetUrl(img.url) }))
@@ -793,7 +801,22 @@ export default function AdminPage() {
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                  {filteredPlaces.length > visiblePlacesCount && (
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginTop: 14, flexWrap: "wrap" }}>
+                      <span className="adm-muted">
+                        Exibindo {Math.min(visiblePlacesCount, filteredPlaces.length)} de {filteredPlaces.length} locais
+                      </span>
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn--secondary"
+                        onClick={() => setVisiblePlacesCount((count) => count + 30)}
+                      >
+                        Mostrar mais locais
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
           )}
