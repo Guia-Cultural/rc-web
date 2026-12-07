@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { feedbacksService } from "../../services/feedbacksService";
 import { reviewAuthorBadge } from "../../utils/labels";
 import { formatPlacePrice, priceKind, resolveCategoryTheme } from "./exploreHelpers";
@@ -26,6 +27,8 @@ export default function ExplorePlaceModal({
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
   const reviewsRef = useRef(null);
+
+  useBodyScrollLock(Boolean(place));
 
   useEffect(() => {
     if (!place) return undefined;

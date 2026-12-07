@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 
 const QUICK_REASONS = [
   "Informações ou endereço incompletos.",
@@ -19,6 +20,8 @@ export function AdminRejectModal({
 }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+
+  useBodyScrollLock(Boolean(place));
 
   useEffect(() => {
     if (!place) return undefined;
@@ -107,6 +110,8 @@ export function AdminRejectModal({
 }
 
 export function AdminConfirmModal({ request, busy, onConfirm, onClose }) {
+  useBodyScrollLock(Boolean(request));
+
   useEffect(() => {
     if (!request) return undefined;
     const onKeyDown = (e) => {

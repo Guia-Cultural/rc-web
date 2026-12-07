@@ -126,6 +126,22 @@ function CategoryRail({ rail, favoriteIds, onToggleFavorite, onInspect }) {
   );
 }
 
+function buildVisiblePages(currentPage, totalPages) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index);
+  }
+  const pages = [0];
+  const start = Math.max(1, currentPage - 1);
+  const end = Math.min(totalPages - 2, currentPage + 1);
+  if (start > 1) pages.push("ellipsis-left");
+  for (let p = start; p <= end; p += 1) {
+    pages.push(p);
+  }
+  if (end < totalPages - 2) pages.push("ellipsis-right");
+  pages.push(totalPages - 1);
+  return pages;
+}
+
 export default function ExploreCatalog({
   places,
   pageInfo,
@@ -249,18 +265,27 @@ export default function ExploreCatalog({
                   Anterior
                 </button>
                 <div className="exp-page-nums">
-                  {Array.from({ length: totalPages }, (_, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      className="exp-page-btn"
-                      aria-current={index === currentPage ? "page" : undefined}
-                      onClick={() => onPageChange(index)}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
+                  {buildVisiblePages(currentPage, totalPages).map((item) =>
+                    typeof item === "string" ? (
+                      <span key={item} className="exp-page-ellipsis" aria-hidden="true">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        className="exp-page-btn"
+                        aria-current={item === currentPage ? "page" : undefined}
+                        onClick={() => onPageChange(item)}
+                      >
+                        {item + 1}
+                      </button>
+                    ),
+                  )}
                 </div>
+                <span className="exp-page-summary" aria-live="polite">
+                  Página {currentPage + 1} de {totalPages}
+                </span>
                 <button
                   type="button"
                   className="exp-page-btn"

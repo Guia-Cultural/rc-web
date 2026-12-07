@@ -43,9 +43,22 @@
 }
 
 .location-page .dialog-close {
-  position: absolute;
-  right: 0;
+  position: sticky;
   top: 0;
+  float: right;
+  z-index: 4;
+}
+
+.location-page .ldlg,
+.location-page .bigdlg {
+  max-height: min(92dvh, calc(100dvh - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.location-page .ldrawer .dr-b {
+  min-height: 0;
+  overscroll-behavior: contain;
 }
 
 .location-page .lightbox-image {
