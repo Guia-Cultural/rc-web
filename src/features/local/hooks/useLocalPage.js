@@ -2,13 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { useModal } from "../../../context/ModalContext";
-import { resolveAssetUrl } from "../../../services/apiClient";
+import { cardImageUrl, resolveAssetUrl } from "../../../services/apiClient";
 import { categoriesService } from "../../../services/categoriesService";
 import { favoritesService } from "../../../services/favoritesService";
+import { reportsService } from "../../../services/reportsService";
 import { feedbacksService } from "../../../services/feedbacksService";
 import { placesService } from "../../../services/placesService";
+import { sortByCityThenDistance } from "../../../utils/geo";
+import { friendlyLabel } from "../../../utils/labels";
+import { isFoodCategory, isLodgingCategory, priceKind, UNKNOWN_PRICE_LABEL } from "../../explorar/exploreHelpers";
+import { getExploreFallbackImage } from "../../explorar/exploreMedia";
 import { localImage } from "../data/images";
-import { residentTips, themes, visitorRoutes } from "../data/localData";
+import { themes } from "../data/localData";
 
 const PRICE_TEXT = {
   GRATUITO: "Entrada gratuita",
@@ -19,6 +24,7 @@ const PRICE_TEXT = {
 
 function resolveThemeKey(categoryName = "", city = "") {
   const hay = `${categoryName} ${city}`.toLowerCase();
+  if (isLodgingCategory(categoryName) || isFoodCategory(categoryName)) return "cidades";
   if (hay.includes("praia")) return "praias";
   if (hay.includes("natur") || hay.includes("eco") || hay.includes("parque")) return "natureza";
   if (hay.includes("avent") || hay.includes("trilha") || hay.includes("mirante")) return "aventura";
@@ -43,27 +49,42 @@ function adaptPlace(apiPlace) {
         name: img.originalName || apiPlace.name,
         cover: Boolean(img.cover),
         uploaded: true,
+        // Fotos importadas de acervos abertos trazem autoria e licença (atribuição obrigatória)
+        author: img.author || "",
+        license: img.license || "",
+        licenseUrl: img.licenseUrl || "",
+        sourceUrl: img.sourceUrl || "",
+        // Foto enviada para um local aprovado: aguarda revisão e ainda não é pública
+        pending: Boolean(img.pending),
       }))
     : [];
+  const publicImages = uploadedImages.filter((img) => !img.pending);
+
+  // Restaurantes e hospedagens sem foto usam só a ilustração da categoria (nunca a foto de outro lugar)
+  const usesCategoryIllustration = isFoodCategory(apiPlace.categoryName) || isLodgingCategory(apiPlace.categoryName);
+  const categoryIllustration = usesCategoryIllustration ? getExploreFallbackImage(apiPlace.categoryName) : "";
+  const fallbackKeys = usesCategoryIllustration ? [null] : theme.gallery;
 
   const gallery =
-    uploadedImages.length > 0
-      ? uploadedImages
-      : theme.gallery.map((key, idx) => ({
+    publicImages.length > 0
+      ? publicImages
+      : fallbackKeys.map((key, idx) => ({
           id: `fallback-${idx}`,
-          url: localImage(key),
+          url: categoryIllustration || localImage(key),
           name: `${apiPlace.name} — ilustrativa ${idx + 1}`,
           cover: idx === 0,
           uploaded: false,
         }));
 
-  const heroUrl = apiPlace.coverImage
-    ? resolveAssetUrl(apiPlace.coverImage)
-    : uploadedImages[0]?.url || localImage(theme.hero);
-
-  const cardUrl = apiPlace.coverImage
-    ? resolveAssetUrl(apiPlace.coverImage)
-    : uploadedImages[0]?.url || localImage(theme.card);
+  // Prioridade da imagem principal: 1) capa definida no local, 2) foto marcada como capa
+  // ou primeira foto da galeria, 3) ilustração do tema (apenas decorativa, sinalizada na tela).
+  const coverPhoto = publicImages.find((img) => img.cover) || publicImages[0];
+  const photoUrl = apiPlace.coverImage ? resolveAssetUrl(apiPlace.coverImage) : coverPhoto?.url || "";
+  const heroFallbackUrl = categoryIllustration || localImage(theme.hero);
+  const heroUrl = photoUrl || heroFallbackUrl;
+  const fallbackCardUrl = categoryIllustration || localImage(theme.card);
+  const cardUrl = (apiPlace.coverImage ? cardImageUrl(apiPlace.coverImage) : photoUrl) || fallbackCardUrl;
+  const kind = priceKind(apiPlace);
 
   return {
     ...apiPlace,
@@ -71,17 +92,25 @@ function adaptPlace(apiPlace) {
     themeObj: theme,
     location: `${apiPlace.city}, ${apiPlace.state}`,
     category: apiPlace.categoryName || "Cultural",
-    paid: apiPlace.price !== "GRATUITO",
+    // Preço desconhecido (price null) não conta como gratuito nem como pago
+    paid: kind === "paid",
+    free: kind === "free",
     priceLabel:
-      apiPlace.estimatedCost !== null && apiPlace.estimatedCost !== undefined
-        ? apiPlace.price === "GRATUITO"
-          ? "Gratuito"
-          : `R$ ${Number(apiPlace.estimatedCost).toFixed(2)}`
-        : PRICE_TEXT[apiPlace.price] || "Consulte o local",
+      kind === "unknown"
+        ? UNKNOWN_PRICE_LABEL
+        : apiPlace.estimatedCost !== null && apiPlace.estimatedCost !== undefined
+          ? apiPlace.price === "GRATUITO"
+            ? "Gratuito"
+            : `R$ ${Number(apiPlace.estimatedCost).toFixed(2)}`
+          : PRICE_TEXT[apiPlace.price] || "Consulte o local",
     heroUrl,
+    heroIsPhoto: Boolean(photoUrl),
+    heroFallbackUrl,
     cardUrl,
+    fallbackCardUrl,
     gallery,
     uploadedImages,
+    hasPublicPhotos: publicImages.length > 0,
   };
 }
 
@@ -103,15 +132,26 @@ export default function useLocalPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [modal, setModal] = useState(null);
   const [lightbox, setLightbox] = useState(null);
   const [toast, setToast] = useState("");
   const [reviewSort, setReviewSort] = useState("recentes");
   const [filters, setFilters] = useState({ query: "", state: "", price: "" });
+  const [themeSelection, setThemeSelection] = useState(null);
 
   const showToast = useCallback((message) => {
     setToast(message);
   }, []);
+
+  const activePlaceKey = targetPlaceId ? String(targetPlaceId) : String(currentApiPlace?.id || "");
+  const themeOverride = themeSelection?.placeKey === activePlaceKey ? themeSelection.themeKey : null;
+  const setThemeOverride = useCallback(
+    (themeKey) => {
+      setThemeSelection(themeKey ? { placeKey: activePlaceKey, themeKey } : null);
+    },
+    [activePlaceKey]
+  );
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -122,31 +162,55 @@ export default function useLocalPage() {
   const loadCatalogAndPlace = useCallback(async () => {
     setLoading(true);
     setError("");
+    setNotFound(false);
     try {
-      const [publicList, catsList] = await Promise.all([
-        placesService.getPublicPlaces(),
-        categoriesService.getAll().catch(() => []),
-      ]);
-      const safeList = Array.isArray(publicList) ? publicList : [];
-      setAllPlaces(safeList);
-      setCategories(Array.isArray(catsList) ? catsList : []);
+      const catsPromise = categoriesService.getAll().catch(() => []);
+      const pagedPromise = placesService
+        .getPagedPlaces({ page: 0, size: 12 })
+        .then((res) => (Array.isArray(res?.content) ? res.content : []))
+        .catch(() => []);
 
-      let selected = null;
       if (targetPlaceId) {
-        selected = await placesService.getById(targetPlaceId);
-      } else if (safeList.length > 0) {
-        selected = safeList[0];
-      }
-      setCurrentApiPlace(selected);
-
-      if (selected?.id) {
-        const fbList = await feedbacksService.getByPlace(selected.id).catch(() => []);
+        // Carrega o local solicitado e suas avaliações diretamente sem bloquear no catálogo
+        const [selected, fbList, catsList, pagedList] = await Promise.all([
+          placesService.getById(targetPlaceId),
+          feedbacksService.getByPlace(targetPlaceId).catch(() => []),
+          catsPromise,
+          pagedPromise,
+        ]);
+        // "Outros destinos" começa pelos locais da mesma cidade do local aberto
+        const sameCity = selected?.city
+          ? await placesService
+              .getPagedPlaces({ city: selected.city, state: selected.state || undefined, page: 0, size: 12 })
+              .then((res) => (Array.isArray(res?.content) ? res.content : []))
+              .catch(() => [])
+          : [];
+        const sameCityIds = new Set(sameCity.map((p) => p.id));
+        setCurrentApiPlace(selected);
         setReviews(Array.isArray(fbList) ? fbList : []);
+        setCategories(Array.isArray(catsList) ? catsList : []);
+        setAllPlaces([...sameCity, ...pagedList.filter((p) => !sameCityIds.has(p.id))]);
       } else {
-        setReviews([]);
+        const [pagedList, catsList] = await Promise.all([pagedPromise, catsPromise]);
+        setAllPlaces(pagedList);
+        setCategories(Array.isArray(catsList) ? catsList : []);
+        const selected = pagedList[0] || null;
+        setCurrentApiPlace(selected);
+        if (selected?.id) {
+          const fbList = await feedbacksService.getByPlace(selected.id).catch(() => []);
+          setReviews(Array.isArray(fbList) ? fbList : []);
+        } else {
+          setReviews([]);
+        }
       }
     } catch (err) {
-      setError(err.message || "Não foi possível carregar os dados do local.");
+      // 404 (ou 400 para id inválido) em /places/:id significa que o local não existe
+      if (err.status === 404 || err.status === 400) {
+        setNotFound(true);
+        setError("Local não encontrado.");
+      } else {
+        setError(err.message || "Não foi possível carregar os dados do local.");
+      }
       setCurrentApiPlace(null);
     } finally {
       setLoading(false);
@@ -170,7 +234,15 @@ export default function useLocalPage() {
       .catch(() => setFavoriteIds([]));
   }, [isAuthenticated]);
 
-  const place = useMemo(() => adaptPlace(currentApiPlace), [currentApiPlace]);
+  const place = useMemo(() => {
+    const base = adaptPlace(currentApiPlace);
+    if (!base || !themeOverride || !themes[themeOverride]) return base;
+    return {
+      ...base,
+      theme: themeOverride,
+      themeObj: themes[themeOverride],
+    };
+  }, [currentApiPlace, themeOverride]);
 
   useEffect(() => {
     if (place?.name) {
@@ -184,15 +256,18 @@ export default function useLocalPage() {
 
   const visiblePlaces = useMemo(() => {
     const query = filters.query.trim().toLocaleLowerCase("pt-BR");
-    return adaptedList.filter((item) => {
+    const filtered = adaptedList.filter((item) => {
+      if (place?.id && item.id === place.id) return false;
       const matchesQuery =
         !query || `${item.name} ${item.location} ${item.category}`.toLocaleLowerCase("pt-BR").includes(query);
       const matchesState = !filters.state || item.state === filters.state;
       const matchesPrice =
-        !filters.price || (filters.price === "g" ? !item.paid : item.paid);
+        !filters.price || (filters.price === "g" ? item.free : item.paid);
       return matchesQuery && matchesState && matchesPrice;
     });
-  }, [adaptedList, filters]);
+    // Primeiro os locais da mesma cidade, depois os do mesmo estado; em cada grupo, os mais próximos primeiro.
+    return place ? sortByCityThenDistance(filtered, place) : filtered;
+  }, [adaptedList, filters, place]);
 
   const sortedReviews = useMemo(() => {
     return [...reviews].sort((a, b) => {
@@ -204,31 +279,49 @@ export default function useLocalPage() {
 
   const isFavorite = Boolean(place?.id && activeFavoriteIds.includes(place.id));
 
+  // Denúncia do local (somente autenticado; o backend aceita apenas locais aprovados)
+  const openReport = () => {
+    if (!isAuthenticated) {
+      openModal("entrar");
+      return;
+    }
+    setModal("report");
+  };
+
+  const reportPlace = async (reason, details) => {
+    await reportsService.create({ locId: place.id, reason, details: details.trim() || null });
+    setModal(null);
+    showToast("Denúncia enviada. Um administrador vai analisar.");
+  };
+
   const choosePlace = (nextId) => {
     navigate(`/local/${nextId}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const toggleFavorite = async () => {
-    if (!place?.id) return;
+  const toggleFavoriteById = async (targetId) => {
+    if (!targetId) return;
     if (!isAuthenticated) {
       openModal("entrar");
       return;
     }
+    const alreadyFav = activeFavoriteIds.includes(targetId);
     try {
-      if (isFavorite) {
-        await favoritesService.removeByPlace(place.id);
-        setFavoriteIds((prev) => prev.filter((id) => id !== place.id));
+      if (alreadyFav) {
+        await favoritesService.removeByPlace(targetId);
+        setFavoriteIds((prev) => prev.filter((id) => id !== targetId));
         showToast("Local removido dos favoritos.");
       } else {
-        await favoritesService.add(place.id);
-        setFavoriteIds((prev) => [...prev, place.id]);
+        await favoritesService.add(targetId);
+        setFavoriteIds((prev) => [...prev, targetId]);
         showToast("Local salvo nos favoritos.");
       }
     } catch (err) {
       showToast(err.message || "Erro ao atualizar favoritos.");
     }
   };
+
+  const toggleFavorite = () => toggleFavoriteById(place?.id);
 
   const share = async () => {
     if (!place) return;
@@ -304,7 +397,7 @@ export default function useLocalPage() {
     showToast(
       status === "APROVADO"
         ? "Local cadastrado e aprovado."
-        : "Local enviado para avaliação do administrador (EM_AVALIACAO)."
+        : "Local enviado e em avaliação pelo administrador."
     );
     await loadCatalogAndPlace();
     if (targetId) {
@@ -314,27 +407,65 @@ export default function useLocalPage() {
 
   const updatePlace = async (payload, newFiles) => {
     if (!place?.id) return;
-    await placesService.update(place.id, payload);
+    const saved = await placesService.update(place.id, payload);
+    let uploaded = [];
     if (newFiles?.length) {
-      await placesService.uploadImages(place.id, newFiles, false);
+      uploaded = await placesService.uploadImages(place.id, newFiles, false);
     }
     setModal(null);
-    showToast("Local atualizado com sucesso.");
+    // Local aprovado editado pelo dono (resposta 202): a alteração vai para análise do administrador
+    const sentForReview = Boolean(saved?.hasPendingEdit) && saved?.status === "APROVADO";
+    const photosPending = Array.isArray(uploaded) && uploaded.some((img) => img?.pending);
+    if (sentForReview || photosPending) {
+      showToast(
+        "Alteração enviada para análise. A página pública continua com a versão atual até a aprovação."
+      );
+    } else {
+      showToast("Local atualizado com sucesso.");
+    }
     await loadCatalogAndPlace();
+  };
+
+  // Exclusão autorizada: o backend só aceita o dono do local ou um ADMIN (403 para os demais).
+  const deletePlace = async () => {
+    if (!place?.id) return;
+    try {
+      await placesService.remove(place.id);
+      setModal(null);
+      navigate("/explorar");
+    } catch (err) {
+      showToast(err.message || "Não foi possível excluir o local.");
+    }
   };
 
   const deletePlaceImage = async (imageId) => {
     if (!place?.id) return;
-    await placesService.deleteImage(place.id, imageId);
-    showToast("Imagem removida.");
-    await loadCatalogAndPlace();
+    try {
+      await placesService.deleteImage(place.id, imageId);
+      showToast("Imagem removida.");
+      await loadCatalogAndPlace();
+    } catch (err) {
+      // O backend bloqueia a exclusão da última foto do local
+      showToast(err.message || "Não foi possível remover a imagem.");
+    }
+  };
+
+  const setPlaceCover = async (imageId) => {
+    if (!place?.id) return;
+    try {
+      await placesService.setCoverImage(place.id, imageId);
+      showToast("Capa do local atualizada.");
+      await loadCatalogAndPlace();
+    } catch (err) {
+      showToast(err.message || "Não foi possível definir a capa.");
+    }
   };
 
   const updatePlaceStatus = async (status, rejectionReason = "") => {
     if (!place?.id) return;
     try {
       await placesService.updateStatus(place.id, status, rejectionReason);
-      showToast(`Status alterado para ${status}.`);
+      showToast(`Status alterado para ${friendlyLabel(status).toLowerCase()}.`);
       await loadCatalogAndPlace();
     } catch (err) {
       showToast(err.message || "Erro ao atualizar status.");
@@ -344,14 +475,19 @@ export default function useLocalPage() {
   return {
     loading,
     error,
+    notFound,
     place,
     allPlaces: adaptedList,
     categories,
     user,
     isAuthenticated,
     isFavorite,
+    favoriteIds: activeFavoriteIds,
     toggleFavorite,
+    toggleFavoriteById,
     share,
+    openReport,
+    reportPlace,
     choosePlace,
     reviews: sortedReviews,
     reviewSort,
@@ -361,6 +497,8 @@ export default function useLocalPage() {
     createPlace,
     updatePlace,
     deletePlaceImage,
+    deletePlace,
+    setPlaceCover,
     updatePlaceStatus,
     modal,
     setModal,
@@ -371,8 +509,8 @@ export default function useLocalPage() {
     filters,
     setFilters,
     visiblePlaces,
-    sampleTips: residentTips,
-    sampleRoutes: visitorRoutes,
+    themeOverride,
+    setThemeOverride,
     reload: loadCatalogAndPlace,
   };
 }

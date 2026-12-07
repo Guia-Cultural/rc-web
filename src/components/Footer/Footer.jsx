@@ -6,16 +6,39 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Footer.css";
 import ButtonFooter from "./ButtonFooter/ButtonFooter";
 import ButtonContact from "./ButtonContact/ButtonContact";
-import logoFooter from "../../assets/icons/logoFooter.svg";
-import Instagram from "../../assets/icons/instaIcon.svg";
-import WhatsApp from "../../assets/icons/zapIcon.svg";
-import Facebook from "../../assets/icons/faceIcon.svg";
 import { useModal } from "../../context/ModalContext";
 
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "https://www.instagram.com/", icon: Instagram },
-  { label: "WhatsApp", href: "https://wa.me/", icon: WhatsApp },
-  { label: "Facebook", href: "https://www.facebook.com/", icon: Facebook },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/",
+    svg: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/",
+    svg: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2c0-.6.4-1 1-1Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "WhatsApp",
+    href: "https://wa.me/",
+    svg: (
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5Z" />
+        <path d="M9.5 9.5c.3 2.5 2.5 4.7 5 5l1.3-1.3c.3-.3.8-.3 1.1-.1l1.2.8" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Footer() {
@@ -35,8 +58,10 @@ export default function Footer() {
         </div>
 
         <div className="footer__container-middle">
+          {/* Marca textual V2: "Rota" em Caveat Brush amarelo + "Cultural" em Nunito 900 escuro */}
           <Link to="/" className="footer__logo" aria-label="Rota Cultural - Sua viagem começa aqui">
-            <img src={logoFooter} alt="Logo Rota Cultural do footer" className="footer__logo-img" />
+            <span className="footer__logo-rota">Rota</span>
+            <span className="footer__logo-cultural">Cultural</span>
           </Link>
 
           <div className="footer__line-vertical"></div>
@@ -71,7 +96,7 @@ export default function Footer() {
             <ButtonContact onClick={() => openModal("contato")} />
 
             <div className="footer__redes-sociais">
-              {SOCIAL_LINKS.map(({ label, href, icon }) => (
+              {SOCIAL_LINKS.map(({ label, href, svg }) => (
                 <a
                   key={label}
                   href={href}
@@ -80,14 +105,13 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <img src={icon} alt="" className="footer__rede-social-icon" />
+                  {svg}
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="footer__line-dashed"></div>
         <div className="footer__container-bottom">
           <p className="footer__txt-copyright">
             © 2026 Rota Cultural. Todos os direitos reservados.

@@ -8,13 +8,13 @@
 
 :root {
   --footer-bg: #ffffff;
-  --footer-color-top: #ffcc00;
-  --footer-txt-cta: #111a3a;
-  --footer-txt-title: #000000;
+  --footer-color-top: #FFC107;
+  --footer-txt-cta: #0E1A3D;
+  --footer-txt-title: #0E1A3D;
   --footer-txt-link: #4a4a4a;
-  --footer-txt-link-hover: #000000;
+  --footer-txt-link-hover: #0E1A3D;
   --footer-line-dashed: #f5dc84;
-  --footer-line-vertical: #ffcc00;
+  --footer-line-vertical: #FFC107;
   --footer-social-bg: #101b3a;
   --footer-txt-copyright: #7a8499;
   --footer-shadow: 0 -12px 30px rgba(14, 26, 61, 0.08);
@@ -99,14 +99,29 @@
 }
 
 .footer__logo {
-  display: flex;
-  align-items: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
 }
 
-.footer__logo-img {
-  height: 92px;
-  width: auto;
-  display: block;
+.footer__logo-rota {
+  font-family: var(--brush, "Caveat Brush", cursive);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 4.8vw, 4rem);
+  line-height: 1;
+  color: var(--footer-color-top);
+}
+
+.footer__logo-cultural {
+  font-family: var(--footer-font-nunito);
+  font-weight: var(--footer-font-weight-black);
+  font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+  line-height: 1;
+  color: var(--footer-txt-title);
+  letter-spacing: -0.6px;
 }
 
 .footer__line-vertical {
@@ -123,13 +138,14 @@
   min-width: 150px;
 }
 
+/* Títulos das colunas em Nunito 800, alinhados à referência V2 */
 .footer__txt-institucional,
 .footer__txt-suporte {
   margin: 0 0 14px;
-  color: var(--footer-txt-title);
+  color: #000000;
   font-family: var(--footer-font-nunito);
-  font-size: var(--footer-font-size-institucional-suporte);
-  font-weight: var(--footer-font-weight-medium);
+  font-size: 1.15rem;
+  font-weight: var(--footer-font-weight-extra-bold);
 }
 
 .footer__link {
@@ -138,6 +154,7 @@
   color: var(--footer-txt-link);
   font-family: var(--footer-font-nunito);
   font-size: var(--footer-font-size-link);
+  font-weight: var(--footer-font-weight-semi-bold);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
 }
@@ -164,27 +181,24 @@
 }
 
 .footer__rede-social {
-  transition: transform 0.2s ease;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--footer-social-bg);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .footer__rede-social:hover {
   transform: scale(1.12);
-}
-
-.footer__rede-social-icon {
-  width: 48px;
-  height: auto;
+  background: #1455F1;
 }
 
 /* ==========================================================================
    SEÇÃO 5: BLOCO DE BAIXO (DIREITOS AUTORAIS)
    ========================================================================== */
-
-.footer__line-dashed {
-  width: 100%;
-  border-top: 2px dashed var(--footer-line-dashed);
-  margin: .5rem 0 1.2rem;
-}
 
 .footer__link {
   cursor: pointer;
@@ -194,7 +208,7 @@
 }
 
 .footer__container-bottom {
-  padding-bottom: 1.6rem;
+  padding: 0.4rem 0 1.8rem;
 }
 
 .footer__txt-copyright {
@@ -227,10 +241,26 @@
   }
   .footer__contato {
     margin-left: 0;
+    text-align: center;
+  }
+  .footer__redes-sociais {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer__logo {
+    flex-basis: 100%;
+  }
+  .footer__institucional,
+  .footer__suporte {
+    min-width: 135px;
+    flex: 1 1 135px;
+  }
+  .footer__contato {
     text-align: left;
   }
   .footer__redes-sociais {
     justify-content: flex-start;
   }
-
 }

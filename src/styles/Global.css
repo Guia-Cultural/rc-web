@@ -288,8 +288,8 @@
 }
 
 .button--blue {
-  border-color: var(--blue);
-  background: var(--blue);
+  border-color: var(--blue3);
+  background: var(--blue3);
   color: #fff;
 }
 
@@ -326,11 +326,7 @@
 }
 
 .section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  flex-wrap: wrap;
+  position: relative;
 }
 
 .section-title {
@@ -356,12 +352,11 @@
 }
 
 .text-highlight {
-  padding: 0 .12em;
-  background: linear-gradient(transparent 60%, var(--yellow) 60%);
-  font-family: var(--brush);
-  font-weight: 400;
+  font: inherit;
   font-style: normal;
-  letter-spacing: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
 }
 
 .handwritten-note {
@@ -413,7 +408,7 @@
   position: relative;
   z-index: 3;
   overflow: hidden;
-  margin: 0 -3%;
+  margin: -1.2rem -3%;
   padding: .7rem 0;
   border-block: 3px solid var(--navy);
   background: var(--yellow);
@@ -512,12 +507,13 @@ select.form-field {
   color: #fff;
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%);
-  transition: opacity .2s;
+  translate: -50% 30px;
+  transition: opacity .25s var(--ease), translate .25s var(--ease);
 }
 
 .rc-toast.rc-toast--visible {
   opacity: 1;
+  translate: -50% 0;
 }
 
 
@@ -578,4 +574,22 @@ select.form-field {
     font: inherit;
   }
 
+}
+
+/* Selo do autor nas avaliações ("Nativo de ..." ou "Comunidade") */
+.rc-author-badge {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: var(--rc-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--rc-muted);
+  background: #eef2f7;
+}
+
+.rc-author-badge--native {
+  color: var(--rc-success);
+  background: #dcfce7;
 }

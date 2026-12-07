@@ -48,9 +48,10 @@
 
 .rc-modal__title {
   margin: 0 36px 6px 0;
-  font-family: var(--inter, "Inter", sans-serif);
-  font-size: 1.45rem;
-  font-weight: 800;
+  font-family: var(--brush, "Caveat Brush", cursive);
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1.1;
   color: #0e1a3d;
 }
 
@@ -100,6 +101,54 @@
 .rc-modal__field textarea:focus {
   outline: none;
   border-color: #0e1a3d;
+}
+
+.rc-modal__password {
+  display: flex;
+  gap: 8px;
+}
+
+.rc-modal__password input {
+  flex: 1;
+  min-width: 0;
+}
+
+.rc-modal__password-toggle {
+  flex: none;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rc-password-rules {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.rc-password-rules__item--ok {
+  color: var(--rc-success, #047857);
+}
+
+/* Texto só para leitores de tela */
+.rc-modal__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .rc-modal__checkbox {
@@ -329,6 +378,50 @@
 
 .rc-status-pill--REJEITADO {
   background: #fee2e2;
+  color: #b91c1c;
+}
+
+.rc-modal__accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rc-modal__details {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.rc-modal__details summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #0e1a3d;
+  font-size: 0.96rem;
+}
+
+.rc-modal__details p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.rc-modal__inline-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #1455f1;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rc-modal__field-error {
+  font-size: 0.8rem;
+  font-weight: 700;
   color: #b91c1c;
 }
 

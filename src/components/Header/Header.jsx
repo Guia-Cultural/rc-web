@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import logo from "../../assets/icons/logoHeader.svg";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
 import ButtonAccount from "./ButtonAccount/ButtonAccount";
@@ -11,6 +10,7 @@ import "./Header.css";
 const BASE_LINKS = [
   { label: "Início", to: "/", match: (p) => p === "/" },
   { label: "Explorar", to: "/explorar", match: (p) => p === "/explorar" },
+  { label: "Sobre nós", to: "/#sobre", match: () => false },
   { label: "Roteiros", to: "/roteiros", match: (p) => p.startsWith("/roteiros") },
   { label: "Locais", to: "/local", match: (p) => p.startsWith("/local") },
   { label: "Comunidade", to: "/comunidade", match: (p) => p.startsWith("/comunidade") || p.startsWith("/blog") },
@@ -38,8 +38,15 @@ export default function Header() {
   return (
     <header className={`header ${legacyRoute ? "header--legacy" : ""} ${scrolled ? "header--scrolled" : ""}`}>
       <div className="header__container">
-        <Link to="/" className="header__logo" onClick={() => setMenuOpen(false)}>
-          <img src={logo} alt="Logo Rota Cultural" className="header__logo-img" />
+        {/* Marca textual V2: "Rota" em Caveat Brush amarelo + "Cultural" em Nunito 900 */}
+        <Link
+          to="/"
+          className="header__logo"
+          aria-label="Rota Cultural, início"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="header__logo-rota">Rota</span>
+          <span className="header__logo-cultural">Cultural</span>
         </Link>
 
         <nav className={`header__nav ${menuOpen ? "header__nav--open" : ""}`}>
@@ -48,6 +55,7 @@ export default function Header() {
               key={item.to}
               to={item.to}
               className={`header__link ${item.match(location.pathname) ? "header__link--active" : ""}`}
+              aria-current={item.match(location.pathname) ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
@@ -58,7 +66,11 @@ export default function Header() {
         <div className="header__actions">
           {user ? (
             <>
-              <ButtonAccount nome={user.nome || user.name || "Conta"} onClick={() => openModal("conta")} />
+              <ButtonAccount
+                nome={user.nome || user.name || "Conta"}
+                role={user.role}
+                onClick={() => openModal("conta")}
+              />
               <button
                 type="button"
                 className="header__logout"
@@ -84,7 +96,9 @@ export default function Header() {
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          ☰
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
       </div>
     </header>

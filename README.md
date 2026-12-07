@@ -81,24 +81,26 @@ VITE_API_URL=http://localhost:8081
 | Rota | Página | Descrição |
 |---|---|---|
 | `/` | **Home** (`Home.jsx`) | Preserva Hero, Destinos, Sobre Nós, Roteiros, Momentos, Blog e Recomendações. A grade de locais populares e filtros por categoria/busca consomem `GET /places`, `GET /categories` e `GET /favorites/me`; a recomendação rápida usa `POST /recommendations/preview`. |
-| `/explorar` | **Explorar** (`Explorar.jsx`) | Catálogo completo conectado à API com busca textual, filtro por categoria, cidade/estado, faixa de preço, favoritos persistidos e estados explícitos de carregamento, vazio e erro. |
+| `/explorar` | **Explorar** (`Explorar.jsx`) | Catálogo completo conectado à API com busca textual, filtro por categoria, cidade/estado, faixa de preço, favoritos persistidos e estados explícitos de carregamento, vazio e erro. Como `GET /places/paged` ainda não possui parâmetro `sort`, a ordenação atua apenas sobre a página atual (sinalizada na UI como `"Página: ..."`). |
 | `/local` e `/local/:id` | **Detalhes do Local** (`Location.jsx`) | Página migrada preservada e integrada ao backend: capa, galeria de fotos reais, endereço/horários, favoritar, avaliação única por usuário/local com criação e edição, envio/edição de locais e upload multipart de imagens para `NATIVO`/`ADMIN`, e moderação de status para `ADMIN`. |
 | `/roteiros` | **Planejador de Roteiros** (`Roteiros.jsx`) | Criação de viagem (`POST /trip`, validando limite de 30 dias), seleção de categorias/atrações reais, geração e persistência de roteiro diário (`POST /itineraries/generate/{tripId}`), consulta de roteiros salvos (`GET /trip/me` / `?tripId=`) e prévia determinística sem login (`POST /recommendations/preview`). |
 | `/admin` | **Painel Administrativo** (`AdminPage.jsx`) | Exclusivo para `ADMIN`: aprovação/rejeição de locais (`EM_AVALIACAO`, `APROVADO`, `REJEITADO` com motivo) com pré-visualização das imagens enviadas, CRUD de categorias e aprovação de solicitações para `NATIVO` / alteração de roles. |
 | `/comunidade` | **Comunidade & Blog** (`Community.jsx`) | Layout e identidade preservados com header/footer unificados e indicação explícita de que os posts/artigos são conteúdo demonstrativo fora do escopo transacional do MVP. |
 
-- **Modal de Autenticação e Conta (`AuthAccountModal.jsx`)**: login (com preenchimento rápido das contas demo), cadastro com fluxo explícito de solicitação `NATIVO` (não concede privilégio imediato) e painel de conta com abas **Meus Dados**, **Favoritos**, **Minhas Viagens** e **Meus Locais** (incluindo envio de novo local com campos opcionais e upload multipart com retentativa segura em caso de falha parcial).
+- **Modal de Autenticação e Conta (`AuthAccountModal.jsx`)**: login (com preenchimento rápido do e-mail das contas demo em `dev`), cadastro com fluxo explícito de solicitação `NATIVO` (não concede privilégio imediato) e painel de conta com abas **Meus Dados**, **Favoritos**, **Minhas Viagens** e **Meus Locais** (incluindo envio de novo local com campos opcionais e upload multipart com retentativa segura em caso de falha parcial).
 - **Roteamento SPA na Vercel (`vercel.json`)**: configurado rewrite global para `/index.html`, permitindo recarregar diretamente rotas como `/explorar`, `/local/:id`, `/roteiros` e `/admin`.
 
 ---
 
 ## Contas Demonstrativas
 
-Quando o backend `rc-service` sobe com o `DataInitializer` ativo, estão disponíveis as contas (senha **`Senha@123`**):
+Somente no ambiente local (`dev`), o `DataInitializer` do `rc-service` cria as contas abaixo **se** a variável `APP_SEED_DEMO_PASSWORD` estiver definida no `.env` local do backend (arquivo não versionado). A senha não fica no código, no README nem no bundle do frontend; os botões de conta demo do modal (exibidos só em `npm run dev`) preenchem apenas o e-mail.
 
 - **Administrador (`ADMIN`):** `admin@rotacultural.com`
 - **Nativo (`NATIVO`):** `nativo@rotacultural.com`
 - **Usuário (`USUARIO`):** `usuario@rotacultural.com`
+
+Em produção (`prod`) essas contas não são criadas.
 
 ---
 
@@ -106,4 +108,4 @@ Quando o backend `rc-service` sobe com o `DataInitializer` ativo, estão dispon�
 
 - **Concluído no MVP:** Autenticação JWT real, modais de login/cadastro/conta, exploração de locais via API com filtros, detalhes/galeria/upload de imagens (com retentativa sem duplicar local), pré-visualização de fotos pendentes no `/admin`, favoritos persistidos, 1 avaliação editável por usuário/local, criação de viagens (até 30 dias), recomendações determinísticas, geração/salvamento/reabertura de roteiros e `vercel.json` para SPA.
 - **Conteúdo demonstrativo preservado (fora do CRUD transacional):** Artigos editoriais e discussões da página `/comunidade` (`Community`) e fotos estáticas complementares da Home (`Momentos` / `Blog`), claramente sinalizados como demonstrativos.
-- **Deploy Vercel:** Preparado via `../deploy/vercel-deploy.ps1` aguardando URL final da API no Azure e autorização de publicação.
+- **Deploy Vercel:** Configurado com `vercel.json` para rewrite SPA em produção e Preview.

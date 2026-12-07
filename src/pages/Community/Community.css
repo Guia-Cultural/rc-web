@@ -170,7 +170,7 @@ from{opacity:0;translate:26px 0}
 .community-page .community-form__input:focus{outline:0;border-color:var(--community-yellow);box-shadow:0 0 0 4px rgba(255,193,7,.35)}
 .community-page textarea.community-form__input{resize:vertical;min-height:130px}
 .community-page .community-form__error{color:var(--community-red);font-size:.82rem;font-weight:800;min-height:1.1em;margin-top:3px}
-.community-page select.community-form__input{width:auto;border-radius:999px;font-weight:800;appearance:none;padding-right:2.6rem;background:#FFF8DA url("data:image/svg+xml,%3Csvg xmlns='http://www.community-w3.community-org/2000/svg' width='16' height='16' fill='none' stroke='%230E1A3D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.community-page select.community-form__input{width:auto;border-radius:999px;font-weight:800;appearance:none;padding-right:2.6rem;background:#FFF8DA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230E1A3D' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
 .community-page .community-dialog__body .community-form__field{margin-bottom:.8rem}
 .community-page label.community-composer__dropzone{display:flex;margin:0}
 @keyframes community-flutua {

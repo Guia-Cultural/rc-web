@@ -1,6 +1,5 @@
 import LegacyIcon from "../../../components/common/LegacyIcon";
 import { budgetProfiles } from "../data/roteiroData";
-import StepHeader from "./StepHeader";
 
 const costFields = [
   ["lodging", "Hospedagem", "r-bed"],
@@ -10,25 +9,34 @@ const costFields = [
 ];
 const brl = (value) => `R$ ${Math.round(value).toLocaleString("pt-BR")}`;
 
-export function BudgetStep({ form, update, totals, groupCount }) {
+export function BudgetStep({ form, setCost, selectBudgetProfile, budget, totals, groupCount, hidden = false }) {
+  const manual = form.costsManual || [];
+
   return (
-    <section className="lsec solid" id="preco">
-      <div className="wrap">
-        <StepHeader
-          icon="dollar"
-          badge="Orçamento"
-          lead="Escolha o estilo de gasto e distribua o valor por pessoa. A gente calcula o orçamento total da viagem."
-        >
-          Quanto você quer <em className="hl">gastar?</em>
-        </StepHeader>
-        <div className="picks rv">
+    <div className={`wz ${!hidden ? "in" : ""}`} id="w-grana" hidden={hidden}>
+      <div id="preco">
+        <div className="wz-h">
+          <span className="badge">
+            <LegacyIcon name="dollar" />
+            Orçamento
+          </span>
+          <h2 className="title">
+            Quanto você quer <em className="hl">gastar?</em>
+          </h2>
+          <p className="lead">
+            Hospedagem, refeições e ingressos são calculados pelas suas escolhas; o transporte é o valor que você
+            informar. Ajuste qualquer categoria à mão; escolher um estilo recalcula os valores calculados.
+          </p>
+        </div>
+
+        <div className="picks" data-one>
           {budgetProfiles.map(([name, description, icon]) => (
             <button
               className="pk"
               type="button"
               key={name}
               aria-pressed={form.budgetProfile === name}
-              onClick={() => update({ budgetProfile: name })}
+              onClick={() => selectBudgetProfile(name)}
             >
               <span className="pi">
                 <LegacyIcon name={icon} />
@@ -38,7 +46,8 @@ export function BudgetStep({ form, update, totals, groupCount }) {
             </button>
           ))}
         </div>
-        <div className="costs rv">
+
+        <div className="costs">
           {costFields.map(([key, label, icon]) => (
             <div className="cost" key={key}>
               <span className="pi">
@@ -52,16 +61,17 @@ export function BudgetStep({ form, update, totals, groupCount }) {
                   min="0"
                   inputMode="numeric"
                   value={form.costs[key] || ""}
-                  onChange={(event) =>
-                    update({ costs: { ...form.costs, [key]: Number(event.target.value) } })
-                  }
-                  aria-label={`${label} por pessoa`}
+                  placeholder="0"
+                  onChange={(event) => setCost(key, event.target.value)}
+                  aria-label={`${label} por pessoa (${manual.includes(key) ? "editado" : "calculado"})`}
+                  title={manual.includes(key) ? "Valor editado à mão" : "Valor calculado pelas suas escolhas"}
                 />
               </label>
             </div>
           ))}
         </div>
-        <div className="total rv">
+
+        <div className="total">
           <div>
             <small>Total por pessoa</small>
             <b>{brl(totals.perPerson)}</b>
@@ -75,55 +85,63 @@ export function BudgetStep({ form, update, totals, groupCount }) {
             <b>{brl(totals.group)}</b>
           </div>
         </div>
+        {budget && budget.level !== "none" && (
+          <p className="lead" role="status" data-budget-status={budget.level}>
+            {budget.level === "over" ? "Atenção: " : ""}
+            {budget.message}
+          </p>
+        )}
       </div>
-    </section>
+    </div>
   );
 }
 
 export function GenerateStep({
   form,
+  totals,
   error,
   submitting,
   isAuthenticated,
   onGenerate,
   onReset,
+  editingTripId = null,
+  hidden = false,
 }) {
-  const selected = [
-    form.destination,
-    form.startDate && form.endDate ? `${form.startDate} a ${form.endDate}` : "",
-    `${form.days} dias`,
-    form.group,
-    form.pace,
-    `${form.categoryIds.length} preferências`,
-    `${form.attractions.length} atrações escolhidas`,
-  ].filter(Boolean);
+  const summaryRows = [
+    ["Destino", form.destination || "A definir"],
+    ["Período", form.startDate && form.endDate ? `${form.startDate} a ${form.endDate}` : "Flexível"],
+    ["Viajantes", `${form.group} · ${form.days} ${form.days === 1 ? "dia" : "dias"}`],
+    ["Ritmo", form.pace || "Equilibrado"],
+    ["Preferências", `${form.categoryIds.length} categorias · ${form.attractions.length} atrações`],
+    ["Orçamento", totals?.perPerson > 0 ? `${brl(totals.perPerson)} por pessoa` : "Sem teto definido"],
+  ];
 
   return (
-    <section className="lsec w" id="gerar">
-      <div className="wrap">
-        <StepHeader
-          icon="sparkles"
-          badge="Plano de viagem"
-          lead={
-            isAuthenticated
-              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu itinerário no banco de dados."
-              : "Gere uma prévia com recomendações reais ou entre na sua conta para salvar viagem e itinerário no banco."
-          }
-        >
-          Pronto para <em className="hl">gerar?</em>
-        </StepHeader>
-        <div className="lcard rv pubc">
+    <div className={`wz ${!hidden ? "in" : ""}`} id="w-fim" hidden={hidden}>
+      <div id="gerar">
+        <div className="wz-h">
+          <span className="badge">
+            <LegacyIcon name="sparkles" />
+            Revisão e Plano
+          </span>
+          <h2 className="title">
+            Pronto para <em className="hl">gerar?</em>
+          </h2>
+          <p className="lead">
+            {isAuthenticated
+              ? "Vamos salvar sua viagem, suas preferências e distribuir as atrações reais no seu roteiro."
+              : "Gere uma prévia com recomendações reais ou entre na sua conta para salvar viagem e itinerário no banco."}
+          </p>
+        </div>
+
+        <div className="lcard pubc">
           <div className="smy">
-            {selected.length ? (
-              selected.map((item) => (
-                <span key={item}>
-                  <LegacyIcon name="check" />
-                  {item}
-                </span>
-              ))
-            ) : (
-              <p>Suas escolhas vão aparecer aqui.</p>
-            )}
+            {summaryRows.map(([label, value]) => (
+              <div key={label}>
+                <small>{label}</small>
+                <b>{value}</b>
+              </div>
+            ))}
           </div>
           <p className="perr" role="alert">
             {error}
@@ -133,9 +151,11 @@ export function GenerateStep({
               <LegacyIcon name="sparkles" />
               {submitting
                 ? "Gerando roteiro..."
-                : isAuthenticated
-                  ? "Gerar e salvar roteiro"
-                  : "Gerar prévia do roteiro"}
+                : !isAuthenticated
+                  ? "Gerar prévia do roteiro"
+                  : editingTripId
+                    ? `Atualizar roteiro #${editingTripId}`
+                    : "Gerar e salvar roteiro"}
             </button>
             <button className="btn ghost" type="button" onClick={onReset} disabled={submitting}>
               Recomeçar
@@ -143,6 +163,6 @@ export function GenerateStep({
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

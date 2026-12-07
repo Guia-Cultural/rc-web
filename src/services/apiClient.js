@@ -1,4 +1,4 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8081").replace(/\/$/, "");
+export const API_BASE_URL = (import.meta.env?.VITE_API_URL || "http://localhost:8081").replace(/\/$/, "");
 
 export const TOKEN_STORAGE_KEY = "rc_token";
 
@@ -44,6 +44,14 @@ export function resolveAssetUrl(url) {
     return `${API_BASE_URL}${url}`;
   }
   return url;
+}
+
+// Cards pequenos usam a miniatura de 500 px do Wikimedia Commons em vez da de 1280 px (capa e galeria).
+export function cardImageUrl(url) {
+  const resolved = resolveAssetUrl(url);
+  return /^https:\/\/thumb\.wikimedia\.org\/.+\/(1280|960)px-/.test(resolved)
+    ? resolved.replace(/\/(1280|960)px-/, "/500px-")
+    : resolved;
 }
 
 const DEFAULT_STATUS_MESSAGES = {

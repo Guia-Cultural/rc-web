@@ -41,6 +41,23 @@ export const placesService = {
       method: "DELETE",
     });
   },
+  // Dono desiste da alteração enviada para um local aprovado
+  cancelPendingEdit(id) {
+    return apiRequest(`/places/${id}/pending-edit`, {
+      method: "DELETE",
+    });
+  },
+  // ADMIN: locais aprovados com alteração aguardando revisão
+  getPendingEdits() {
+    return apiRequest("/places/admin/pending-edits");
+  },
+  // ADMIN: aprova ou recusa (com motivo) a alteração proposta
+  reviewPendingEdit(id, approve, rejectionReason = null) {
+    return apiRequest(`/places/${id}/pending-edit`, {
+      method: "PATCH",
+      body: approve ? { approve: true } : { approve: false, rejectionReason },
+    });
+  },
   listImages(placeId) {
     return apiRequest(`/places/${placeId}/images`);
   },
@@ -51,6 +68,12 @@ export const placesService = {
       method: "POST",
       params: { cover },
       body: formData,
+    });
+  },
+  // Define qual foto já enviada é a capa canônica do local
+  setCoverImage(placeId, imageId) {
+    return apiRequest(`/places/${placeId}/images/${imageId}/cover`, {
+      method: "PATCH",
     });
   },
   deleteImage(placeId, imageId) {

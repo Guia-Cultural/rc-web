@@ -10,9 +10,15 @@ import "./ButtonAccount.css";
 //    - nome: nome que aparece no botão
 //    - onClick: o que acontece ao clicar (o Header manda abrir o modal da conta)
 // ==========================================================================
-export default function ButtonAccount({ nome, onClick }) {
-  // Pega só a primeira letra do nome para a bolinha (ex.: "Morador Demo" vira "M")
-  const inicial = nome.charAt(0).toUpperCase();
+const ROLE_LABEL = {
+  ADMIN: "Administrador",
+  NATIVO: "Nativo",
+  USUARIO: "Viajante",
+};
+
+export default function ButtonAccount({ nome, role, onClick }) {
+  const inicial = (nome || "C").charAt(0).toUpperCase();
+  const roleText = ROLE_LABEL[role] || "Conta";
 
   return (
     <button
@@ -21,7 +27,10 @@ export default function ButtonAccount({ nome, onClick }) {
       aria-label={`Abrir conta de ${nome}`}
     >
       <span className="button-account__avatar">{inicial}</span>
-      <p className="button-account__text">{nome}</p>
+      <span className="button-account__meta">
+        <span className="button-account__text">{nome}</span>
+        <small className="button-account__role">{roleText}</small>
+      </span>
     </button>
   );
 }

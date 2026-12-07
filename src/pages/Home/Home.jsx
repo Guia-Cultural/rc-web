@@ -21,6 +21,9 @@ import { placesService } from "../../services/placesService";
 import { recommendationsService } from "../../services/recommendationsService";
 import { initializeHomeInteractions } from "../../features/Visit/scripts/homeInteractions";
 
+// Quantos locais de cada categoria a Home carrega (amostra; a busca completa fica no Explorar)
+const HOME_PLACES_PER_CATEGORY = 24;
+
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
   const { openModal } = useModal();
@@ -42,13 +45,31 @@ export default function Home() {
       setPlacesLoading(true);
       setPlacesError("");
       try {
-        const [placesResp, catsResp] = await Promise.all([
-          placesService.getPublicPlaces(),
-          categoriesService.getAll(),
-        ]);
+        const catsResp = await categoriesService.getAll();
+        const cats = Array.isArray(catsResp) ? catsResp : [];
+        // Em vez da lista inteira (GET /places), busca a primeira página de cada categoria:
+        // a Home mostra uma amostra de todas as categorias e o Explorar faz a busca completa.
+        const requests = (cats.length ? cats.map((cat) => ({ catId: cat.id })) : [{}]).map((params) =>
+          placesService.getPagedPlaces({ ...params, page: 0, size: HOME_PLACES_PER_CATEGORY })
+        );
+        const results = await Promise.allSettled(requests);
         if (!active) return;
-        setApiPlaces(Array.isArray(placesResp) ? placesResp : []);
-        setApiCategories(Array.isArray(catsResp) ? catsResp : []);
+        if (results.every((result) => result.status === "rejected")) {
+          throw results[0].reason;
+        }
+        const seen = new Set();
+        const places = [];
+        results.forEach((result) => {
+          const content = result.status === "fulfilled" && Array.isArray(result.value?.content) ? result.value.content : [];
+          content.forEach((place) => {
+            if (!seen.has(place.id)) {
+              seen.add(place.id);
+              places.push(place);
+            }
+          });
+        });
+        setApiPlaces(places);
+        setApiCategories(cats);
       } catch (err) {
         if (!active) return;
         setPlacesError(err.message || "Não foi possível carregar os locais do servidor.");
@@ -134,7 +155,7 @@ export default function Home() {
   ]);
 
   return (
-    <>
+    <div className="home-page" style={{ overflowX: "clip" }}>
       <IconSprite />
       <main>
         <Hero />
@@ -144,8 +165,11 @@ export default function Home() {
         <Momentos />
         <Blog />
         <Recomendacao />
+        <div className="marquee marquee--blue marquee--reverse" aria-hidden="true">
+          <div className="marquee__track" id="endRib"></div>
+        </div>
       </main>
       <Overlays />
-    </>
+    </div>
   );
 }

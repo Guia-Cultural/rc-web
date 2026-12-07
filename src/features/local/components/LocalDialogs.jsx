@@ -1,11 +1,42 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ImageFilePreviews from "../../../components/common/ImageFilePreviews";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { fetchAddressByCep } from "../../../utils/viacep";
+import {
+  MAX_PLACE_PHOTOS,
+  PHOTO_ACCEPT,
+  mergePhotoSelection,
+  orderWithCover,
+  validatePlacePhotos,
+} from "../../../utils/placePhotos";
+import { REPORT_REASONS } from "../../../services/reportsService";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg || dlg.open) return;
+    if (typeof dlg.showModal === "function") {
+      dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") {
+        dlg.close();
+      }
+    };
+  }, []);
+
   return (
     <dialog
+      ref={dialogRef}
       className={`ldlg ${wide ? "bigdlg" : ""}`}
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <div className="dialog-inner">
@@ -41,13 +72,59 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
     contact: "",
   });
   const [files, setFiles] = useState([]);
+  const [coverIndex, setCoverIndex] = useState(0);
+  const [cep, setCep] = useState("");
+  const [cepBusy, setCepBusy] = useState(false);
   const [createdPlaceId, setCreatedPlaceId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const handleLookupCep = async () => {
+    setError("");
+    setCepBusy(true);
+    try {
+      const addr = await fetchAddressByCep(cep);
+      setCep(addr.cep);
+      setForm((p) => ({
+        ...p,
+        address: addr.address || p.address,
+        city: addr.city || p.city,
+        state: addr.state || p.state,
+      }));
+    } catch (err) {
+      setError(err.message || "Não foi possível consultar o CEP.");
+    } finally {
+      setCepBusy(false);
+    }
+  };
+
+  const handleUseGeolocation = () => {
+    if (!navigator.geolocation) {
+      setError("Geolocalização não suportada neste navegador.");
+      return;
+    }
+    setError("");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setForm((p) => ({
+          ...p,
+          latitude: pos.coords.latitude.toFixed(6),
+          longitude: pos.coords.longitude.toFixed(6),
+        }));
+      },
+      () => setError("Não foi possível obter sua localização atual.")
+    );
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    // Regra: todo local precisa de 1 a 5 fotos (validada também no backend)
+    const photoError = validatePlacePhotos(files, 0);
+    if (photoError) {
+      setError(photoError);
+      return;
+    }
     setBusy(true);
     try {
       await onCreate(
@@ -58,7 +135,7 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
           latitude: form.latitude !== "" ? Number(form.latitude) : null,
           longitude: form.longitude !== "" ? Number(form.longitude) : null,
         },
-        files,
+        orderWithCover(files, coverIndex),
         createdPlaceId
       );
     } catch (err) {
@@ -74,9 +151,9 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   return (
     <DialogShell title="Cadastrar local cultural" icon="plus" onClose={onClose} wide>
       <p className="hint">
-        Locais cadastrados por perfis Nativo iniciam com status EM_AVALIACAO até aprovação por um administrador.
+        Locais cadastrados por perfis Nativo ficam em avaliação até a aprovação de um administrador.
       </p>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {error && <p style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <h4>1. Informações</h4>
@@ -148,6 +225,25 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
 
           <h4>2. Endereço e localização</h4>
           <label className="full">
+            CEP (preenchimento automático opcional)
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                maxLength={9}
+                placeholder="01310-100"
+                value={cep}
+                onChange={(e) => setCep(e.target.value)}
+                style={{ flex: "1 1 180px" }}
+              />
+              <button className="btn ghost xs" type="button" onClick={handleLookupCep} disabled={cepBusy}>
+                {cepBusy ? "Buscando..." : "Buscar CEP"}
+              </button>
+              <button className="btn ghost xs" type="button" onClick={handleUseGeolocation}>
+                Usar minha localização
+              </button>
+            </div>
+          </label>
+          <label className="full">
             Endereço
             <input
               required
@@ -178,6 +274,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Latitude (opcional)
             <input
               type="number"
+              min="-90"
+              max="90"
               step="any"
               placeholder="-23.55052"
               value={form.latitude}
@@ -188,6 +286,8 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             Longitude (opcional)
             <input
               type="number"
+              min="-180"
+              max="180"
               step="any"
               placeholder="-46.63331"
               value={form.longitude}
@@ -195,16 +295,34 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
             />
           </label>
 
-          <h4>3. Imagens (JPG, PNG ou WEBP)</h4>
+          <h4>3. Fotos (obrigatório: 1 a {MAX_PLACE_PHOTOS} — JPG, PNG ou WEBP até 5 MB)</h4>
           <label className="full">
-            Fotos do local
+            Fotos do local ({files.length}/{MAX_PLACE_PHOTOS})
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_ACCEPT}
               multiple
-              onChange={(e) => setFiles(Array.from(e.target.files || []))}
+              disabled={busy || files.length >= MAX_PLACE_PHOTOS}
+              onChange={(e) => {
+                // Copia a seleção antes de limpar o input (o FileList é esvaziado ao zerar o value)
+                const picked = Array.from(e.target.files || []);
+                setFiles((current) => mergePhotoSelection(current, picked));
+                e.target.value = "";
+              }}
             />
           </label>
+          <div className="full">
+            <ImageFilePreviews
+              files={files}
+              coverIndex={coverIndex}
+              onSetCover={setCoverIndex}
+              onRemove={(index) => {
+                setFiles((current) => current.filter((_, i) => i !== index));
+                setCoverIndex((current) => (index < current ? current - 1 : index === current ? 0 : current));
+              }}
+              disabled={busy}
+            />
+          </div>
 
           <h4>4. Canais oficiais (opcional)</h4>
           <label>
@@ -248,23 +366,26 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
   );
 }
 
-function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage }) {
+function ManageDialog({ place, isAdmin, categories = [], onClose, onUpdate, onDeleteImage, onSetCover, onDeletePlace }) {
+  const existingImages = place.uploadedImages || [];
+  // Se já existe uma alteração aguardando aprovação, o formulário começa com ela (o dono continua de onde parou)
+  const source = place.pendingEdit && !isAdmin ? { ...place, ...place.pendingEdit } : place;
   const [form, setForm] = useState({
-    name: place.name || "",
-    description: place.description || "",
-    catId: place.catId ? String(place.catId) : categories[0]?.id ? String(categories[0].id) : "",
-    address: place.address || "",
-    city: place.city || "",
-    state: place.state || "",
-    country: place.country || "Brasil",
-    latitude: place.latitude ?? "",
-    longitude: place.longitude ?? "",
-    businessHours: place.businessHours || "",
-    price: place.price || "GRATUITO",
-    estimatedCost: place.estimatedCost ?? "",
-    officialWebsite: place.officialWebsite || "",
-    ticketLink: place.ticketLink || "",
-    contact: place.contact || "",
+    name: source.name || "",
+    description: source.description || "",
+    catId: source.catId ? String(source.catId) : categories[0]?.id ? String(categories[0].id) : "",
+    address: source.address || "",
+    city: source.city || "",
+    state: source.state || "",
+    country: source.country || "Brasil",
+    latitude: source.latitude ?? "",
+    longitude: source.longitude ?? "",
+    businessHours: source.businessHours || "",
+    price: source.price || "GRATUITO",
+    estimatedCost: source.estimatedCost ?? "",
+    officialWebsite: source.officialWebsite || "",
+    ticketLink: source.ticketLink || "",
+    contact: source.contact || "",
   });
   const [newFiles, setNewFiles] = useState([]);
   const [error, setError] = useState("");
@@ -273,6 +394,12 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    // Considera as fotos já enviadas: o total precisa ficar entre 1 e 5
+    const photoError = validatePlacePhotos(newFiles, existingImages.length);
+    if (photoError) {
+      setError(photoError);
+      return;
+    }
     setBusy(true);
     try {
       await onUpdate(
@@ -294,7 +421,23 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
 
   return (
     <DialogShell title="Editar local e galeria" icon="settings" onClose={onClose} wide>
-      {error && <p style={{ color: "#b91c1c", fontWeight: 700 }}>{error}</p>}
+      {place.status === "APROVADO" && !isAdmin && (
+        <p className="hint" style={{ color: "var(--rc-info)", fontWeight: 700 }}>
+          {place.hasPendingEdit
+            ? "Este local tem uma alteração aguardando aprovação. Ao salvar, ela é substituída por esta nova versão."
+            : "Este local já está publicado: as alterações e as fotos novas passam por análise antes de aparecer na página pública."}
+        </p>
+      )}
+      {place.pendingEditRejectionReason && (
+        <p className="hint" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>
+          Alteração recusada: {place.pendingEditRejectionReason}
+        </p>
+      )}
+      {error && (
+        <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>
+          {error}
+        </p>
+      )}
       <form className="lform" onSubmit={handleSubmit}>
         <div className="pgrid">
           <label className="full">
@@ -351,30 +494,61 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
             />
           </label>
           <label className="full">
-            Adicionar novas imagens (JPG, PNG, WEBP)
+            Adicionar novas fotos ({existingImages.length + newFiles.length}/{MAX_PLACE_PHOTOS} — JPG, PNG ou WEBP até 5 MB)
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_ACCEPT}
               multiple
-              onChange={(e) => setNewFiles(Array.from(e.target.files || []))}
+              disabled={busy || existingImages.length + newFiles.length >= MAX_PLACE_PHOTOS}
+              onChange={(e) => {
+                const picked = Array.from(e.target.files || []);
+                setNewFiles((current) => mergePhotoSelection(current, picked));
+                e.target.value = "";
+              }}
             />
           </label>
         </div>
+        <ImageFilePreviews
+          files={newFiles}
+          onRemove={(index) => setNewFiles((current) => current.filter((_, i) => i !== index))}
+          disabled={busy}
+        />
 
-        {place.uploadedImages?.length > 0 && (
+        {existingImages.length > 0 && (
           <div style={{ marginTop: 12 }}>
-            <h4>Imagens enviadas</h4>
+            <h4>Fotos enviadas</h4>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
-              {place.uploadedImages.map((img) => (
+              {existingImages.map((img) => (
                 <div key={img.id} style={{ display: "flex", flexDirection: "column", gap: 4, width: 110 }}>
                   <img
                     src={img.url}
                     alt={img.name}
-                    style={{ width: 110, height: 75, objectFit: "cover", borderRadius: 8 }}
+                    style={{
+                      width: 110,
+                      height: 75,
+                      objectFit: "cover",
+                      borderRadius: 8,
+                      outline: img.cover ? "3px solid #f5b800" : "none",
+                    }}
                   />
+                  {img.pending && (
+                    <small style={{ fontWeight: 700, textAlign: "center", color: "var(--rc-warning)" }}>
+                      Aguardando aprovação
+                    </small>
+                  )}
+                  {img.cover ? (
+                    <small style={{ fontWeight: 700, textAlign: "center" }}>★ Capa</small>
+                  ) : img.pending ? null : (
+                    <button type="button" className="btn ghost xs" disabled={busy} onClick={() => onSetCover(img.id)}>
+                      Definir capa
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn ghost xs"
+                    // A última foto não pode ser removida: envie outra antes
+                    disabled={busy || existingImages.length <= 1}
+                    title={existingImages.length <= 1 ? "O local precisa manter pelo menos 1 foto." : undefined}
                     onClick={() => onDeleteImage(img.id)}
                   >
                     Remover
@@ -382,6 +556,9 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
                 </div>
               ))}
             </div>
+            {existingImages.length <= 1 && (
+              <p style={{ fontSize: 13, marginTop: 6 }}>O local precisa manter pelo menos 1 foto. Envie outra antes de remover esta.</p>
+            )}
           </div>
         )}
 
@@ -389,6 +566,21 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
           <button className="btn ghost" type="button" onClick={onClose}>
             Cancelar
           </button>
+          {onDeletePlace && (
+            <button
+              className="btn line"
+              type="button"
+              disabled={busy}
+              style={{ color: "var(--rc-danger)", borderColor: "var(--rc-danger)" }}
+              onClick={() => {
+                if (window.confirm(`Excluir "${place.name}"? Favoritos, avaliações e paradas de roteiro deste local também serão removidos.`)) {
+                  onDeletePlace();
+                }
+              }}
+            >
+              Excluir local
+            </button>
+          )}
           <button className="btn" type="submit" disabled={busy}>
             {busy ? "Salvando..." : "Salvar alterações"}
           </button>
@@ -399,7 +591,20 @@ function ManageDialog({ place, categories = [], onClose, onUpdate, onDeleteImage
 }
 
 export function Lightbox({ place, index, onIndex, onClose }) {
+  const dialogRef = useRef(null);
   const photos = place.gallery || [];
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (!dlg.open) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    dlg.focus();
+    return () => {
+      if (dlg.open && typeof dlg.close === "function") dlg.close();
+    };
+  }, [photos.length]);
   if (!photos.length) return null;
   const safeIndex = ((index % photos.length) + photos.length) % photos.length;
   const previous = () => onIndex((safeIndex - 1 + photos.length) % photos.length);
@@ -407,8 +612,29 @@ export function Lightbox({ place, index, onIndex, onClose }) {
 
   return (
     <dialog
+      id="lb"
+      ref={dialogRef}
+      tabIndex={-1}
+      aria-label="Galeria de fotos do local"
       className="ldlg"
-      open
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          previous();
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          next();
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <img
@@ -434,6 +660,62 @@ export function Lightbox({ place, index, onIndex, onClose }) {
   );
 }
 
+function ReportDialog({ place, onClose, onSubmit }) {
+  const [reason, setReason] = useState(REPORT_REASONS[0][0]);
+  const [details, setDetails] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (reason === "OUTRO" && !details.trim()) {
+      setError("Descreva o problema quando o motivo for \"Outro\".");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      await onSubmit(reason, details);
+    } catch (err) {
+      setError(err.message || "Não foi possível enviar a denúncia.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <DialogShell title={`Reportar: ${place.name}`} icon="flag" onClose={onClose}>
+      <p className="hint">A denúncia vai para a fila de moderação do administrador.</p>
+      <form className="lform" onSubmit={handleSubmit}>
+        <div className="pgrid">
+          <label className="full">
+            Motivo
+            <select value={reason} onChange={(e) => setReason(e.target.value)}>
+              {REPORT_REASONS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="full">
+            Detalhes (opcional, até 500 caracteres)
+            <textarea maxLength={500} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
+          </label>
+        </div>
+        {error && <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}
+        <div className="row">
+          <button className="btn ghost" type="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? "Enviando..." : "Enviar denúncia"}
+          </button>
+        </div>
+      </form>
+    </DialogShell>
+  );
+}
+
 export default function LocalDialogs({
   modal,
   place,
@@ -442,8 +724,15 @@ export default function LocalDialogs({
   onCreatePlace,
   onUpdatePlace,
   onDeleteImage,
+  onDeletePlace,
+  onSetCover,
+  onReport,
+  isAdmin = false,
 }) {
   if (!modal) return null;
+  if (modal === "report" && place) {
+    return <ReportDialog place={place} onClose={onClose} onSubmit={onReport} />;
+  }
   if (modal === "place") {
     return <PlaceDialog categories={categories} onClose={onClose} onCreate={onCreatePlace} />;
   }
@@ -451,10 +740,13 @@ export default function LocalDialogs({
     return (
       <ManageDialog
         place={place}
+        isAdmin={isAdmin}
         categories={categories}
         onClose={onClose}
         onUpdate={onUpdatePlace}
         onDeleteImage={onDeleteImage}
+        onSetCover={onSetCover}
+        onDeletePlace={onDeletePlace}
       />
     );
   }

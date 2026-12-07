@@ -1,28 +1,51 @@
 /* ==========================================================================
    ROTAS DA APLICAÇÃO — React Router
-   Inclui todas as rotas integradas do MVP Rota Cultural.
+   Inclui todas as rotas integradas do MVP Rota Cultural com lazy loading nas telas secundárias.
    ========================================================================== */
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import AdminPage from "../pages/Admin/AdminPage";
-import Community from "../pages/Community/Community";
-import Explorar from "../pages/Explorar/Explorar";
 import Home from "../pages/Home/Home";
-import Location from "../pages/Location/Location";
-import Roteiros from "../pages/Roteiros/Roteiros";
+
+const Explorar = lazy(() => import("../pages/Explorar/Explorar"));
+const Location = lazy(() => import("../pages/Location/Location"));
+const Roteiros = lazy(() => import("../pages/Roteiros/Roteiros"));
+const Community = lazy(() => import("../pages/Community/Community"));
+const AdminPage = lazy(() => import("../pages/Admin/AdminPage"));
+const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
+
+function RouteFallback() {
+  return (
+    <main
+      style={{
+        minHeight: "60vh",
+        display: "grid",
+        placeItems: "center",
+        padding: "120px 20px 60px",
+        textAlign: "center",
+        fontFamily: "var(--body, 'Nunito', sans-serif)",
+        color: "#0e1a3d",
+      }}
+    >
+      <p style={{ margin: 0, fontWeight: 700, fontSize: "1.05rem" }}>Carregando página...</p>
+    </main>
+  );
+}
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/explorar" element={<Explorar />} />
-      <Route path="/local" element={<Location />} />
-      <Route path="/local/:id" element={<Location />} />
-      <Route path="/location" element={<Navigate to="/local" replace />} />
-      <Route path="/roteiros" element={<Roteiros />} />
-      <Route path="/comunidade" element={<Community />} />
-      <Route path="/blog" element={<Navigate to="/comunidade" replace />} />
-      <Route path="/admin" element={<AdminPage />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/explorar" element={<Explorar />} />
+        <Route path="/local" element={<Location />} />
+        <Route path="/local/:id" element={<Location />} />
+        <Route path="/location" element={<Navigate to="/local" replace />} />
+        <Route path="/roteiros" element={<Roteiros />} />
+        <Route path="/comunidade" element={<Community />} />
+        <Route path="/blog" element={<Navigate to="/comunidade" replace />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }

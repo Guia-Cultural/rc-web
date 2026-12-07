@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { reviewAuthorBadge } from "../../../utils/labels";
 import SectionHeader from "./SectionHeader";
 
 function Stars({ value }) {
@@ -31,17 +32,22 @@ function ReviewForm({ initialRating, initialText, isEdit, onSubmit }) {
     <form className="lform" onSubmit={submit}>
       <div className="fld">
         <b className="lbl">Sua nota</b>
-        <span className="rate simple">
-          {[1, 2, 3, 4, 5].map((score) => (
-            <button
-              key={score}
-              type="button"
-              onClick={() => setRating(score)}
-              aria-pressed={rating === score}
-              aria-label={`${score} estrelas`}
-            >
-              <LegacyIcon name="star" />
-            </button>
+        <span className="rate">
+          {[5, 4, 3, 2, 1].map((score) => (
+            <Fragment key={score}>
+              <input
+                type="radio"
+                id={`rc-rate-${score}`}
+                name="assessment"
+                value={score}
+                checked={Number(rating) === score}
+                onChange={() => setRating(score)}
+              />
+              <label htmlFor={`rc-rate-${score}`} title={`${score} estrelas`}>
+                <LegacyIcon name="star" />
+                <span className="sr">{score === 1 ? "1 estrela" : `${score} estrelas`}</span>
+              </label>
+            </Fragment>
           ))}
         </span>
       </div>
@@ -69,12 +75,16 @@ export default function ReviewsSection({
   onOpenAuth,
   onSaveReview,
   onDeleteReview,
+  isOwner = false,
 }) {
+  const [showAllReviews, setShowAllReviews] = useState(false);
   const myExisting = user ? reviews.find((r) => Number(r.userId) === Number(user.id)) : null;
 
   const average = reviews.length
     ? reviews.reduce((sum, review) => sum + Number(review.assessment || 0), 0) / reviews.length
     : 0;
+
+  const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 5);
 
   return (
     <section className="lsec w" id="avaliacoes">
@@ -96,8 +106,8 @@ export default function ReviewsSection({
                 {[5, 4, 3, 2, 1].map((score) => {
                   const count = reviews.filter((review) => Math.round(Number(review.assessment)) === score).length;
                   return (
-                    <div key={score}>
-                      <span>{score}</span>
+                    <div className="rbar" key={score}>
+                      <span>{score}★</span>
                       <i>
                         <b style={{ width: `${reviews.length ? (count / reviews.length) * 100 : 0}%` }} />
                       </i>
@@ -128,37 +138,60 @@ export default function ReviewsSection({
                   </div>
                 </li>
               )}
-              {reviews.map((review) => {
+              {visibleReviews.map((review) => {
                 const authorName = review.userName || `Usuário #${review.userId}`;
+                const badge = reviewAuthorBadge(review);
                 const canDelete = user && (user.role === "ADMIN" || Number(user.id) === Number(review.userId));
                 const formattedDate = review.dateCreate
                   ? new Date(review.dateCreate).toLocaleDateString("pt-BR")
                   : "";
                 return (
                   <li className="rev" key={review.id}>
-                    <span className="av">{authorName[0]?.toUpperCase() || "U"}</span>
-                    <div style={{ flex: 1 }}>
-                      <div className="rhd">
+                    <header>
+                      <span className="av2">{authorName[0]?.toUpperCase() || "U"}</span>
+                      <div>
                         <b>{authorName}</b>
-                        <small>{formattedDate}</small>
+                        {badge && (
+                          <span className={`rc-author-badge rc-author-badge--${badge.kind}`} style={{ display: "table" }}>
+                            {badge.text}
+                          </span>
+                        )}
+                        {formattedDate && <small style={{ display: "block" }}>{formattedDate}</small>}
                       </div>
-                      <Stars value={Number(review.assessment)} />
-                      {review.commentary && <p>{review.commentary}</p>}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          className="btn ghost xs"
-                          style={{ marginTop: 6 }}
-                          onClick={() => onDeleteReview(review.id)}
-                        >
-                          Excluir avaliação
-                        </button>
-                      )}
-                    </div>
+                      <span style={{ marginLeft: "auto" }}>
+                        <Stars value={Number(review.assessment)} />
+                      </span>
+                    </header>
+                    {review.commentary && <p>{review.commentary}</p>}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="btn ghost xs"
+                        style={{ marginTop: 8 }}
+                        onClick={() => {
+                          if (window.confirm("Excluir esta avaliação?")) onDeleteReview(review.id);
+                        }}
+                      >
+                        Excluir avaliação
+                      </button>
+                    )}
                   </li>
                 );
               })}
             </ul>
+
+            {reviews.length > 5 && (
+              <div style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  id="revMore"
+                  className="btn ghost xs"
+                  onClick={() => setShowAllReviews((prev) => !prev)}
+                >
+                  {showAllReviews ? "Mostrar menos avaliações" : `Ver mais avaliações (${reviews.length - 5})`}
+                </button>
+              </div>
+            )}
           </div>
 
           <aside className="lcard rv">
@@ -176,6 +209,8 @@ export default function ReviewsSection({
                   Entrar para avaliar
                 </button>
               </div>
+            ) : isOwner ? (
+              <p className="hint">Este local foi cadastrado por você. Quem cadastrou um local não pode avaliá-lo.</p>
             ) : (
               <ReviewForm
                 key={myExisting ? `${myExisting.id}-${myExisting.assessment}-${myExisting.commentary}` : "new"}

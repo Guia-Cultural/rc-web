@@ -428,8 +428,9 @@
   bottom: -16%;
 }
 
+/* Fundo azul vibrante alinhado à V2 ("Receba recomendações com a sua cara") */
 .recomendacao.recomendacao--v2 {
-  background: #0A7D4F;
+  background: #1240B5;
 }
 
 .recomendacao.recomendacao--v2::before {
