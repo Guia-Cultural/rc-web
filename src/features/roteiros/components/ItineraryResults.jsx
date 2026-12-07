@@ -555,7 +555,7 @@ export default function ItineraryResults({
                   onClick={() =>
                     onDetail?.({
                       title: chosenStay.name,
-                      subtitle: `${stayTypeMeta.name} · ${chosenStay.neighborhood || "Centro"}`,
+                      subtitle: `${stayTypeMeta.name} · opção de referência (ilustrativa)`,
                       description: stayTypeMeta.description,
                       image: stayTypeMeta.image,
                       gallery: stayTypeMeta.gallery,
@@ -582,7 +582,7 @@ export default function ItineraryResults({
                   </span>
                   <b>{alt.name}</b>
                   <small>
-                    Nota {String(alt.rating).replace(".", ",")} · {alt.neighborhood}
+                    Opção de referência (ilustrativa)
                   </small>
                   <span className="pr">{brl(alt.price)} por diária</span>
                   <small>

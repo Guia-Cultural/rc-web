@@ -106,7 +106,8 @@ export function StayStep({ form, update, onDetail, hidden = false }) {
             Onde você vai <em className="hl">dormir?</em>
           </h2>
           <p className="lead">
-            Escolha o tipo de hospedagem e compare diárias com o orçamento informado.
+            Escolha o tipo de hospedagem e compare diárias com o orçamento informado. As opções são referências
+            ilustrativas de preço, não estabelecimentos reais.
           </p>
         </div>
 
@@ -169,9 +170,7 @@ export function StayStep({ form, update, onDetail, hidden = false }) {
                     {activeStayMeta?.name || form.stay}
                   </span>
                   <b>{opt.name}</b>
-                  <small>
-                    Nota {String(opt.rating).replace(".", ",")} · {opt.neighborhood}
-                  </small>
+                  <small>Opção de referência (ilustrativa)</small>
                   <span className="pr">R$ {opt.price} por diária</span>
                   <small>
                     {nights} {nights === 1 ? "noite" : "noites"} × {units} {units === 1 ? "unidade" : "unidades"} = R${" "}
@@ -198,7 +197,7 @@ export function StayStep({ form, update, onDetail, hidden = false }) {
                       onClick={() =>
                         onDetail({
                           title: opt.name,
-                          subtitle: `${activeStayMeta?.name || form.stay} · ${opt.neighborhood}`,
+                          subtitle: `${activeStayMeta?.name || form.stay} · opção de referência (ilustrativa)`,
                           description: activeStayMeta?.description || "",
                           image: activeStayMeta?.image,
                           gallery: activeStayMeta?.gallery,
