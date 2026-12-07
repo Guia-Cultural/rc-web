@@ -4,6 +4,7 @@ import LegacyIcon from "../../components/common/LegacyIcon";
 import {
   formatPlacePrice,
   groupPlacesIntoRails,
+  priceKind,
   resolveCategoryTheme,
 } from "./exploreHelpers";
 import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
@@ -32,9 +33,7 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
           <LegacyIcon name={theme.icon} />
           <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
         </span>
-        <span
-          className={`exp-card__price ${place.price !== "GRATUITO" ? "exp-card__price--paid" : ""}`}
-        >
+        <span className={`exp-card__price exp-card__price--${priceKind(place)}`}>
           {formatPlacePrice(place)}
         </span>
         <button

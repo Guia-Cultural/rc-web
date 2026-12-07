@@ -8,6 +8,8 @@ import { itinerariesService } from "../../../services/itinerariesService";
 import { placesService } from "../../../services/placesService";
 import { recommendationsService } from "../../../services/recommendationsService";
 import { tripsService } from "../../../services/tripsService";
+import { isFoodCategory, isLodgingCategory, UNKNOWN_PRICE_LABEL } from "../../explorar/exploreHelpers";
+import { getExploreFallbackImage } from "../../explorar/exploreMedia";
 import { roteiroImage } from "../data/images";
 import { groupSizes } from "../data/roteiroData";
 import { budgetStatus, estimateTripCosts, mergeAutoCosts } from "../utils/tripPlanner";
@@ -34,15 +36,18 @@ function diffDaysInclusive(startIso, endIso) {
 }
 
 function getPlaceFallbackImage(categoryName = "") {
-  const norm = categoryName.toLowerCase();
+  // Restaurantes e hospedagens sem foto: ilustração da categoria (nunca a foto de outro lugar)
+  if (isFoodCategory(categoryName) || isLodgingCategory(categoryName)) return getExploreFallbackImage(categoryName);
+  const norm = String(categoryName || "").toLowerCase();
   if (norm.includes("praia")) return roteiroImage("card-praias");
   if (norm.includes("natur") || norm.includes("eco")) return roteiroImage("card-natureza");
   if (norm.includes("avent")) return roteiroImage("card-aventura");
-  if (norm.includes("urb") || norm.includes("gastr")) return roteiroImage("card-cidades");
+  if (norm.includes("urb")) return roteiroImage("card-cidades");
   return roteiroImage("card-historico");
 }
 
 function formatPlacePrice(price, estimatedCost) {
+  if (price === null || price === undefined) return UNKNOWN_PRICE_LABEL;
   if (price === "GRATUITO") return "Gratuito";
   if (estimatedCost !== null && estimatedCost !== undefined && Number(estimatedCost) > 0) {
     return `R$ ${Number(estimatedCost).toFixed(2)}`;

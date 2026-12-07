@@ -1,6 +1,8 @@
 import { HOME_IMAGES as IMG } from "../data/homeData.js";
 import { resolveAssetUrl } from "../../../services/apiClient";
 import { fetchAddressByCep } from "../../../utils/viacep";
+import { formatPlacePrice, isFoodCategory, isLodgingCategory, priceKind } from "../../explorar/exploreHelpers";
+import { getExploreFallbackImage } from "../../explorar/exploreMedia";
 
 const CATEGORY_VISUALS = [
   { key: "Praias", color: "#7BE0F2", icon: "wave", title: "Paraísos Tropicais", sub: "Sol, mar e paisagens inesquecíveis.", img: "card-praias", dark: "#00B8D9", contrast: "#0891B2", accent: "#00B8D9" },
@@ -24,11 +26,16 @@ function getPlaceImage(place) {
   if (place?.coverImage) {
     return resolveAssetUrl(place.coverImage);
   }
+  // Restaurantes e hospedagens sem foto: ilustração da categoria, nunca a foto de outro lugar
+  if (isFoodCategory(place?.categoryName) || isLodgingCategory(place?.categoryName)) {
+    return getExploreFallbackImage(place.categoryName);
+  }
   const visual = findCategoryVisual(place?.categoryName || "");
   return IMG[visual.img];
 }
 
 function formatPriceLabel(price, estimatedCost) {
+  if (price === null || price === undefined) return formatPlacePrice({ price });
   if (price === "GRATUITO") return "Gratuito";
   if (estimatedCost !== null && estimatedCost !== undefined && Number(estimatedCost) > 0) {
     return `R$ ${Number(estimatedCost).toFixed(0)}`;
@@ -461,7 +468,8 @@ export function initializeHomeInteractions({
       if (filterState.catId && String(p.catId) !== String(filterState.catId)) return false;
       if (filterState.uf && p.state !== filterState.uf) return false;
       if (filterState.price === "free" && p.price !== "GRATUITO") return false;
-      if (filterState.price === "paid" && p.price === "GRATUITO") return false;
+      // Preço não informado (null) não entra em "gratuitos" nem em "pagos"
+      if (filterState.price === "paid" && priceKind(p) !== "paid") return false;
       if (qNorm) {
         const hay = normalizeStr(`${p.name} ${p.city} ${p.state} ${p.categoryName || ""} ${p.description || ""}`);
         if (!hay.includes(qNorm)) return false;
@@ -487,12 +495,12 @@ export function initializeHomeInteractions({
       .map((p, k) => {
         const visual = findCategoryVisual(p.categoryName || "");
         const isFav = favoriteIds.includes(p.id);
-        const isPaid = p.price !== "GRATUITO";
+        const priceClass = `destinos__price--${priceKind(p)}`;
         return `
           <article class="destinos__place-card" style="--destinos-delay:${(k % 4) * 0.07}s">
             <div class="destinos__image" data-place-id="${p.id}">
               <img src="${getPlaceImage(p)}" alt="${esc(p.name)}" loading="lazy">
-              <span class="destinos__price ${isPaid ? "destinos__price--paid" : ""}">${esc(formatPriceLabel(p.price, p.estimatedCost))}</span>
+              <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(p.price, p.estimatedCost))}</span>
               <button type="button" class="destinos__favorite" data-fav-id="${p.id}" aria-pressed="${isFav}" aria-label="Favoritar ${esc(p.name)}">${ico("heart")}</button>
             </div>
             <div class="destinos__place-content">
@@ -577,22 +585,22 @@ export function initializeHomeInteractions({
         const place = apiPlaces.find((item) => item.id === pid);
         if (!place) return;
         const visual = findCategoryVisual(place.categoryName || "");
-        const isPaid = place.price !== "GRATUITO";
+        const priceClass = `destinos__price--${priceKind(place)}`;
         const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.city} ${place.state}`)}`;
         showDialog(
           `<div class="destinos__detail-modal">
             <div class="destinos__detail-image">
               <img src="${getPlaceImage(place)}" alt="${esc(place.name)}">
-              <span class="destinos__price ${isPaid ? "destinos__price--paid" : ""}">${esc(formatPriceLabel(place.price, place.estimatedCost))}</span>
+              <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(place.price, place.estimatedCost))}</span>
             </div>
             <div class="destinos__detail-body">
               <span class="destinos__place-category" style="--destinos-card-color:${visual.color}">${ico(visual.icon)}${esc(place.categoryName || "Cultural")}</span>
               <h2 class="destinos__detail-title">${esc(place.name)}</h2>
-              <p class="destinos__place-location">${ico("pin")}${esc(place.address)} — ${esc(place.city)}, ${esc(place.state)}</p>
+              <p class="destinos__place-location">${ico("pin")}${esc(place.address || "Endereço não informado")} — ${esc(place.city)}, ${esc(place.state)}</p>
               <p>${esc(place.description)}</p>
               <ul class="destinos__detail-list">
                 <li><b>Entrada</b>${esc(formatPriceLabel(place.price, place.estimatedCost))}</li>
-                <li><b>Funcionamento</b>${esc(place.businessHours)}</li>
+                <li><b>Funcionamento</b>${esc(place.businessHours || "Horário não informado")}</li>
                 <li><b>Avaliação</b>${place.reviewCount ? `${place.averageRating} ★ (${place.reviewCount} avaliações)` : "Ainda sem avaliações"}</li>
               </ul>
               <div class="destinos__detail-actions">

@@ -5,6 +5,7 @@ import iaParque from "../../assets/images/categories/ia_parque.svg";
 import iaPet from "../../assets/images/categories/ia_pet.svg";
 import { HOME_IMAGES } from "../Visit/data/homeData";
 import { resolveAssetUrl } from "../../services/apiClient";
+import { isFoodCategory, isLodgingCategory } from "./exploreHelpers";
 
 export const CATEGORY_ILLUSTRATIONS = {
   gastronomia: iaComida,
@@ -12,6 +13,8 @@ export const CATEGORY_ILLUSTRATIONS = {
   fazenda: iaFazenda,
   natureza: iaParque,
   pet: iaPet,
+  // Hospedagem usa a ilustração neutra da casa (sem foto de outro estabelecimento)
+  hospedagem: iaFazenda,
 };
 
 // Mural fotográfico com 24 imagens estáveis (8 por coluna × 3 colunas) para evitar saltos ao filtrar o catálogo
@@ -48,12 +51,15 @@ export const HERO_WALL_COLUMNS = [
   ],
 ];
 
+// Imagem usada quando o local não tem foto própria: sempre uma ilustração/imagem da categoria,
+// nunca a foto de outro local. Restaurantes e hospedagens usam ilustrações neutras.
 export function getExploreFallbackImage(categoryName = "") {
+  if (isLodgingCategory(categoryName)) return CATEGORY_ILLUSTRATIONS.hospedagem;
+  if (isFoodCategory(categoryName)) return CATEGORY_ILLUSTRATIONS.gastronomia;
   const norm = String(categoryName).toLowerCase();
   if (norm.includes("praia") || norm.includes("litoral")) return HOME_IMAGES["card-praias"];
   if (norm.includes("natur") || norm.includes("eco") || norm.includes("parque")) return HOME_IMAGES["hero-natureza"];
   if (norm.includes("avent") || norm.includes("trilha")) return HOME_IMAGES["card-aventura"];
-  if (norm.includes("gastr")) return iaComida;
   if (norm.includes("urb") || norm.includes("cidad")) return HOME_IMAGES["card-cidades"];
   if (norm.includes("arte") || norm.includes("hist") || norm.includes("museu")) return HOME_IMAGES["card-historico"];
   return HOME_IMAGES["card-historico"];
@@ -67,7 +73,8 @@ export function getPlaceGalleryUrls(place) {
   }
   if (Array.isArray(place.images)) {
     for (const img of place.images) {
-      if (img?.url) {
+      // Fotos aguardando aprovação não são públicas
+      if (img?.url && !img.pending) {
         const resolved = resolveAssetUrl(img.url);
         if (!urls.includes(resolved)) urls.push(resolved);
       }
