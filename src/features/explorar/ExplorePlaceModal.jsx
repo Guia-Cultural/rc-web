@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import { feedbacksService } from "../../services/feedbacksService";
-import { formatPlacePrice, resolveCategoryTheme } from "./exploreHelpers";
+import { reviewAuthorBadge } from "../../utils/labels";
+import { formatPlacePrice, priceKind, resolveCategoryTheme } from "./exploreHelpers";
 import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 
 export default function ExplorePlaceModal({
@@ -59,7 +60,7 @@ export default function ExplorePlaceModal({
   const photos = getPlaceGalleryUrls(place);
   const safeSlide = slideIndex % photos.length;
   const theme = resolveCategoryTheme(place.categoryName);
-  const isFree = place.price === "GRATUITO";
+  const kind = priceKind(place);
 
   const handleSubmitReview = async (event) => {
     event.preventDefault();
@@ -113,7 +114,7 @@ export default function ExplorePlaceModal({
               e.currentTarget.src = getExploreFallbackImage(place.categoryName);
             }}
           />
-          <span className={`exp-modal__price ${!isFree ? "is-paid" : ""}`}>
+          <span className={`exp-modal__price is-${kind}`}>
             {formatPlacePrice(place)}
           </span>
           {photos.length > 1 && (
@@ -168,7 +169,8 @@ export default function ExplorePlaceModal({
                 <LegacyIcon name="dollar" /> Entrada e custo
               </small>
               <strong>
-                {formatPlacePrice(place)} {isFree ? "· Acesso livre" : "· Consulte bilheteria"}
+                {formatPlacePrice(place)}
+                {kind === "free" ? " · Acesso livre" : kind === "paid" ? " · Consulte bilheteria" : ""}
               </strong>
             </div>
 
@@ -243,17 +245,28 @@ export default function ExplorePlaceModal({
                 Este local ainda não possui avaliações. Seja o primeiro a opinar!
               </p>
             )}
-            {reviews.map((rev) => (
+            {reviews.map((rev) => {
+              const badge = reviewAuthorBadge(rev);
+              return (
               <div className="exp-review-item" key={rev.id}>
                 <div className="exp-review-item__head">
-                  <span>{rev.userName || "Viajante"}</span>
+                  <span>
+                    {rev.userName || "Viajante"}
+                    {badge && (
+                      <>
+                        {" "}
+                        <span className={`rc-author-badge rc-author-badge--${badge.kind}`}>{badge.text}</span>
+                      </>
+                    )}
+                  </span>
                   <span>
                     <LegacyIcon name="star" /> {Number(rev.assessment || 0).toFixed(1)}
                   </span>
                 </div>
                 {rev.commentary && <p>{rev.commentary}</p>}
               </div>
-            ))}
+              );
+            })}
 
             <form className="exp-review-form" onSubmit={handleSubmitReview}>
               {reviewError && <div style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{reviewError}</div>}

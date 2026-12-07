@@ -1,5 +1,6 @@
 import { Fragment, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { reviewAuthorBadge } from "../../../utils/labels";
 import SectionHeader from "./SectionHeader";
 
 function Stars({ value }) {
@@ -138,6 +139,7 @@ export default function ReviewsSection({
               )}
               {visibleReviews.map((review) => {
                 const authorName = review.userName || `Usuário #${review.userId}`;
+                const badge = reviewAuthorBadge(review);
                 const canDelete = user && (user.role === "ADMIN" || Number(user.id) === Number(review.userId));
                 const formattedDate = review.dateCreate
                   ? new Date(review.dateCreate).toLocaleDateString("pt-BR")
@@ -148,6 +150,11 @@ export default function ReviewsSection({
                       <span className="av2">{authorName[0]?.toUpperCase() || "U"}</span>
                       <div>
                         <b>{authorName}</b>
+                        {badge && (
+                          <span className={`rc-author-badge rc-author-badge--${badge.kind}`} style={{ display: "table" }}>
+                            {badge.text}
+                          </span>
+                        )}
                         {formattedDate && <small style={{ display: "block" }}>{formattedDate}</small>}
                       </div>
                       <span style={{ marginLeft: "auto" }}>
