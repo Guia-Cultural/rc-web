@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import "./styles/Reset.css";
 import "./styles/Colors.css";
 import "./styles/Global.css";
+import "./components/common/SmartPlaceImage.css";
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext";
 import { ModalProvider } from "./context/ModalContext";
