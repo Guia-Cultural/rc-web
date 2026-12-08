@@ -607,31 +607,6 @@ export default function AdminPage() {
                 <AdminDonutChart title="Locais por categoria" segments={stats.categoryBreakdown} />
               </div>
 
-              {catalogStatus && (
-                <section className="adm-card" style={{ marginBottom: "1.4rem" }} aria-labelledby="adm-catalog-title">
-                  <h3 className="adm-card__title" id="adm-catalog-title">
-                    Catálogo automático
-                  </h3>
-                  <p className="adm-muted" style={{ marginTop: 0 }}>
-                    Restaurantes e hospedagens importados do OpenStreetMap. Somente leitura.
-                  </p>
-                  <dl className="adm-sync">
-                    <div>
-                      <dt>Agenda:</dt>
-                      <dd>{catalogStatus.schedule || "Não informada"}</dd>
-                    </div>
-                    <div>
-                      <dt>Próxima execução:</dt>
-                      <dd>{formatDateTimeBR(catalogStatus.nextScheduledRunAt) || "Não agendada"}</dd>
-                    </div>
-                  </dl>
-                  <div className="adm-two" style={{ marginBottom: 0 }}>
-                    <CatalogRunInfo title="Última execução" run={catalogStatus.lastRun} />
-                    <CatalogRunInfo title="Última execução agendada" run={catalogStatus.lastScheduledRun} />
-                  </div>
-                </section>
-              )}
-
               <section className="adm-card">
                 <h3 className="adm-card__title">Fila rápida de aprovação ({stats.pendingPlaces})</h3>
                 {pendingQueue.length === 0 ? (
@@ -678,6 +653,31 @@ export default function AdminPage() {
                   </div>
                 )}
               </section>
+
+              {catalogStatus && (
+                <section className="adm-card" style={{ marginTop: "1.4rem" }} aria-labelledby="adm-catalog-title">
+                  <h3 className="adm-card__title" id="adm-catalog-title">
+                    Catálogo automático
+                  </h3>
+                  <p className="adm-muted" style={{ marginTop: 0 }}>
+                    Restaurantes e hospedagens importados do OpenStreetMap. Somente leitura.
+                  </p>
+                  <dl className="adm-sync">
+                    <div>
+                      <dt>Agenda:</dt>
+                      <dd>{catalogStatus.schedule || "Não informada"}</dd>
+                    </div>
+                    <div>
+                      <dt>Próxima execução:</dt>
+                      <dd>{formatDateTimeBR(catalogStatus.nextScheduledRunAt) || "Não agendada"}</dd>
+                    </div>
+                  </dl>
+                  <div className="adm-two" style={{ marginBottom: 0 }}>
+                    <CatalogRunInfo title="Última execução" run={catalogStatus.lastRun} />
+                    <CatalogRunInfo title="Última execução agendada" run={catalogStatus.lastScheduledRun} />
+                  </div>
+                </section>
+              )}
             </>
           )}
 
