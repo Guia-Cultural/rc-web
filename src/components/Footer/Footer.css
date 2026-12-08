@@ -109,6 +109,8 @@
 .footer__logo-img {
   height: 92px;
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
 }
 
@@ -241,7 +243,8 @@
     flex-basis: 100%;
   }
   .footer__logo-img {
-    height: 72px;
+    height: auto;
+    max-height: 72px;
   }
   .footer__institucional,
   .footer__suporte {
