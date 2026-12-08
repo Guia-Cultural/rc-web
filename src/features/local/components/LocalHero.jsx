@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import sprite from "../../../assets/icons/legacy-sprite.svg";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import { formatRatingSummary } from "../../../utils/labels";
 import { parseBusinessHours } from "../utils/localHours";
 
 function Particle({ index, fx }) {
@@ -61,10 +62,8 @@ export default function LocalHero({
   const hoursInfo = parseBusinessHours(place.businessHours);
   const particleCount = theme.fx?.n || 14;
 
-  const ratingText =
-    place.reviewCount > 0
-      ? `${avg.toFixed(1)} (${place.reviewCount})`
-      : "Sem avaliações";
+  const ratingSummary = formatRatingSummary(place.averageRating, place.reviewCount);
+  const ratingText = ratingSummary.compactText;
 
   // Guarda a URL da foto que falhou para não exibir imagem quebrada
   const [failedPhotoUrl, setFailedPhotoUrl] = useState("");
@@ -199,7 +198,7 @@ export default function LocalHero({
                   onClick={() => onChoosePlace(item.id)}
                 >
                   <img src={item.cardUrl} alt="" />
-                  {item.name}
+                  <span className="sty__label" title={item.name}>{item.name}</span>
                 </button>
               ))}
             </div>

@@ -1,4 +1,6 @@
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import SmartPlaceImage from "../../../components/common/SmartPlaceImage";
+import { formatRatingSummary } from "../../../utils/labels";
 import { roteiroImage } from "../data/images";
 import { groupSizes, roteiroThemes } from "../data/roteiroData";
 
@@ -251,10 +253,11 @@ export function AttractionsStep({
         <div className="acards">
           {places.map((item, idx) => {
             const isSelected = form.attractions.includes(item.id);
+            const ratingSummary = formatRatingSummary(item.averageRating, item.reviewCount);
             const openModal = () =>
               onDetail({
                 title: item.name,
-                subtitle: `${item.priceLabel} · ★ ${item.reviewCount > 0 ? String(item.averageRating).replace(".", ",") : "Novo"}`,
+                subtitle: `${item.priceLabel} · ${ratingSummary.hasReviews ? `★ ${ratingSummary.compactText}` : "Sem avaliações"}`,
                 description: item.description,
                 imageUrl: item.imageUrl,
                 chips: [item.categoryName || "Cultural", `${item.city} - ${item.state}`],
@@ -280,17 +283,13 @@ export function AttractionsStep({
                   onClick={openModal}
                   aria-label={`Ver detalhes de ${item.name}`}
                 >
-                  <img
+                  <SmartPlaceImage
                     src={item.imageUrl}
+                    fallbackSrc={item.fallbackUrl}
                     alt={item.name}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      if (item.fallbackUrl) e.currentTarget.src = item.fallbackUrl;
-                    }}
                   />
-                  <span className="nt">
-                    ★ {item.reviewCount > 0 ? String(item.averageRating).replace(".", ",") : "Novo"}
+                  <span className="nt" title={ratingSummary.compactText}>
+                    {ratingSummary.hasReviews ? `★ ${ratingSummary.scoreText}` : "Sem avaliações"}
                   </span>
                   <span className="ok">No roteiro</span>
                 </button>

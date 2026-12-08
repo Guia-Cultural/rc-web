@@ -1,5 +1,7 @@
 import { HOME_IMAGES as IMG } from "../data/homeData.js";
 import { resolveAssetUrl } from "../../../services/apiClient";
+import { applyAdaptiveImageFrame } from "../../../utils/adaptiveImage";
+import { formatRatingSummary } from "../../../utils/labels";
 import { fetchAddressByCep } from "../../../utils/viacep";
 import { formatPlacePrice, isFoodCategory, isLodgingCategory, priceKind } from "../../explorar/exploreHelpers";
 import { getExploreFallbackImage } from "../../explorar/exploreMedia";
@@ -457,7 +459,16 @@ export function initializeHomeInteractions({
 
     if (placesLoading) {
       pcountEl.textContent = "Carregando locais culturais do servidor...";
-      pgridEl.innerHTML = '<div class="destinos__empty"><h3>Carregando locais...</h3><p>Buscando locais aprovados no banco de dados.</p></div>';
+      pgridEl.innerHTML = Array.from({ length: 8 }, () => `
+        <article class="destinos__place-card destinos__place-card--skeleton" aria-hidden="true">
+          <div class="destinos__image rc-skel-block"></div>
+          <div class="destinos__place-content">
+            <span class="rc-skel-block" style="width:52%;height:20px"></span>
+            <span class="rc-skel-block" style="width:88%;height:22px;margin-top:4px"></span>
+            <span class="rc-skel-block" style="width:65%;height:16px"></span>
+            <span class="rc-skel-block" style="width:100%;height:36px;margin-top:auto;border-radius:999px"></span>
+          </div>
+        </article>`).join("");
       if (pmoreEl) pmoreEl.hidden = true;
       return;
     }
@@ -502,22 +513,27 @@ export function initializeHomeInteractions({
         const visual = findCategoryVisual(p.categoryName || "");
         const isFav = favoriteIds.includes(p.id);
         const priceClass = `destinos__price--${priceKind(p)}`;
+        const fallbackImg = IMG[visual.img] || getExploreFallbackImage(p.categoryName);
         return `
           <article class="destinos__place-card" style="--destinos-delay:${(k % 4) * 0.07}s">
             <div class="destinos__image" data-place-id="${p.id}">
-              <img src="${getPlaceImage(p)}" alt="${esc(p.name)}" loading="lazy">
+              <img src="${getPlaceImage(p)}" alt="${esc(p.name)}" data-fallback="${esc(fallbackImg)}" loading="lazy">
               <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(p.price, p.estimatedCost))}</span>
               <button type="button" class="destinos__favorite" data-fav-id="${p.id}" aria-pressed="${isFav}" aria-label="Favoritar ${esc(p.name)}">${ico("heart")}</button>
             </div>
             <div class="destinos__place-content">
               <span class="destinos__place-category" style="--destinos-card-color:${visual.color}">${ico(visual.icon)}${esc(p.categoryName || "Cultural")}</span>
-              <h4 class="destinos__place-title" data-place-id="${p.id}">${esc(p.name)}</h4>
+              <h4 class="destinos__place-title" title="${esc(p.name)}" data-place-id="${p.id}">${esc(p.name)}</h4>
               <span class="destinos__place-location">${ico("pin")}${esc(p.city)}, ${esc(p.state)}</span>
               <button type="button" class="button button--ghost" data-place-id="${p.id}">Ver detalhes</button>
             </div>
           </article>`;
       })
       .join("");
+
+    pgridEl.querySelectorAll(".destinos__image img").forEach((imgEl) => {
+      applyAdaptiveImageFrame(imgEl, imgEl.dataset.fallback || "");
+    });
 
     if (pmoreEl) {
       pmoreEl.hidden = filtered.length <= filterState.n;
@@ -593,6 +609,7 @@ export function initializeHomeInteractions({
         const visual = findCategoryVisual(place.categoryName || "");
         const priceClass = `destinos__price--${priceKind(place)}`;
         const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.city} ${place.state}`)}`;
+        const ratingSummary = formatRatingSummary(place.averageRating, place.reviewCount);
         showDialog(
           `<div class="destinos__detail-modal">
             <div class="destinos__detail-image">
@@ -607,7 +624,7 @@ export function initializeHomeInteractions({
               <ul class="destinos__detail-list">
                 <li><b>Entrada</b>${esc(formatPriceLabel(place.price, place.estimatedCost))}</li>
                 <li><b>Funcionamento</b>${esc(place.businessHours || "Horário não informado")}</li>
-                <li><b>Avaliação</b>${place.reviewCount ? `${place.averageRating} ★ (${place.reviewCount} avaliações)` : "Ainda sem avaliações"}</li>
+                <li><b>Avaliação</b>${ratingSummary.hasReviews ? `${esc(ratingSummary.scoreText)} ★ (${esc(ratingSummary.countText)})` : "Sem avaliações"}</li>
               </ul>
               <div class="destinos__detail-actions">
                 <button type="button" class="button" data-go-place="${place.id}">${ico("arrow")}Ver página do local</button>

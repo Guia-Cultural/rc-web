@@ -1,4 +1,5 @@
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import SmartPlaceImage from "../../../components/common/SmartPlaceImage";
 import SectionHeader from "./SectionHeader";
 
 export default function GallerySection({ place, onOpen }) {
@@ -29,7 +30,11 @@ export default function GallerySection({ place, onOpen }) {
               onClick={() => onOpen(index)}
               aria-label={`Ampliar foto ${index + 1} de ${photos.length}`}
             >
-              <img src={photo.url} alt={`${place.name}, foto ${index + 1}`} loading="lazy" />
+              <SmartPlaceImage
+                src={photo.url}
+                fallbackSrc={place.heroFallbackUrl}
+                alt={`${place.name}, foto ${index + 1}`}
+              />
               <span>
                 <LegacyIcon name="image" />
                 {index + 1}/{photos.length}

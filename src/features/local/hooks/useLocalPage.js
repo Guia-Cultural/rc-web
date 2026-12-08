@@ -265,8 +265,22 @@ export default function useLocalPage() {
         !filters.price || (filters.price === "g" ? item.free : item.paid);
       return matchesQuery && matchesState && matchesPrice;
     });
-    // Primeiro os locais da mesma cidade, depois os do mesmo estado; em cada grupo, os mais próximos primeiro.
-    return place ? sortByCityThenDistance(filtered, place) : filtered;
+    // Primeiro os locais da mesma cidade, depois os do mesmo estado; dentro de cada faixa, fotos reais primeiro.
+    const byProximity = place ? sortByCityThenDistance(filtered, place) : filtered;
+    const sameText = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+    return [...byProximity].sort((a, b) => {
+      if (place) {
+        const tier = (item) =>
+          sameText(item.city, place.city) && sameText(item.state, place.state)
+            ? 0
+            : sameText(item.state, place.state)
+              ? 1
+              : 2;
+        const tierDiff = tier(a) - tier(b);
+        if (tierDiff !== 0) return tierDiff;
+      }
+      return Number(Boolean(b.hasPublicPhotos)) - Number(Boolean(a.hasPublicPhotos));
+    });
   }, [adaptedList, filters, place]);
 
   const sortedReviews = useMemo(() => {

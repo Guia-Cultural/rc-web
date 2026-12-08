@@ -13,6 +13,35 @@ export function friendlyLabel(value) {
   return LABELS[value] || value || "";
 }
 
+export function formatScoreBR(value) {
+  const numeric = Number(value || 0);
+  if (!Number.isFinite(numeric)) return "0,0";
+  return numeric.toFixed(1).replace(".", ",");
+}
+
+/**
+ * Formata o resumo de avaliações evitando "0.0 (0)" em locais ainda não avaliados.
+ */
+export function formatRatingSummary(averageRating, reviewCount) {
+  const count = Number(reviewCount || 0);
+  if (!Number.isFinite(count) || count <= 0) {
+    return {
+      hasReviews: false,
+      scoreText: "—",
+      countText: "Sem avaliações",
+      compactText: "Sem avaliações",
+    };
+  }
+  const scoreText = formatScoreBR(averageRating);
+  const countText = count === 1 ? "1 avaliação" : `${count} avaliações`;
+  return {
+    hasReviews: true,
+    scoreText,
+    countText,
+    compactText: `${scoreText} (${count})`,
+  };
+}
+
 // Selo do autor de uma avaliação: "Nativo de {cidade}" quando o autor é NATIVO da cidade do local,
 // senão "Comunidade". Retorna null quando a API ainda não envia esses campos (comportamento antigo).
 export function reviewAuthorBadge(review) {

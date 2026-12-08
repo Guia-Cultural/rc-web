@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
+import SmartPlaceImage from "../../components/common/SmartPlaceImage";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
 import { feedbacksService } from "../../services/feedbacksService";
-import { reviewAuthorBadge } from "../../utils/labels";
+import { formatRatingSummary, formatScoreBR, reviewAuthorBadge } from "../../utils/labels";
 import { formatPlacePrice, priceKind, resolveCategoryTheme } from "./exploreHelpers";
 import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 
@@ -66,6 +67,7 @@ export default function ExplorePlaceModal({
   const theme = resolveCategoryTheme(place.categoryName);
   const kind = priceKind(place);
   const isOwner = currentUserId !== null && Number(currentUserId) === Number(place.userId);
+  const ratingSummary = formatRatingSummary(place.averageRating, place.reviewCount || reviews.length);
 
   const handleSubmitReview = async (event) => {
     event.preventDefault();
@@ -110,14 +112,12 @@ export default function ExplorePlaceModal({
         </button>
 
         <div className="exp-modal__media">
-          <img
+          <SmartPlaceImage
             key={photos[safeSlide]}
             src={photos[safeSlide]}
+            fallbackSrc={getExploreFallbackImage(place.categoryName)}
             alt={`${place.name} — foto ${safeSlide + 1}`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = getExploreFallbackImage(place.categoryName);
-            }}
+            loading="eager"
           />
           <span className={`exp-modal__price is-${kind}`}>
             {formatPlacePrice(place)}
@@ -155,7 +155,7 @@ export default function ExplorePlaceModal({
             </span>
             <span className="exp-sh__badge exp-modal__rating">
               <LegacyIcon name="star" />
-              {Number(place.averageRating || 0).toFixed(1)} ({place.reviewCount || reviews.length})
+              {ratingSummary.compactText}
             </span>
           </div>
 
@@ -265,7 +265,7 @@ export default function ExplorePlaceModal({
                     )}
                   </span>
                   <span>
-                    <LegacyIcon name="star" /> {Number(rev.assessment || 0).toFixed(1)}
+                    <LegacyIcon name="star" /> {formatScoreBR(rev.assessment || 0)}
                   </span>
                 </div>
                 {rev.commentary && <p>{rev.commentary}</p>}

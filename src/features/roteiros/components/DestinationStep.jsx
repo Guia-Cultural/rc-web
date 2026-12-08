@@ -247,7 +247,7 @@ export default function DestinationStep({
                 id="custom-destination"
                 value={form.destination}
                 onChange={(event) => update({ destination: event.target.value })}
-                placeholder="Ex.: São Paulo, Rio de Janeiro, Paraty, Ouro Preto, Salvador"
+                placeholder="Ex.: São Paulo, Rio de Janeiro, Salvador"
                 autoComplete="off"
                 style={{ marginTop: ".35rem" }}
               />

@@ -491,8 +491,26 @@
   height: 100%;
 }
 
+.roteiros-page .wz-stage {
+  min-height: 540px;
+}
+
+@media (min-width: 900px) {
+  .roteiros-page .wz-stage {
+    min-height: 700px;
+  }
+}
+
 .roteiros-page .ac .im {
   flex: none;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--ts, #ffefb5);
+}
+
+.roteiros-page .ac .nt,
+.roteiros-page .ac .ok {
+  z-index: 2;
 }
 
 .roteiros-page .ac .bd {

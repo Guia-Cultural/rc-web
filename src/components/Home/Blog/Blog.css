@@ -545,6 +545,18 @@
     grid-template-columns: 96px 1fr;
     margin: 0 !important;
   }
+  .blog__posts {
+    padding-bottom: 3.8rem;
+  }
+  .blog__access-gate {
+    bottom: 0;
+    height: auto;
+    padding: 0 0.4rem;
+  }
+  .blog__access-gate .blog__gate-card {
+    max-width: 100%;
+    padding: 0.95rem 1.1rem;
+  }
 
 }@media (prefers-reduced-motion:reduce) {
   .blog__access-gate .blog__gate-card {

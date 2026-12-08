@@ -56,9 +56,30 @@ export default function Location() {
   if (page.loading) {
     return (
       <main className="location-page js">
-        <div className="wrap" style={{ padding: "120px 24px 80px", textAlign: "center" }}>
-          <h1>Carregando local cultural...</h1>
-          <p>Buscando informações, imagens e avaliações reais no servidor.</p>
+        <div id="app" data-tema="neutro" aria-busy="true" aria-label="Carregando local cultural">
+          <section className="lhero lhero--skeleton" style={{ background: "#101b3b" }}>
+            <div className="wrap lhero-in">
+              <span className="rc-skel-block rc-skel-block--light" style={{ width: 220, height: 18 }} />
+              <span className="rc-skel-block rc-skel-block--light" style={{ width: "min(560px, 88%)", height: 64, marginTop: 18 }} />
+              <span className="rc-skel-block rc-skel-block--light" style={{ width: "min(480px, 80%)", height: 48, marginTop: 14 }} />
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
+                <span className="rc-skel-block rc-skel-block--light" style={{ width: 130, height: 32, borderRadius: 999 }} />
+                <span className="rc-skel-block rc-skel-block--light" style={{ width: 150, height: 32, borderRadius: 999 }} />
+                <span className="rc-skel-block rc-skel-block--light" style={{ width: 140, height: 32, borderRadius: 999 }} />
+              </div>
+              <div style={{ display: "flex", gap: 12, marginTop: 22 }}>
+                <span className="rc-skel-block rc-skel-block--light" style={{ width: 130, height: 44, borderRadius: 999 }} />
+                <span className="rc-skel-block rc-skel-block--light" style={{ width: 150, height: 44, borderRadius: 999 }} />
+              </div>
+            </div>
+          </section>
+          <section className="lsec w" style={{ minHeight: 540 }}>
+            <div className="wrap" style={{ display: "grid", gap: 18 }}>
+              <span className="rc-skel-block" style={{ width: 160, height: 28, borderRadius: 999 }} />
+              <span className="rc-skel-block" style={{ width: "min(440px, 85%)", height: 48 }} />
+              <span className="rc-skel-block" style={{ width: "100%", height: 180, borderRadius: 24 }} />
+            </div>
+          </section>
         </div>
       </main>
     );

@@ -17,7 +17,7 @@ function RouteFallback() {
   return (
     <main
       style={{
-        minHeight: "60vh",
+        minHeight: "100vh",
         display: "grid",
         placeItems: "center",
         padding: "120px 20px 60px",
