@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
+import SmartPlaceImage from "../../components/common/SmartPlaceImage";
+import { formatRatingSummary } from "../../utils/labels";
 import {
   formatPlacePrice,
   groupPlacesIntoRails,
@@ -12,6 +14,7 @@ import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
 function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
   const theme = resolveCategoryTheme(place.categoryName);
   const coverUrl = getPlaceGalleryUrls(place)[0];
+  const rating = formatRatingSummary(place.averageRating, place.reviewCount);
 
   return (
     <article
@@ -20,22 +23,20 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
       onClick={() => onInspect(place)}
     >
       <div className="exp-card__media">
-        <img
+        <SmartPlaceImage
           src={coverUrl}
+          fallbackSrc={getExploreFallbackImage(place.categoryName)}
           alt={place.name}
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = getExploreFallbackImage(place.categoryName);
-          }}
         />
-        <span className="exp-card__tag" title={place.categoryName || "Cultural"}>
-          <LegacyIcon name={theme.icon} />
-          <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
-        </span>
-        <span className={`exp-card__price exp-card__price--${priceKind(place)}`}>
-          {formatPlacePrice(place)}
-        </span>
+        <div className="exp-card__badges">
+          <span className="exp-card__tag" title={place.categoryName || "Cultural"}>
+            <LegacyIcon name={theme.icon} />
+            <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
+          </span>
+          <span className={`exp-card__price exp-card__price--${priceKind(place)}`}>
+            {formatPlacePrice(place)}
+          </span>
+        </div>
         <button
           type="button"
           className={`exp-card__fav ${isFav ? "is-fav" : ""}`}
@@ -58,14 +59,20 @@ function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
           </span>
         </div>
 
-        <h3 className="exp-card__title">{place.name}</h3>
+        <h3 className="exp-card__title" title={place.name}>{place.name}</h3>
         <p className="exp-card__desc">{place.description}</p>
 
         <footer className="exp-card__footer">
-          <span className="exp-card__rating">
+          <span className={`exp-card__rating ${rating.hasReviews ? "" : "is-unrated"}`.trim()}>
             <LegacyIcon name="star" />
-            {Number(place.averageRating || 0).toFixed(1)}
-            <small>({place.reviewCount || 0})</small>
+            {rating.hasReviews ? (
+              <>
+                {rating.scoreText}
+                <small>({place.reviewCount})</small>
+              </>
+            ) : (
+              <small>{rating.compactText}</small>
+            )}
           </span>
           <button
             type="button"
@@ -197,9 +204,17 @@ export default function ExploreCatalog({
         </div>
 
         {loading && (
-          <div className="exp-state" role="status">
-            <strong>Carregando locais culturais...</strong>
-            <p>Carregando locais…</p>
+          <div className="exp-skeleton-grid" role="status" aria-label="Carregando locais culturais">
+            {Array.from({ length: 8 }, (_, idx) => (
+              <div className="exp-skeleton-card" key={`skel-${idx}`} aria-hidden="true">
+                <div className="exp-skeleton-card__media rc-skel-block" />
+                <div className="exp-skeleton-card__body">
+                  <span className="rc-skel-block" style={{ width: "48%", height: 14 }} />
+                  <span className="rc-skel-block" style={{ width: "86%", height: 22 }} />
+                  <span className="rc-skel-block" style={{ width: "100%", height: 34 }} />
+                </div>
+              </div>
+            ))}
           </div>
         )}
 

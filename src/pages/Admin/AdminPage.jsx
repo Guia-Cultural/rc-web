@@ -24,7 +24,7 @@ import { feedbacksService } from "../../services/feedbacksService";
 import { REPORT_STATUS_LABEL, reportReasonLabel, reportsService } from "../../services/reportsService";
 import { placesService } from "../../services/placesService";
 import { usersService } from "../../services/usersService";
-import { formatDateTimeBR, friendlyLabel } from "../../utils/labels";
+import { formatDateTimeBR, formatScoreBR, friendlyLabel } from "../../utils/labels";
 import "./AdminPage.css";
 
 function downloadCsv(filename, csvText) {
@@ -282,12 +282,22 @@ export default function AdminPage() {
   if (authLoading) {
     return (
       <div className="admin-page">
-        <main className="adm-gate-wrap">
-          <div className="adm-card adm-gate">
-            <h1>Verificando permissões...</h1>
-            <p className="adm-muted">Validando sessão administrativa no servidor.</p>
-          </div>
-        </main>
+        <div className="admin-shell">
+          <aside className="admin-sidebar" aria-hidden="true">
+            <div className="admin-brand">
+              <strong>
+                Rota <em>Cultural</em>
+              </strong>
+              <span>Área do administrador</span>
+            </div>
+          </aside>
+          <main className="admin-main">
+            <div className="adm-card adm-gate" role="status">
+              <h1>Verificando permissões...</h1>
+              <p className="adm-muted">Validando sessão administrativa no servidor.</p>
+            </div>
+          </main>
+        </div>
       </div>
     );
   }
@@ -1129,7 +1139,7 @@ export default function AdminPage() {
                     <div className="adm-item" key={fb.id}>
                       <div className="adm-item__info">
                         <h3>
-                          {fb.placeName || `Local #${fb.locId}`} · ★ {Number(fb.assessment || 0).toFixed(1)}
+                          {fb.placeName || `Local #${fb.locId}`} · ★ {formatScoreBR(fb.assessment || 0)}
                         </h3>
                         <p>
                           Autor: <strong>{fb.userName || `Usuário #${fb.userId}`}</strong>

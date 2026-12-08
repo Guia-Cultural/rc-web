@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
+import SmartPlaceImage from "../../../components/common/SmartPlaceImage";
 import { localImage } from "../data/images";
 import { themes } from "../data/localData";
 import SectionHeader from "./SectionHeader";
@@ -143,14 +144,10 @@ export default function OtherPlacesSection({
                     }
                   }}
                 >
-                  <img
+                  <SmartPlaceImage
                     src={item.cardUrl}
+                    fallbackSrc={item.fallbackCardUrl || localImage(itemTheme.card)}
                     alt={item.name}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src = item.fallbackCardUrl || localImage(itemTheme.card);
-                    }}
                   />
                   <button
                     type="button"

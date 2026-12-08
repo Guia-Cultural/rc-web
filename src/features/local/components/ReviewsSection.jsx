@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react";
 import LegacyIcon from "../../../components/common/LegacyIcon";
-import { reviewAuthorBadge } from "../../../utils/labels";
+import { formatRatingSummary, reviewAuthorBadge } from "../../../utils/labels";
 import SectionHeader from "./SectionHeader";
 
 function Stars({ value }) {
@@ -83,6 +83,7 @@ export default function ReviewsSection({
   const average = reviews.length
     ? reviews.reduce((sum, review) => sum + Number(review.assessment || 0), 0) / reviews.length
     : 0;
+  const ratingSummary = formatRatingSummary(average, reviews.length);
 
   const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 5);
 
@@ -96,11 +97,9 @@ export default function ReviewsSection({
           <div className="rv">
             <div className="lcard t sum">
               <div className="avg">
-                <b>{average.toFixed(1).replace(".", ",")}</b>
-                <Stars value={average} />
-                <small>
-                  {reviews.length} {reviews.length === 1 ? "avaliação" : "avaliações"}
-                </small>
+                <b>{ratingSummary.scoreText}</b>
+                <Stars value={ratingSummary.hasReviews ? average : 0} />
+                <small>{ratingSummary.hasReviews ? ratingSummary.countText : "Sem avaliações ainda"}</small>
               </div>
               <div className="bars">
                 {[5, 4, 3, 2, 1].map((score) => {
