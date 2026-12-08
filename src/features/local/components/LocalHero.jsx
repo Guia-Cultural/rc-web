@@ -198,7 +198,7 @@ export default function LocalHero({
                   onClick={() => onChoosePlace(item.id)}
                 >
                   <img src={item.cardUrl} alt="" />
-                  {item.name}
+                  <span className="sty__label" title={item.name}>{item.name}</span>
                 </button>
               ))}
             </div>

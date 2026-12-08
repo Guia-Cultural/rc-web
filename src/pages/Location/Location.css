@@ -164,6 +164,21 @@
   overflow: hidden;
 }
 
+.location-page .sty {
+  max-width: min(260px, 78vw);
+}
+
+.location-page .sty img {
+  flex: none;
+}
+
+.location-page .sty__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 560px) {
   .location-page .lhero {
     padding: 96px 0 2rem;
