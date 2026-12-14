@@ -539,6 +539,14 @@
   padding: 3rem 0 5.4rem;
   position: relative;
   overflow: hidden;
+  /* ao rolar até o catálogo (paginação) o título não fica atrás do header + barra de filtros fixos */
+  scroll-margin-top: 9.5rem;
+}
+
+@media (max-width: 900px) {
+  .exp-catalog {
+    scroll-margin-top: 4.75rem;
+  }
 }
 
 .exp-catalog::before {
