@@ -15,6 +15,15 @@ html {
   scroll-padding-top: 84px;
 }
 
+/* ==========================================================================
+   NOTEBOOKS (14" e 16") — igual à refatoracaoV2: o site usa rem, então reduzir o
+   tamanho base diminui o "zoom" de tudo de uma vez. Até 1024px e acima de 1750px
+   o tamanho base continua 16px.
+========================================================================== */
+@media (min-width: 1025px) and (max-width: 1750px) { html { font-size: 15px; } }
+@media (min-width: 1025px) and (max-width: 1536px) { html { font-size: 14px; } }
+@media (min-width: 1025px) and (max-width: 1366px) { html { font-size: 13px; } }
+
 body {
   margin: 0;
   min-width: 320px;
