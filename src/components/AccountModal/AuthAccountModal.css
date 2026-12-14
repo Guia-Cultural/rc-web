@@ -1,132 +1,169 @@
+/* ==========================================================================
+   MODAIS DE CONTA — visual original da refatoracaoV2
+   - Entrar / Cadastrar / institucionais: janela .rcdlg.auth (contasRC.css)
+   - Conta: gaveta .ldrawer com menu lateral (ModalMinhaConta.css, tema azul/amarelo)
+   Diferenças deliberadas em relação à V2 (responsividade): a janela rola por dentro
+   (max-height em dvh), o botão fechar fica sempre visível e nada é cortado.
+   ========================================================================== */
+
+@keyframes rc-modal-popin {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
 .rc-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(14, 26, 61, 0.72);
+  background: rgba(16, 27, 59, 0.6);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 0;
 }
 
-.rc-modal {
+.rc-modal-backdrop .i {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+
+/* ---------- janela de login / cadastro / institucional (.rcdlg.auth) ---------- */
+.rc-modal-backdrop .rc-modal {
   position: relative;
-  width: min(520px, 100%);
-  max-height: min(92dvh, calc(100dvh - 24px));
+  box-sizing: border-box;
+  width: min(560px, 94vw);
+  max-height: min(92dvh, calc(100dvh - 16px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: #ffffff;
-  color: #111a3a;
-  border-radius: 20px;
-  padding: 28px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  font-family: var(--body, "Nunito", sans-serif);
+  background: #fff;
+  color: #101b3b;
+  border-radius: 24px;
+  padding: 1.6rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  font-family: var(--body, "Nunito", system-ui, sans-serif);
+  line-height: 1.5;
+  animation: rc-modal-popin 0.35s var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
-.rc-modal--wide {
-  width: min(820px, 100%);
-}
-
-.rc-modal__close {
+.rc-modal-backdrop .rc-modal__close {
   position: sticky;
-  top: 0;
+  top: -0.8rem;
   float: right;
-  margin: -6px -6px 4px 8px;
+  margin: -0.8rem -0.8rem 0 0.5rem;
   z-index: 6;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid #d9e1f2;
-  background: #f8fafc;
-  color: #111a3a;
-  font-size: 20px;
-  line-height: 1;
+  background: #f6f1dc;
+  color: #101b3b;
   cursor: pointer;
 }
 
-.rc-modal__close:hover {
-  background: #eef2ff;
+.rc-modal-backdrop .rc-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font: 900 1.4rem var(--body, "Nunito", sans-serif);
+  color: #101b3b;
 }
 
-.rc-modal__title {
-  margin: 0 44px 6px 0;
-  font-family: var(--brush, "Caveat Brush", cursive);
-  font-size: 1.9rem;
-  font-weight: 400;
-  line-height: 1.1;
-  color: #0e1a3d;
+.rc-modal-backdrop .rc-modal__title .i {
+  color: #ff7a1a;
 }
 
-.rc-modal__subtitle {
-  margin: 0 0 18px;
-  font-size: 0.95rem;
-  color: #4b5563;
-  line-height: 1.5;
+.rc-modal-backdrop .rc-modal__subtitle {
+  margin: 0 0 1rem;
+  font-weight: 600;
+  color: #5b6478;
 }
 
 .rc-modal__form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  gap: 0.8rem;
 }
 
 .rc-modal__row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0.8rem;
 }
 
-.rc-modal__field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #1e293b;
+.rc-modal-backdrop .rc-modal__field,
+.rc-modal-backdrop .rc-modal__field > label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #101b3b;
 }
 
-.rc-modal__field input,
-.rc-modal__field select,
-.rc-modal__field textarea {
+.rc-modal-backdrop .rc-modal__field input:not([type="checkbox"]),
+.rc-modal-backdrop .rc-modal__field select,
+.rc-modal-backdrop .rc-modal__field textarea {
+  box-sizing: border-box;
   width: 100%;
-  padding: 10px 12px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 0.95rem;
-  color: #0f172a;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #e7d9a0;
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #101b3b;
   background: #fff;
 }
 
-.rc-modal__field input:focus,
-.rc-modal__field select:focus,
-.rc-modal__field textarea:focus {
+.rc-modal-backdrop .rc-modal__field textarea {
+  resize: vertical;
+}
+
+.rc-modal-backdrop .rc-modal__field input:focus,
+.rc-modal-backdrop .rc-modal__field select:focus,
+.rc-modal-backdrop .rc-modal__field textarea:focus {
   outline: none;
-  border-color: #0e1a3d;
+  border-color: #ffc107;
+  box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.35);
+}
+
+.rc-modal-backdrop .rc-modal__field [aria-invalid="true"] {
+  border-color: #e8222b;
+  background: #fff2f2;
 }
 
 .rc-modal__password {
-  display: flex;
-  gap: 8px;
+  position: relative;
+  display: block;
 }
 
-.rc-modal__password input {
-  flex: 1;
-  min-width: 0;
+.rc-modal-backdrop .rc-modal__password input {
+  padding-right: 2.8rem;
 }
 
-.rc-modal__password-toggle {
-  flex: none;
-  padding: 7px 14px;
-  border: none;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #1e293b;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: 800;
+.rc-modal-backdrop .rc-modal__password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  padding: 0.3rem;
   cursor: pointer;
+  color: #5b6478;
 }
 
 .rc-password-rules {
@@ -137,11 +174,11 @@
   gap: 2px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #64748b;
+  color: #5b6478;
 }
 
 .rc-password-rules__item--ok {
-  color: var(--rc-success, #047857);
+  color: var(--rc-success, #12b76a);
 }
 
 /* Texto só para leitores de tela */
@@ -154,285 +191,594 @@
   white-space: nowrap;
 }
 
-.rc-modal__checkbox {
+.rc-modal-backdrop .rc-modal__checkbox {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  font-size: 0.88rem;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 700;
   line-height: 1.45;
   cursor: pointer;
 }
 
-.rc-modal__checkbox input {
-  margin-top: 3px;
+.rc-modal-backdrop .rc-modal__checkbox input {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+  accent-color: #101b3b;
 }
 
-.rc-modal__alert {
-  padding: 10px 14px;
-  border-radius: 10px;
+.rc-modal-backdrop .rc-modal__alert {
+  margin: 0 0 0.8rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
   font-size: 0.9rem;
-  font-weight: 600;
-  margin-bottom: 12px;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .rc-modal__alert--error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: #fff2f2;
+  color: #e8222b;
+  border: 1.5px solid #f5b5b8;
 }
 
 .rc-modal__alert--success {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
+  background: #d6f5e5;
+  color: #0a7a5b;
+  border: 1.5px solid #9fdcbc;
 }
 
 .rc-modal__alert--info {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
+  background: #fff0b3;
+  color: #101b3b;
+  border: 1.5px solid #f5dc84;
 }
 
-.rc-modal__btn {
+/* Botão principal (.btn dentro de .rcdlg) */
+.rc-modal-backdrop .rc-modal__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 20px;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
   border-radius: 999px;
-  border: none;
-  background: #ffcc00;
-  color: #111a3a;
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
+  border: 2px solid #ffc107;
+  background: #ffc107;
+  color: #101b3b;
+  font: 800 0.95rem var(--body, "Nunito", sans-serif);
+  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), box-shadow 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
 }
 
-.rc-modal__btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  opacity: 0.95;
+.rc-modal-backdrop .rc-modal__btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(255, 193, 7, 0.5);
 }
 
-.rc-modal__btn:disabled {
+.rc-modal-backdrop .rc-modal__btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.rc-modal__btn--secondary {
-  background: #0e1a3d;
-  color: #ffffff;
+.rc-modal-backdrop .rc-modal__btn--secondary {
+  background: #101b3b;
+  border-color: #101b3b;
+  color: #fff;
 }
 
-.rc-modal__btn--ghost {
-  background: #f1f5f9;
-  color: #1e293b;
+.rc-modal-backdrop .rc-modal__btn--ghost {
+  background: #fff;
+  border-color: #e3d79b;
+  color: #101b3b;
 }
 
-.rc-modal__btn--danger {
-  background: #fee2e2;
-  color: #b91c1c;
+.rc-modal-backdrop .rc-modal__btn--danger {
+  background: #fff;
+  border-color: #e8222b;
+  color: #e8222b;
 }
 
-.rc-modal__btn--sm {
-  padding: 7px 14px;
-  font-size: 0.82rem;
+.rc-modal-backdrop .rc-modal__btn--sm {
+  padding: 0.4rem 1.1rem;
+  font-size: 0.92rem;
 }
 
 .rc-modal__demos {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed #cbd5e1;
+  margin-top: 1rem;
+  background: #fffbea;
+  border-radius: 14px;
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.85rem;
 }
 
 .rc-modal__demos-title {
-  margin: 0 0 8px;
-  font-size: 0.82rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #64748b;
+  color: #5b6478;
 }
 
 .rc-modal__demos-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
-.rc-modal__switch {
-  margin-top: 14px;
+.rc-modal-backdrop .rc-modal__switch {
+  margin-top: 1rem;
   text-align: center;
-  font-size: 0.9rem;
-  color: #475569;
-}
-
-.rc-modal__switch button {
-  background: none;
-  border: none;
-  color: #0e1a3d;
-  font-weight: 800;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.rc-account__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 16px;
-}
-
-.rc-account__badge {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  background: #e0f2fe;
-  color: #0369a1;
-  margin-left: 8px;
-}
-
-.rc-account__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.rc-account__tab {
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
   font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
+  color: #5b6478;
 }
 
-.rc-account__tab--active {
-  background: #0e1a3d;
-  border-color: #0e1a3d;
-  color: #ffffff;
-}
-
-.rc-account__list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.rc-account__card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.rc-account__card h4 {
-  margin: 0 0 4px;
-  font-size: 0.98rem;
-  color: #0e1a3d;
-}
-
-.rc-account__card p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #475569;
-}
-
-.rc-account__card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.rc-status-pill {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 800;
-}
-
-.rc-status-pill--APROVADO {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.rc-status-pill--EM_AVALIACAO {
-  background: #fef9c3;
-  color: #a16207;
-}
-
-.rc-status-pill--REJEITADO {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.rc-modal__accordion {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.rc-modal__details {
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.rc-modal__details summary {
-  cursor: pointer;
-  font-weight: 800;
-  color: #0e1a3d;
-  font-size: 0.96rem;
-}
-
-.rc-modal__details p {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
-  color: #475569;
-  line-height: 1.5;
-}
-
-.rc-modal__inline-link {
-  border: none;
+.rc-modal-backdrop .rc-modal__switch button,
+.rc-modal-backdrop .rc-modal__inline-link {
+  border: 0;
   background: none;
   padding: 0;
   font: inherit;
-  font-weight: 800;
-  color: #1455f1;
+  font-weight: 900;
+  color: #101b3b;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .rc-modal__field-error {
-  font-size: 0.8rem;
+  display: block;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #b91c1c;
+  color: #e8222b;
+}
+
+.rc-modal__accordion {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.rc-modal-backdrop .rc-modal__details {
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid #e7d9a0;
+  background: #fffbea;
+}
+
+.rc-modal__details summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #101b3b;
+}
+
+.rc-modal__details p {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+  color: #5b6478;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   CONTA — gaveta .ldrawer (menu lateral + conteúdo), tema azul e amarelo
+   ========================================================================== */
+.rc-modal-backdrop .rc-modal--conta {
+  --conta-header-background-1: #ffc107;
+  --conta-sidebar-background-1: #eaf1ff;
+  --conta-active-background-1: #1455f1;
+  --conta-active-text-color-1: #ffffff;
+  --conta-border-color-1: #0e1a3d;
+  --conta-field-background-1: #f6f8ff;
+  --conta-muted-text-color-1: #55627f;
+  --conta-danger-color-1: #e8222b;
+  --conta-success-color-1: #12b76a;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  width: min(1000px, 94vw);
+  height: min(740px, 90dvh);
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+  color: #101b3b;
+  animation: rc-modal-popin 0.35s var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+.rc-modal--conta .dr-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.4rem 1rem;
+  background: var(--conta-sidebar-background-1);
+  border-right: 3px solid var(--conta-border-color-1);
+}
+
+.rc-modal--conta .dr-prof {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0 1rem;
+  text-align: center;
+  border-bottom: 2px dashed color-mix(in srgb, var(--conta-header-background-1) 60%, #fff);
+}
+
+.rc-modal--conta .dr-prof b {
+  font: 900 1.1rem var(--body, "Nunito", sans-serif);
+  color: #000;
+  word-break: break-word;
+}
+
+.rc-modal--conta .dr-prof small {
+  font-weight: 800;
+  color: var(--conta-active-background-1);
+}
+
+.rc-modal--conta .dr-av {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--conta-active-background-1);
+  color: #fff;
+  font: 900 2.1rem var(--body, "Nunito", sans-serif);
+  box-shadow: 0 0 0 5px var(--conta-header-background-1);
+}
+
+.rc-modal--conta .dr-tabs {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.rc-modal--conta .dr-tabs button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  font: 800 0.95rem var(--body, "Nunito", sans-serif);
+  color: #000;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), translate 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.rc-modal--conta .dr-tabs button:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+@media (min-width: 761px) {
+  .rc-modal--conta .dr-tabs button:hover {
+    translate: 3px 0;
+  }
+}
+
+.rc-modal--conta .dr-tabs button[aria-selected="true"] {
+  background: var(--conta-active-background-1);
+  color: var(--conta-active-text-color-1);
+}
+
+.rc-modal--conta .dr-tabs .i {
+  color: var(--conta-active-background-1);
+}
+
+.rc-modal--conta .dr-tabs button[aria-selected="true"] .i {
+  color: var(--conta-active-text-color-1);
+}
+
+.rc-modal--conta .dr-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rc-modal--conta .dr-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex: none;
+  padding: 1.1rem 1.5rem;
+  background: var(--conta-header-background-1);
+  color: #000;
+  border-bottom: 3px solid var(--conta-border-color-1);
+}
+
+.rc-modal--conta .dr-h h2 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0;
+  font: 900 1.35rem var(--body, "Nunito", sans-serif);
+  color: #000;
+}
+
+.rc-modal--conta .dr-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  color: #101b3b;
+  cursor: pointer;
+}
+
+.rc-modal--conta .dr-b {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.4rem 1.6rem 2rem;
+}
+
+/* Formulários */
+.rc-modal--conta .rc-modal__form {
+  gap: 1.1rem;
+}
+
+.rc-modal--conta .rc-modal__row {
+  gap: 0.8rem;
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field,
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field > label {
+  gap: 0.35rem;
+  font-size: 0.92rem;
+  color: var(--conta-border-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field input:not([type="checkbox"]),
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field select,
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field textarea {
+  font: 700 1rem var(--body, "Nunito", sans-serif);
+  color: var(--conta-border-color-1);
+  border: 3px solid var(--conta-border-color-1);
+  transition: border-color 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), box-shadow 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), background 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field textarea {
+  min-height: 120px;
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field input:focus,
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field select:focus,
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field textarea:focus {
+  border-color: var(--conta-active-background-1);
+  box-shadow: 4px 4px 0 var(--conta-header-background-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__field input[readonly] {
+  background: var(--conta-field-background-1);
+  color: var(--conta-muted-text-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__subtitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--conta-muted-text-color-1);
+}
+
+.rc-modal--conta .rc-modal__field-error {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--conta-danger-color-1);
+}
+
+.rc-modal--conta .rc-modal__demos-title,
+.rc-modal--conta .sec-h {
+  margin: 1.8rem 0 0.8rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 3px dashed var(--conta-header-background-1);
+  font: 900 1.15rem var(--body, "Nunito", sans-serif);
+  color: var(--conta-border-color-1);
+}
+
+/* Botões da conta (.btn 3px + sombra deslocada) */
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn {
+  gap: 0.5rem;
+  font: 900 0.95rem var(--body, "Nunito", sans-serif);
+  color: var(--conta-border-color-1);
+  background: var(--conta-header-background-1);
+  border: 3px solid var(--conta-border-color-1);
+  padding: 0.6rem 1.3rem;
+  box-shadow: 3px 3px 0 var(--conta-border-color-1);
+  transition: background 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), color 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), box-shadow 0.4s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn:hover:not(:disabled) {
+  transform: none;
+  background: var(--conta-active-background-1);
+  color: var(--conta-active-text-color-1);
+  box-shadow: 3px 3px 0 var(--conta-border-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--ghost {
+  background: #fff;
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--ghost:hover:not(:disabled) {
+  background: var(--conta-sidebar-background-1);
+  color: var(--conta-border-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--secondary {
+  background: var(--conta-active-background-1);
+  color: var(--conta-active-text-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--danger {
+  background: #fff;
+  color: var(--conta-danger-color-1);
+  border-color: var(--conta-danger-color-1);
+  box-shadow: 3px 3px 0 var(--conta-danger-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--danger:hover:not(:disabled) {
+  background: var(--conta-danger-color-1);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--conta-danger-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__btn--sm {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.82rem;
+  box-shadow: 2px 2px 0 var(--conta-border-color-1);
+}
+
+.rc-modal-backdrop .rc-modal--conta .rc-modal__inline-link {
+  color: var(--conta-active-background-1);
+}
+
+/* Listas (favoritos, viagens, avaliações, locais) */
+.rc-modal--conta .rc-account__list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+}
+
+.rc-modal--conta .rc-account__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  background: #fff;
+  border: 3px solid var(--conta-border-color-1);
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 var(--conta-header-background-1);
+  transition: translate 0.5s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1)), box-shadow 0.5s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.rc-modal--conta .rc-account__card:hover {
+  translate: 0 -2px;
+  box-shadow: 4px 6px 0 var(--conta-header-background-1);
+}
+
+.rc-modal--conta .rc-account__card > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.rc-modal--conta .rc-account__card h4 {
+  margin: 0 0 0.1rem;
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--conta-border-color-1);
+  overflow-wrap: anywhere;
+}
+
+.rc-modal--conta .rc-account__card p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--conta-muted-text-color-1);
+}
+
+.rc-modal--conta .rc-account__list > p {
+  margin: 0;
+  padding: 1.1rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--conta-muted-text-color-1);
+  border: 3px dashed #c9d6f5;
+  border-radius: 18px;
+}
+
+.rc-account__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rc-modal-backdrop .rc-status-pill {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  border: 2px solid #0e1a3d;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #101b3b;
+}
+
+.rc-status-pill--APROVADO {
+  background: #d6f5e5;
+}
+
+.rc-status-pill--EM_AVALIACAO {
+  background: #fff1b8;
+}
+
+.rc-status-pill--REJEITADO {
+  background: #ffd9db;
+}
+
+/* ---------- celular e telas baixas ---------- */
+@media (max-width: 560px) {
+  .rc-modal__row {
+    grid-template-columns: 1fr;
+  }
+  .rc-modal--conta .rc-account__card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .rc-modal-backdrop .rc-modal--conta {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .rc-modal--conta .dr-side {
+    flex-direction: row;
+    max-height: none;
+    padding: 0.6rem;
+    border-right: 0;
+    border-bottom: 3px solid var(--conta-border-color-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .rc-modal--conta .dr-prof {
+    display: none;
+  }
+  .rc-modal--conta .dr-tabs {
+    display: flex;
+    overflow: visible;
+  }
+  .rc-modal--conta .dr-tabs button {
+    flex: none;
+  }
 }
 
 @media (max-width: 640px), (max-height: 560px) {
-  .rc-modal {
-    padding: 18px 16px 20px;
+  .rc-modal-backdrop .rc-modal:not(.rc-modal--conta) {
+    padding: 1.2rem 1rem 1.4rem;
   }
-  .rc-modal__row {
-    grid-template-columns: 1fr;
+  .rc-modal--conta .dr-b {
+    padding: 1rem 1rem 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-modal-backdrop .rc-modal {
+    animation: none;
   }
 }

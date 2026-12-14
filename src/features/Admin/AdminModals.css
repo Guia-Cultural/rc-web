@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Modais da área administrativa — visual original da V2 (BlocoDRej/BlocoDAsk + PaginaAreaAdmin.css):
+   janela 460px, faixa amarela de 8px no topo, raio 28px, título em Caveat Brush,
+   botões pill brancos (cancelar com borda navy, confirmar/rejeitar em vermelho).
+   Diferença deliberada: a janela fica centralizada (na V2 ela ficava no canto superior esquerdo)
+   e rola por dentro em telas baixas.
+   ========================================================================== */
+@keyframes adm-modal-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.adm-modal-backdrop {
+  background: rgba(16, 27, 59, 0.6);
+  backdrop-filter: blur(3px);
+  padding: 0;
+}
+
+.adm-modal-backdrop .adm-modal {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  width: min(460px, 92vw);
+  box-sizing: border-box;
+  border: 0;
+  border-top: 8px solid #ffc107;
+  border-radius: 28px;
+  padding: 1.6rem;
+  box-shadow: 0 30px 80px rgba(16, 27, 59, 0.45);
+  color: #101b3b;
+  font-weight: 600;
+  animation: adm-modal-rise 0.3s var(--ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+.adm-modal-backdrop .adm-modal h3 {
+  margin: 0;
+  font: 400 2rem var(--adm-brush, "Caveat Brush", cursive);
+  color: #101b3b;
+}
+
+.adm-modal-backdrop .adm-modal__sub {
+  margin: 0;
+  font-size: 1rem;
+  color: #101b3b;
+}
+
+.adm-modal-backdrop .adm-quick-chips {
+  margin: 0;
+}
+
+.adm-modal-backdrop .adm-modal form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.adm-modal-backdrop .adm-field {
+  gap: 0.35rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.adm-modal-backdrop .adm-field textarea {
+  box-sizing: border-box;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1.5px solid #e3d79b;
+  font: 800 1rem var(--adm-body, "Nunito", sans-serif);
+  color: #101b3b;
+}
+
+.adm-modal-backdrop .adm-field textarea:focus {
+  outline: none;
+  border-color: #ffc107;
+  box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.35);
+}
+
+.adm-modal-backdrop .adm-err {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #e8222b;
+}
+
+.adm-modal-backdrop .adm-modal__actions {
+  margin: 0;
+  gap: 0.6rem;
+}
+
+.adm-modal-backdrop .adm-modal__actions .adm-btn {
+  padding: 0.5rem 1.2rem;
+  font: 800 1rem var(--adm-body, "Nunito", sans-serif);
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.adm-modal-backdrop .adm-modal__actions .adm-btn--ghost {
+  background: #fff;
+  border-color: #101b3b;
+  color: #101b3b;
+}
+
+.adm-modal-backdrop .adm-modal__actions .adm-btn--red {
+  background: #fff;
+  border-color: #e8222b;
+  color: #e8222b;
+}
+
+.adm-modal-backdrop .adm-modal__actions .adm-btn--red:hover:not(:disabled) {
+  background: #e8222b;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(232, 34, 43, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-modal-backdrop .adm-modal {
+    animation: none;
+  }
+}
