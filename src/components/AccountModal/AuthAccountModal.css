@@ -452,7 +452,12 @@
 
 .rc-modal--conta .dr-tabs button:hover {
   background: rgba(255, 255, 255, 0.75);
-  translate: 3px 0;
+}
+
+@media (min-width: 761px) {
+  .rc-modal--conta .dr-tabs button:hover {
+    translate: 3px 0;
+  }
 }
 
 .rc-modal--conta .dr-tabs button[aria-selected="true"] {
