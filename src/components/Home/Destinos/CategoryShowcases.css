@@ -1,0 +1,320 @@
+/* ==========================================================================
+   VITRINES POR CATEGORIA — carrossel horizontal por categoria (Home)
+   Cores/ícone vêm do tema da categoria (--c, --cs). Sem altura fixa em px nos textos:
+   só o card (item) reserva altura para o skeleton ter a mesma dimensão do card real.
+========================================================================== */
+
+.vitrines {
+  --vitrine-card-w: 285px;
+  --vitrine-card-h: 421px;
+  margin-top: 1.4rem;
+}
+
+.vitrine {
+  margin-bottom: 2.2rem;
+}
+
+.vitrine:last-child {
+  margin-bottom: 0;
+}
+
+.vitrine__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.vitrine__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-weight: 900;
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem);
+  line-height: 1.2;
+  color: var(--navy, #101b3b);
+}
+
+.vitrine__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vitrine__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c, var(--navy, #101b3b));
+  color: #fff;
+}
+
+.vitrine__count {
+  flex: none;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--rc-muted, #5b6478);
+}
+
+.vitrine__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.vitrine__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 2px solid var(--c, var(--navy, #101b3b));
+  background: #fff;
+  color: var(--c, var(--navy, #101b3b));
+  font-weight: 900;
+  font-size: 0.88rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.vitrine__all:hover {
+  background: var(--c, var(--navy, #101b3b));
+  color: #fff;
+}
+
+.vitrine__all .i,
+.vitrine__arrows .i,
+.vitrine__icon .i,
+.vitrine__more-icon .i {
+  width: 1.12em;
+  height: 1.12em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: inline-block;
+}
+
+.vitrine__arrows {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.vitrine__arrows button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--c, var(--navy, #101b3b));
+  background: #fff;
+  color: var(--c, var(--navy, #101b3b));
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.vitrine__arrows button:hover:not(:disabled) {
+  background: var(--c, var(--navy, #101b3b));
+  color: #fff;
+}
+
+.vitrine__arrows button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.vitrine__all:focus-visible,
+.vitrine__arrows button:focus-visible,
+.vitrine__more:focus-visible,
+.vitrine__state .button:focus-visible {
+  outline: 3px solid var(--c, #1455f1);
+  outline-offset: 3px;
+}
+
+.vitrine__viewport {
+  min-width: 0;
+}
+
+.vitrine__track {
+  list-style: none;
+  margin: -10px 0 -14px;
+  padding: 10px 4px 26px;
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vitrine__track::-webkit-scrollbar {
+  display: none;
+}
+
+.vitrine__track:focus-visible {
+  outline: 3px solid var(--c, #1455f1);
+  outline-offset: -3px;
+  border-radius: 24px;
+}
+
+.vitrine__item {
+  flex: 0 0 var(--vitrine-card-w);
+  width: var(--vitrine-card-w);
+  min-width: 0;
+  min-height: var(--vitrine-card-h);
+  display: flex;
+  scroll-snap-align: start;
+}
+
+.vitrine__item > .exp-card,
+.vitrine__item > .vitrine__skeleton-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Poucos locais: os cards crescem um pouco para não deixar a linha vazia (sem setas) */
+.vitrine__track--few .vitrine__item {
+  flex: 1 1 var(--vitrine-card-w);
+  width: auto;
+  max-width: 420px;
+}
+
+/* Skeleton com as mesmas dimensões do card real */
+.vitrine__skeleton-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.vitrine__track--skeleton {
+  overflow-x: hidden;
+}
+
+/* Último cartão do carrossel: atalho para o Explorar quando existem mais locais */
+.vitrine__item--more {
+  flex-basis: 200px;
+  width: 200px;
+}
+
+.vitrine__more {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.2rem;
+  text-align: center;
+  text-decoration: none;
+  color: var(--c, var(--navy, #101b3b));
+  background: var(--cs, #fff3e0);
+  border: 2px dashed var(--c, var(--navy, #101b3b));
+  border-radius: 24px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.vitrine__more:hover {
+  background: #fff;
+  transform: translateY(-4px);
+}
+
+.vitrine__more strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.vitrine__more small {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--rc-muted, #5b6478);
+  overflow-wrap: anywhere;
+}
+
+.vitrine__more-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c, var(--navy, #101b3b));
+  color: #fff;
+}
+
+/* Cards da vitrine: título sempre com 2 linhas reservadas para todos os cards terem a mesma altura */
+.vitrine .exp-card__title {
+  min-height: calc(2 * 1.25 * 1.15rem);
+}
+
+/* Erro / vazio */
+.vitrine__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.2rem 1.4rem;
+  border: 2px dashed var(--c, #e7d9a0);
+  border-radius: 20px;
+  background: var(--cs, #fffbea);
+  color: var(--navy, #101b3b);
+}
+
+.vitrine__state p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.vitrine__state--page {
+  align-items: center;
+  text-align: center;
+  padding: 2.4rem 1.4rem;
+}
+
+@media (max-width: 640px) {
+  .vitrines {
+    --vitrine-card-h: 410px;
+  }
+
+  .vitrine__item {
+    flex-basis: min(var(--vitrine-card-w), 80%);
+    width: min(var(--vitrine-card-w), 80%);
+  }
+
+  .vitrine__item--more {
+    flex-basis: 170px;
+    width: 170px;
+  }
+
+  .vitrine__actions {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+
+  .vitrine__arrows button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .vitrine__all {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine__track {
+    scroll-behavior: auto;
+  }
+}
