@@ -1,8 +1,8 @@
 import { apiRequest } from "./apiClient";
 
 export const categoriesService = {
-  getAll() {
-    return apiRequest("/categories");
+  getAll({ signal } = {}) {
+    return apiRequest("/categories", { signal });
   },
   getById(id) {
     return apiRequest(`/categories/${id}`);

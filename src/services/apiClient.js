@@ -64,7 +64,7 @@ const DEFAULT_STATUS_MESSAGES = {
 };
 
 export async function apiRequest(path, options = {}) {
-  const { method = "GET", body, headers = {}, params, skipUnauthorizedEvent = false } = options;
+  const { method = "GET", body, headers = {}, params, skipUnauthorizedEvent = false, signal } = options;
 
   let url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
   if (params && typeof params === "object") {
@@ -103,8 +103,11 @@ export async function apiRequest(path, options = {}) {
       method,
       headers: finalHeaders,
       body: finalBody,
+      signal,
     });
-  } catch {
+  } catch (err) {
+    // Requisição cancelada (AbortController): quem chamou decide ignorar, não é erro de rede
+    if (err?.name === "AbortError") throw err;
     throw new ApiError(
       "Não foi possível conectar ao servidor da API. Verifique se o backend está em execução.",
       0
