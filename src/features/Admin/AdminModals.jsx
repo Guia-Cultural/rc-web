@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
+import { useModalFocus } from "../../hooks/useModalFocus";
+import "./AdminModals.css";
 
 const QUICK_REASONS = [
   "Informações ou endereço incompletos.",
@@ -20,8 +22,10 @@ export function AdminRejectModal({
 }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
+  const modalRef = useRef(null);
 
   useBodyScrollLock(Boolean(place));
+  useModalFocus(modalRef, Boolean(place));
 
   useEffect(() => {
     if (!place) return undefined;
@@ -57,7 +61,7 @@ export function AdminRejectModal({
       aria-label={`Rejeitar ${place.name}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="adm-modal">
+      <div className="adm-modal" ref={modalRef}>
         <h3>{title || `Rejeitar local #${place.id}`}</h3>
         <p className="adm-modal__sub">
           Informe o motivo para <strong>{place.name}</strong>:
@@ -83,6 +87,7 @@ export function AdminRejectModal({
           <label className="adm-field">
             Justificativa (até 500 caracteres)
             <textarea
+              data-autofocus
               rows={3}
               maxLength={500}
               value={reason}
@@ -110,7 +115,9 @@ export function AdminRejectModal({
 }
 
 export function AdminConfirmModal({ request, busy, onConfirm, onClose }) {
+  const modalRef = useRef(null);
   useBodyScrollLock(Boolean(request));
+  useModalFocus(modalRef, Boolean(request));
 
   useEffect(() => {
     if (!request) return undefined;
@@ -131,7 +138,7 @@ export function AdminConfirmModal({ request, busy, onConfirm, onClose }) {
       aria-label={request.title}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="adm-modal">
+      <div className="adm-modal" ref={modalRef}>
         <h3>{request.title}</h3>
         <p className="adm-modal__sub">{request.message}</p>
         <div className="adm-modal__actions">
