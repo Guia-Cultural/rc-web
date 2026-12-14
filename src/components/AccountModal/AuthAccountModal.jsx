@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
 import { feedbacksService } from "../../services/feedbacksService";
@@ -22,6 +23,7 @@ import {
   validatePlacePhotos,
 } from "../../utils/placePhotos";
 import ImageFilePreviews from "../common/ImageFilePreviews";
+import LegacyIcon from "../common/LegacyIcon";
 import "./AuthAccountModal.css";
 
 const INSTITUTIONAL_CONTENT = {
@@ -126,7 +128,7 @@ function PasswordField({ label, children, ...inputProps }) {
           aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? "Ocultar" : "Mostrar"}
+          <LegacyIcon name={visible ? "eye-off" : "eye"} />
         </button>
       </div>
       {children}
@@ -182,6 +184,8 @@ function AuthAccountModalContent({
   updateProfile,
 }) {
   const navigate = useNavigate();
+  const dialogRef = useRef(null);
+  useModalFocus(dialogRef, true);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -643,23 +647,38 @@ function AuthAccountModalContent({
   };
 
   const institutional = INSTITUTIONAL_CONTENT[modalAberto];
+  const isConta = modalAberto === "conta" && Boolean(user);
+  const contaTabs = [
+    { id: "dados", label: "Meus dados", icon: "user" },
+    { id: "favoritos", label: "Favoritos", icon: "heart" },
+    { id: "viagens", label: "Minhas viagens", icon: "map" },
+    { id: "avaliacoes", label: "Avaliações", icon: "star" },
+    { id: "atividades", label: "Atividades", icon: "clock" },
+    ...(user && (user.role === "NATIVO" || user.role === "ADMIN") ? [{ id: "locais", label: "Meus locais", icon: "pin" }] : []),
+  ];
+  const currentTab = contaTabs.find((t) => t.id === tab) || contaTabs[0];
 
   return (
     <div
       className="rc-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="rc-modal-title"
       onClick={(e) => e.target === e.currentTarget && closeModal()}
     >
-      <div className={`rc-modal ${modalAberto === "conta" ? "rc-modal--wide" : ""}`}>
-        <button type="button" className="rc-modal__close" onClick={closeModal} aria-label="Fechar modal">
-          ×
-        </button>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="rc-modal-title"
+        className={`rc-modal ${isConta ? "rc-modal--conta" : ""}`}
+      >
+        {!isConta && (
+          <button type="button" className="rc-modal__close" onClick={closeModal} aria-label="Fechar modal">
+            <LegacyIcon name="x" />
+          </button>
+        )}
 
         {modalAberto === "entrar" && (
           <>
-            <h2 id="rc-modal-title" className="rc-modal__title">Entrar no Rota Cultural</h2>
+            <h2 id="rc-modal-title" className="rc-modal__title"><LegacyIcon name="key" />Entrar no Rota Cultural</h2>
             <p className="rc-modal__subtitle">
               Acesse sua conta para favoritar locais, avaliar experiências e salvar seus roteiros.
             </p>
@@ -668,6 +687,7 @@ function AuthAccountModalContent({
               <label className="rc-modal__field">
                 E-mail
                 <input
+                  data-autofocus
                   type="email"
                   required
                   value={loginEmail}
@@ -728,7 +748,7 @@ function AuthAccountModalContent({
 
         {modalAberto === "cadastrar" && (
           <>
-            <h2 id="rc-modal-title" className="rc-modal__title">Criar conta</h2>
+            <h2 id="rc-modal-title" className="rc-modal__title"><LegacyIcon name="user" />Criar conta</h2>
             <p className="rc-modal__subtitle">
               Cadastre-se gratuitamente para planejar viagens e personalizar seus roteiros culturais.
             </p>
@@ -737,6 +757,7 @@ function AuthAccountModalContent({
               <label className="rc-modal__field">
                 Nome completo
                 <input
+                  data-autofocus
                   type="text"
                   required
                   maxLength={150}
@@ -866,96 +887,57 @@ function AuthAccountModalContent({
           </>
         )}
 
-        {modalAberto === "conta" && user && (
+        {isConta && (
           <>
-            <div className="rc-account__header">
-              <div>
-                <h2 id="rc-modal-title" className="rc-modal__title" style={{ marginBottom: 4 }}>
-                  {user.name}
-                  <span className="rc-account__badge">{friendlyLabel(user.role)}</span>
-                </h2>
-                <p className="rc-modal__subtitle" style={{ marginBottom: 0 }}>
-                  {user.email}
-                </p>
+            <aside className="dr-side">
+              <div className="dr-prof">
+                <span className="dr-av" aria-hidden="true">{(user.name || "?").trim().charAt(0).toUpperCase()}</span>
+                <b>{user.name}</b>
+                <small>{friendlyLabel(user.role)}</small>
               </div>
-              <div className="rc-account__card-actions">
+              <div className="dr-tabs" role="tablist" aria-label="Seções da conta" aria-orientation="vertical">
+                {contaTabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => selectTab(t.id)}
+                  >
+                    <LegacyIcon name={t.icon} />
+                    {t.label}
+                  </button>
+                ))}
                 {user.role === "ADMIN" && (
                   <button
                     type="button"
-                    className="rc-modal__btn rc-modal__btn--secondary rc-modal__btn--sm"
                     onClick={() => {
                       closeModal();
                       navigate("/admin");
                     }}
                   >
-                    Painel Admin
+                    <LegacyIcon name="shield" />
+                    Painel do administrador
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="rc-modal__btn rc-modal__btn--danger rc-modal__btn--sm"
-                  onClick={() => {
-                    logout();
-                    closeModal();
-                  }}
-                >
-                  Sair
+              </div>
+            </aside>
+            <div className="dr-main">
+              <div className="dr-h">
+                <h2 id="rc-modal-title">
+                  <LegacyIcon name={currentTab.icon} />
+                  {currentTab.label}
+                </h2>
+                <button type="button" className="dr-x" onClick={closeModal} aria-label="Fechar modal">
+                  <LegacyIcon name="x" />
                 </button>
               </div>
-            </div>
-
+              <div className="dr-b" role="tabpanel">
             {user.nativeRequested && user.role === "USUARIO" && (
               <div className="rc-modal__alert rc-modal__alert--info">
                 Sua solicitação para o perfil <strong>Nativo</strong> está aguardando aprovação de um administrador.
               </div>
             )}
-
-            <div className="rc-account__tabs">
-              <button
-                type="button"
-                className={`rc-account__tab ${tab === "dados" ? "rc-account__tab--active" : ""}`}
-                onClick={() => selectTab("dados")}
-              >
-                Meus dados
-              </button>
-              <button
-                type="button"
-                className={`rc-account__tab ${tab === "favoritos" ? "rc-account__tab--active" : ""}`}
-                onClick={() => selectTab("favoritos")}
-              >
-                Favoritos
-              </button>
-              <button
-                type="button"
-                className={`rc-account__tab ${tab === "viagens" ? "rc-account__tab--active" : ""}`}
-                onClick={() => selectTab("viagens")}
-              >
-                Minhas viagens
-              </button>
-              <button
-                type="button"
-                className={`rc-account__tab ${tab === "avaliacoes" ? "rc-account__tab--active" : ""}`}
-                onClick={() => selectTab("avaliacoes")}
-              >
-                Avaliações
-              </button>
-              <button
-                type="button"
-                className={`rc-account__tab ${tab === "atividades" ? "rc-account__tab--active" : ""}`}
-                onClick={() => selectTab("atividades")}
-              >
-                Atividades
-              </button>
-              {(user.role === "NATIVO" || user.role === "ADMIN") && (
-                <button
-                  type="button"
-                  className={`rc-account__tab ${tab === "locais" ? "rc-account__tab--active" : ""}`}
-                  onClick={() => selectTab("locais")}
-                >
-                  Meus locais
-                </button>
-              )}
-            </div>
 
             {error && <div className="rc-modal__alert rc-modal__alert--error" role="alert">{error}</div>}
             {success && <div className="rc-modal__alert rc-modal__alert--success" role="status">{success}</div>}
@@ -1097,6 +1079,25 @@ function AuthAccountModalContent({
                   </button>
                 </div>
               </form>
+            )}
+
+            {tab === "dados" && (
+              <>
+                <h3 className="sec-h">Sessão e conta</h3>
+                <div className="rc-account__card-actions">
+                  <button
+                    type="button"
+                    className="rc-modal__btn rc-modal__btn--ghost"
+                    onClick={() => {
+                      logout();
+                      closeModal();
+                    }}
+                  >
+                    <LegacyIcon name="logout" />
+                    Sair
+                  </button>
+                </div>
+              </>
             )}
 
             {tab === "favoritos" && (
@@ -1584,6 +1585,8 @@ function AuthAccountModalContent({
                 )}
               </div>
             )}
+              </div>
+            </div>
           </>
         )}
 
