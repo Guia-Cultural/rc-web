@@ -1,6 +1,5 @@
 import { HOME_IMAGES as IMG } from "../data/homeData.js";
 import { resolveAssetUrl } from "../../../services/apiClient";
-import { applyAdaptiveImageFrame } from "../../../utils/adaptiveImage";
 import { formatRatingSummary } from "../../../utils/labels";
 import { fetchAddressByCep } from "../../../utils/viacep";
 import { formatPlacePrice, isFoodCategory, isLodgingCategory, priceKind } from "../../explorar/exploreHelpers";
@@ -64,10 +63,7 @@ export function initializeHomeInteractions({
   navigate,
   apiPlaces = [],
   apiCategories = [],
-  placesLoading = false,
-  placesError = "",
-  favoriteIds = [],
-  onToggleFavorite,
+  registerPlaceDialog,
   onRecommend,
 }) {
   const cleanups = [];
@@ -403,25 +399,15 @@ export function initializeHomeInteractions({
       hs.onsubmit = (e) => {
         e.preventDefault();
         const q = $("#hq")?.value?.trim() || "";
-        if ($("#pq")) $("#pq").value = q;
-        filterState.q = q;
-        filterState.n = 8;
-        renderPlacesList();
-        $("#locais")?.scrollIntoView({ behavior: "smooth" });
-        showToast(q ? `Buscando por “${q}”` : "Mostrando todos os locais aprovados");
+        navigate(q ? `/explorar?q=${encodeURIComponent(q)}` : "/explorar");
       };
     }
     applyTheme(0, false);
   }
 
-  // Destinos / Explorar Section driven by real backend places & categories
-  const filterState = { catId: null, q: "", uf: "", price: "all", n: 8 };
+  // Destinos: cards de categoria (#cats) levam ao Explorar já filtrado pela categoria.
+  // As vitrines por categoria (carrosséis) são renderizadas em React; aqui fica só o diálogo de detalhes.
   const catsEl = $("#cats");
-  const pufEl = $("#puf");
-  const pgridEl = $("#pgrid");
-  const pcountEl = $("#pcount");
-  const pmoreEl = $("#pmore");
-
   if (catsEl) {
     const cardsToRender = apiCategories.length
       ? apiCategories.map((cat) => ({ id: cat.id, name: cat.name, visual: findCategoryVisual(cat.name) }))
@@ -433,7 +419,7 @@ export function initializeHomeInteractions({
         ({ id, name, visual }) => `
         <button type="button" class="destinos__category reveal reveal--visible"
           style="--destinos-card-color:${visual.color};--destinos-accent:${visual.accent};--destinos-rotation:${name.length % 2 ? "3deg" : "-3deg"}"
-          data-cat-id="${id ?? ""}" data-cat-name="${esc(name)}" aria-pressed="false">
+          data-cat-id="${id ?? ""}" data-cat-name="${esc(name)}">
           <span class="destinos__image"><img src="${visual.src || IMG[visual.img]}" alt="${esc(name)}"></span>
           <span class="destinos__tag">${ico(visual.icon)}${esc(name)}</span>
           <span class="destinos__copy"><b>${esc(visual.title)}</b><small>${esc(visual.sub)}</small></span>
@@ -441,205 +427,50 @@ export function initializeHomeInteractions({
         </button>`
       )
       .join("");
-  }
-
-  if (pufEl) {
-    const ufs = [...new Set(apiPlaces.map((p) => p.state).filter(Boolean))].sort();
-    pufEl.innerHTML = '<option value="">Todos os estados</option>' + ufs.map((u) => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
-  }
-
-  function renderPlacesList() {
-    if (!pgridEl || !pcountEl) return;
-
-    $$(".destinos__category").forEach((b) => {
-      const isMatch = filterState.catId && String(b.dataset.catId) === String(filterState.catId);
-      b.setAttribute("aria-pressed", String(Boolean(isMatch)));
-    });
-    $$("#pp button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === filterState.price)));
-
-    if (placesLoading) {
-      pcountEl.textContent = "Carregando locais culturais do servidor...";
-      pgridEl.innerHTML = Array.from({ length: 8 }, () => `
-        <article class="destinos__place-card destinos__place-card--skeleton" aria-hidden="true">
-          <div class="destinos__image rc-skel-block"></div>
-          <div class="destinos__place-content">
-            <span class="rc-skel-block" style="width:52%;height:20px"></span>
-            <span class="rc-skel-block" style="width:88%;height:22px;margin-top:4px"></span>
-            <span class="rc-skel-block" style="width:65%;height:16px"></span>
-            <span class="rc-skel-block" style="width:100%;height:36px;margin-top:auto;border-radius:999px"></span>
-          </div>
-        </article>`).join("");
-      if (pmoreEl) pmoreEl.hidden = true;
-      return;
-    }
-
-    if (placesError) {
-      pcountEl.textContent = "Não foi possível carregar os locais.";
-      pgridEl.innerHTML = `<div class="destinos__empty"><h3>Erro ao carregar locais</h3><p>${esc(placesError)}</p></div>`;
-      if (pmoreEl) pmoreEl.hidden = true;
-      return;
-    }
-
-    const qNorm = normalizeStr(filterState.q);
-    const filtered = apiPlaces.filter((p) => {
-      if (filterState.catId && String(p.catId) !== String(filterState.catId)) return false;
-      if (filterState.uf && p.state !== filterState.uf) return false;
-      if (filterState.price === "free" && p.price !== "GRATUITO") return false;
-      // Preço não informado (null) não entra em "gratuitos" nem em "pagos"
-      if (filterState.price === "paid" && priceKind(p) !== "paid") return false;
-      if (qNorm) {
-        const hay = normalizeStr(`${p.name} ${p.city} ${p.state} ${p.categoryName || ""} ${p.description || ""}`);
-        if (!hay.includes(qNorm)) return false;
-      }
-      return true;
-    });
-
-    pcountEl.textContent = `${filtered.length} ${filtered.length === 1 ? "local encontrado" : "locais encontrados"}`;
-
-    if (!filtered.length) {
-      pgridEl.innerHTML =
-        '<div class="destinos__empty"><h3>Nenhum local encontrado</h3><p>Tente outra categoria ou limpe os filtros.</p><button type="button" class="button" id="pEmptyClr">Limpar filtros</button></div>';
-      const clr = $("#pEmptyClr");
-      if (clr) {
-        clr.onclick = () => resetFilters();
-      }
-      if (pmoreEl) pmoreEl.hidden = true;
-      return;
-    }
-
-    pgridEl.innerHTML = filtered
-      .slice(0, filterState.n)
-      .map((p, k) => {
-        const visual = findCategoryVisual(p.categoryName || "");
-        const isFav = favoriteIds.includes(p.id);
-        const priceClass = `destinos__price--${priceKind(p)}`;
-        const fallbackImg = IMG[visual.img] || getExploreFallbackImage(p.categoryName);
-        return `
-          <article class="destinos__place-card" style="--destinos-delay:${(k % 4) * 0.07}s">
-            <div class="destinos__image" data-place-id="${p.id}">
-              <img src="${getPlaceImage(p)}" alt="${esc(p.name)}" data-fallback="${esc(fallbackImg)}" loading="lazy">
-              <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(p.price, p.estimatedCost))}</span>
-              <button type="button" class="destinos__favorite" data-fav-id="${p.id}" aria-pressed="${isFav}" aria-label="Favoritar ${esc(p.name)}">${ico("heart")}</button>
-            </div>
-            <div class="destinos__place-content">
-              <span class="destinos__place-category" style="--destinos-card-color:${visual.color}">${ico(visual.icon)}${esc(p.categoryName || "Cultural")}</span>
-              <h4 class="destinos__place-title" title="${esc(p.name)}" data-place-id="${p.id}">${esc(p.name)}</h4>
-              <span class="destinos__place-location">${ico("pin")}${esc(p.city)}, ${esc(p.state)}</span>
-              <button type="button" class="button button--ghost" data-place-id="${p.id}">Ver detalhes</button>
-            </div>
-          </article>`;
-      })
-      .join("");
-
-    pgridEl.querySelectorAll(".destinos__image img").forEach((imgEl) => {
-      applyAdaptiveImageFrame(imgEl, imgEl.dataset.fallback || "");
-    });
-
-    if (pmoreEl) {
-      pmoreEl.hidden = filtered.length <= filterState.n;
-    }
-  }
-
-  function resetFilters() {
-    Object.assign(filterState, { catId: null, q: "", uf: "", price: "all", n: 8 });
-    if ($("#pq")) $("#pq").value = "";
-    if ($("#puf")) $("#puf").value = "";
-    renderPlacesList();
-  }
-
-  if (catsEl) {
     catsEl.onclick = (e) => {
       const b = e.target.closest("[data-cat-id]");
       if (!b) return;
-      const cid = b.dataset.catId || null;
-      filterState.catId = filterState.catId === cid ? null : cid;
-      filterState.n = 8;
-      renderPlacesList();
-      if (filterState.catId) $("#locais")?.scrollIntoView({ behavior: "smooth" });
-    };
-  }
-  if ($("#pq")) {
-    $("#pq").oninput = (e) => {
-      filterState.q = e.target.value.trim();
-      filterState.n = 8;
-      renderPlacesList();
-    };
-  }
-  if (pufEl) {
-    pufEl.onchange = (e) => {
-      filterState.uf = e.target.value;
-      filterState.n = 8;
-      renderPlacesList();
-    };
-  }
-  if ($("#pp")) {
-    $("#pp").onclick = (e) => {
-      const b = e.target.closest("[data-v]");
-      if (b) {
-        filterState.price = b.dataset.v;
-        filterState.n = 8;
-        renderPlacesList();
-      }
-    };
-  }
-  if ($("#pclr")) $("#pclr").onclick = resetFilters;
-  if ($("#pmore button")) {
-    $("#pmore button").onclick = () => {
-      filterState.n += 4;
-      renderPlacesList();
+      navigate(b.dataset.catId ? `/explorar?categoria=${encodeURIComponent(b.dataset.catId)}` : "/explorar");
     };
   }
 
-  if (pgridEl) {
-    pgridEl.onclick = async (e) => {
-      const favBtn = e.target.closest("[data-fav-id]");
-      if (favBtn) {
-        e.stopPropagation();
-        const placeId = Number(favBtn.dataset.favId);
-        if (onToggleFavorite) {
-          await onToggleFavorite(placeId, showToast);
-        }
-        return;
-      }
-      const detailTrigger = e.target.closest("[data-place-id]");
-      if (detailTrigger) {
-        const pid = Number(detailTrigger.dataset.placeId);
-        const place = apiPlaces.find((item) => item.id === pid);
-        if (!place) return;
-        const visual = findCategoryVisual(place.categoryName || "");
-        const priceClass = `destinos__price--${priceKind(place)}`;
-        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.city} ${place.state}`)}`;
-        const ratingSummary = formatRatingSummary(place.averageRating, place.reviewCount);
-        showDialog(
-          `<div class="destinos__detail-modal">
-            <div class="destinos__detail-image">
-              <img src="${getPlaceImage(place)}" alt="${esc(place.name)}">
-              <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(place.price, place.estimatedCost))}</span>
-            </div>
-            <div class="destinos__detail-body">
-              <span class="destinos__place-category" style="--destinos-card-color:${visual.color}">${ico(visual.icon)}${esc(place.categoryName || "Cultural")}</span>
-              <h2 class="destinos__detail-title">${esc(place.name)}</h2>
-              <p class="destinos__place-location">${ico("pin")}${esc(place.address || "Endereço não informado")} — ${esc(place.city)}, ${esc(place.state)}</p>
-              <p>${esc(place.description)}</p>
-              <ul class="destinos__detail-list">
-                <li><b>Entrada</b>${esc(formatPriceLabel(place.price, place.estimatedCost))}</li>
-                <li><b>Funcionamento</b>${esc(place.businessHours || "Horário não informado")}</li>
-                <li><b>Avaliação</b>${ratingSummary.hasReviews ? `${esc(ratingSummary.scoreText)} ★ (${esc(ratingSummary.countText)})` : "Sem avaliações"}</li>
-              </ul>
-              <div class="destinos__detail-actions">
-                <button type="button" class="button" data-go-place="${place.id}">${ico("arrow")}Ver página do local</button>
-                <button type="button" class="button button--ghost" data-go-roteiro="${esc(place.city)}">${ico("map")}Planejar roteiro</button>
-                <a class="button button--ghost" href="${mapsUrl}" target="_blank" rel="noopener">Mapa</a>
-              </div>
-            </div>
-          </div>`,
-          true
-        );
-      }
-    };
+  // Diálogo de detalhes de um local (aberto pelos cards das vitrines)
+  function openPlaceDialog(place) {
+    if (!place) return;
+    const visual = findCategoryVisual(place.categoryName || "");
+    const priceClass = `destinos__price--${priceKind(place)}`;
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.city} ${place.state}`)}`;
+    const ratingSummary = formatRatingSummary(place.averageRating, place.reviewCount);
+    showDialog(
+      `<div class="destinos__detail-modal">
+        <div class="destinos__detail-image">
+          <img src="${getPlaceImage(place)}" alt="${esc(place.name)}">
+          <span class="destinos__price ${priceClass}">${esc(formatPriceLabel(place.price, place.estimatedCost))}</span>
+        </div>
+        <div class="destinos__detail-body">
+          <span class="destinos__place-category" style="--destinos-card-color:${visual.color}">${ico(visual.icon)}${esc(place.categoryName || "Cultural")}</span>
+          <h2 class="destinos__detail-title">${esc(place.name)}</h2>
+          <p class="destinos__place-location">${ico("pin")}${esc(place.address || "Endereço não informado")} — ${esc(place.city)}, ${esc(place.state)}</p>
+          <p>${esc(place.description)}</p>
+          <ul class="destinos__detail-list">
+            <li><b>Entrada</b>${esc(formatPriceLabel(place.price, place.estimatedCost))}</li>
+            <li><b>Funcionamento</b>${esc(place.businessHours || "Horário não informado")}</li>
+            <li><b>Avaliação</b>${ratingSummary.hasReviews ? `${esc(ratingSummary.scoreText)} ★ (${esc(ratingSummary.countText)})` : "Sem avaliações"}</li>
+          </ul>
+          <div class="destinos__detail-actions">
+            <button type="button" class="button" data-go-place="${place.id}">${ico("arrow")}Ver página do local</button>
+            <button type="button" class="button button--ghost" data-go-roteiro="${esc(place.city)}">${ico("map")}Planejar roteiro</button>
+            <a class="button button--ghost" href="${mapsUrl}" target="_blank" rel="noopener">Mapa</a>
+          </div>
+        </div>
+      </div>`,
+      true
+    );
   }
-
-  renderPlacesList();
+  if (registerPlaceDialog) {
+    registerPlaceDialog(openPlaceDialog);
+    cleanups.push(() => registerPlaceDialog(null));
+  }
 
   // Tour Modal
   if ($("#vid")) {

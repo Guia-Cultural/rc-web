@@ -1,137 +1,6 @@
-import { useRef } from "react";
 import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
-import SmartPlaceImage from "../../components/common/SmartPlaceImage";
-import { formatRatingSummary } from "../../utils/labels";
-import {
-  formatPlacePrice,
-  groupPlacesIntoRails,
-  priceKind,
-  resolveCategoryTheme,
-} from "./exploreHelpers";
-import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
-
-function PlaceCard({ place, isFav, onToggleFavorite, onInspect }) {
-  const theme = resolveCategoryTheme(place.categoryName);
-  const coverUrl = getPlaceGalleryUrls(place)[0];
-  const rating = formatRatingSummary(place.averageRating, place.reviewCount);
-
-  return (
-    <article
-      className="exp-card"
-      style={{ "--c": theme.color, "--cs": theme.soft, "--cb": theme.badge }}
-      onClick={() => onInspect(place)}
-    >
-      <div className="exp-card__media">
-        <SmartPlaceImage
-          src={coverUrl}
-          fallbackSrc={getExploreFallbackImage(place.categoryName)}
-          alt={place.name}
-        />
-        <div className="exp-card__badges">
-          <span className="exp-card__tag" title={place.categoryName || "Cultural"}>
-            <LegacyIcon name={theme.icon} />
-            <span className="exp-card__tag-text">{place.categoryName || "Cultural"}</span>
-          </span>
-          <span className={`exp-card__price exp-card__price--${priceKind(place)}`}>
-            {formatPlacePrice(place)}
-          </span>
-        </div>
-        <button
-          type="button"
-          className={`exp-card__fav ${isFav ? "is-fav" : ""}`}
-          aria-label={isFav ? `Remover ${place.name} dos favoritos` : `Favoritar ${place.name}`}
-          aria-pressed={isFav}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleFavorite(place.id);
-          }}
-        >
-          <LegacyIcon name="heart" />
-        </button>
-      </div>
-
-      <div className="exp-card__body">
-        <div className="exp-card__meta">
-          <LegacyIcon name="pin" />
-          <span>
-            {place.city}, {place.state}
-          </span>
-        </div>
-
-        <h3 className="exp-card__title" title={place.name}>{place.name}</h3>
-        <p className="exp-card__desc">{place.description}</p>
-
-        <footer className="exp-card__footer">
-          <span className={`exp-card__rating ${rating.hasReviews ? "" : "is-unrated"}`.trim()}>
-            <LegacyIcon name="star" />
-            {rating.hasReviews ? (
-              <>
-                {rating.scoreText}
-                <small>({place.reviewCount})</small>
-              </>
-            ) : (
-              <small>{rating.compactText}</small>
-            )}
-          </span>
-          <button
-            type="button"
-            className="exp-card__more"
-            onClick={(e) => {
-              e.stopPropagation();
-              onInspect(place);
-            }}
-          >
-            Ver mais
-            <LegacyIcon name="arrow" />
-          </button>
-        </footer>
-      </div>
-    </article>
-  );
-}
-
-function CategoryRail({ rail, favoriteIds, onToggleFavorite, onInspect }) {
-  const trackRef = useRef(null);
-
-  const scrollTrack = (direction) => {
-    trackRef.current?.scrollBy({ left: direction * 600, behavior: "smooth" });
-  };
-
-  return (
-    <div className="exp-rail" style={{ "--c": rail.theme.color }}>
-      <header className="exp-rail__head">
-        <h3>
-          <span className="exp-rail__icon" aria-hidden="true">
-            <LegacyIcon name={rail.theme.icon} />
-          </span>
-          {rail.name}
-          <small>({rail.items.length})</small>
-        </h3>
-        <div className="exp-rail__arrows">
-          <button type="button" aria-label={`Rolar ${rail.name} para esquerda`} onClick={() => scrollTrack(-1)}>
-            <LegacyIcon name="chev-l" />
-          </button>
-          <button type="button" aria-label={`Rolar ${rail.name} para direita`} onClick={() => scrollTrack(1)}>
-            <LegacyIcon name="chev-r" />
-          </button>
-        </div>
-      </header>
-
-      <div className="exp-rail__track" ref={trackRef}>
-        {rail.items.map((place) => (
-          <PlaceCard
-            key={`rail-${place.id}`}
-            place={place}
-            isFav={favoriteIds.includes(place.id)}
-            onToggleFavorite={onToggleFavorite}
-            onInspect={onInspect}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
+import ExplorePlaceCard from "./ExplorePlaceCard";
 
 function buildVisiblePages(currentPage, totalPages) {
   if (totalPages <= 7) {
@@ -154,20 +23,13 @@ export default function ExploreCatalog({
   pageInfo,
   loading,
   error,
-  hasActiveFilters,
-  showAllGrid,
   favoriteIds,
-  onToggleGridMode,
   onPageChange,
   onRetry,
   onClearFilters,
   onToggleFavorite,
   onInspect,
 }) {
-  const rails = !loading && !error && places.length > 0 ? groupPlacesIntoRails(places) : [];
-  const shouldShowRails =
-    !loading && !error && !hasActiveFilters && pageInfo.number === 0 && !showAllGrid && rails.length > 1;
-
   const totalPages = Math.max(pageInfo.totalPages || 0, 1);
   const currentPage = pageInfo.number || 0;
 
@@ -190,17 +52,6 @@ export default function ExploreCatalog({
                 : `${pageInfo.totalElements} ${pageInfo.totalElements === 1 ? "local encontrado" : "locais encontrados"} · página ${currentPage + 1} de ${totalPages}`}
             </p>
           </div>
-
-          {!loading && !error && !hasActiveFilters && pageInfo.number === 0 && rails.length > 1 && (
-            <button
-              type="button"
-              className="exp-btn exp-btn--ghost"
-              onClick={onToggleGridMode}
-            >
-              <LegacyIcon name={shouldShowRails ? "grid" : "layers"} />
-              {shouldShowRails ? "Ver grade completa" : "Ver por categorias"}
-            </button>
-          )}
         </div>
 
         {loading && (
@@ -242,31 +93,18 @@ export default function ExploreCatalog({
 
         {!loading && !error && places.length > 0 && (
           <>
-            {shouldShowRails ? (
-              <div aria-label="Trilhos por categoria">
-                {rails.map((rail) => (
-                  <CategoryRail
-                    key={rail.name}
-                    rail={rail}
-                    favoriteIds={favoriteIds}
-                    onToggleFavorite={onToggleFavorite}
-                    onInspect={onInspect}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="exp-grid" aria-label="Grade paginada de locais culturais">
-                {places.map((place) => (
-                  <PlaceCard
-                    key={place.id}
-                    place={place}
-                    isFav={favoriteIds.includes(place.id)}
-                    onToggleFavorite={onToggleFavorite}
-                    onInspect={onInspect}
-                  />
-                ))}
-              </div>
-            )}
+            <div className="exp-grid" aria-label="Grade paginada de locais culturais">
+              {places.map((place, index) => (
+                <ExplorePlaceCard
+                  key={place.id}
+                  place={place}
+                  isFav={favoriteIds.includes(place.id)}
+                  onToggleFavorite={onToggleFavorite}
+                  onInspect={onInspect}
+                  imageLoading={index < 4 ? "eager" : "lazy"}
+                />
+              ))}
+            </div>
 
             {totalPages > 1 && (
               <nav className="exp-pagination" aria-label="Paginação do catálogo">

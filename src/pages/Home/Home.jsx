@@ -2,7 +2,7 @@
    PÁGINA HOME — composição das seções do RotaCultural
    Consome locais, categorias, favoritos e recomendações da API real.
    ========================================================================== */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import IconSprite from "../../components/Shared/IconSprite/IconSprite";
 import Hero from "../../components/Home/Hero/Hero";
@@ -15,73 +15,35 @@ import Recomendacao from "../../components/Home/Recomendacao/Recomendacao";
 import Overlays from "../../components/Shared/Overlays/Overlays";
 import { useAuth } from "../../context/AuthContext";
 import { useModal } from "../../context/ModalContext";
-import { categoriesService } from "../../services/categoriesService";
 import { favoritesService } from "../../services/favoritesService";
-import { placesService } from "../../services/placesService";
 import { recommendationsService } from "../../services/recommendationsService";
 import { initializeHomeInteractions } from "../../features/Visit/scripts/homeInteractions";
+import { useHomeShowcases } from "./useHomeShowcases";
 
-// Quantos locais de cada categoria a Home carrega (amostra; a busca completa fica no Explorar)
-const HOME_PLACES_PER_CATEGORY = 24;
+// Aviso curto no toast global (#gtoast) da Home
+let toastTimer = null;
+function showHomeToast(message) {
+  const toast = document.getElementById("gtoast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("rc-toast--visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("rc-toast--visible"), 2800);
+}
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
   const { openModal } = useModal();
   const navigate = useNavigate();
 
-  const [apiPlaces, setApiPlaces] = useState([]);
-  const [apiCategories, setApiCategories] = useState([]);
-  const [placesLoading, setPlacesLoading] = useState(true);
-  const [placesError, setPlacesError] = useState("");
+  // Vitrines: categorias reais + uma amostra (8 locais) por categoria, direto da API
+  const { categoriesState, byCategory, categories, flatPlaces, retryCategories, retryCategory } = useHomeShowcases();
+  const placeDialogRef = useRef(null);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const activeFavoriteIds = useMemo(
     () => (isAuthenticated ? favoriteIds : []),
     [isAuthenticated, favoriteIds]
   );
-
-  useEffect(() => {
-    let active = true;
-    const loadPublicData = async () => {
-      setPlacesLoading(true);
-      setPlacesError("");
-      try {
-        const catsResp = await categoriesService.getAll();
-        const cats = Array.isArray(catsResp) ? catsResp : [];
-        // Em vez da lista inteira (GET /places), busca a primeira página de cada categoria:
-        // a Home mostra uma amostra de todas as categorias e o Explorar faz a busca completa.
-        const requests = (cats.length ? cats.map((cat) => ({ catId: cat.id })) : [{}]).map((params) =>
-          placesService.getPagedPlaces({ ...params, page: 0, size: HOME_PLACES_PER_CATEGORY })
-        );
-        const results = await Promise.allSettled(requests);
-        if (!active) return;
-        if (results.every((result) => result.status === "rejected")) {
-          throw results[0].reason;
-        }
-        const seen = new Set();
-        const places = [];
-        results.forEach((result) => {
-          const content = result.status === "fulfilled" && Array.isArray(result.value?.content) ? result.value.content : [];
-          content.forEach((place) => {
-            if (!seen.has(place.id)) {
-              seen.add(place.id);
-              places.push(place);
-            }
-          });
-        });
-        setApiPlaces(places);
-        setApiCategories(cats);
-      } catch (err) {
-        if (!active) return;
-        setPlacesError(err.message || "Não foi possível carregar os locais do servidor.");
-      } finally {
-        if (active) setPlacesLoading(false);
-      }
-    };
-    loadPublicData();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -102,7 +64,8 @@ export default function Home() {
   }, [isAuthenticated]);
 
   const handleToggleFavorite = useCallback(
-    async (placeId, showToast) => {
+    async (placeId) => {
+      const showToast = showHomeToast;
       if (!isAuthenticated) {
         openModal("entrar");
         return;
@@ -133,33 +96,31 @@ export default function Home() {
       user,
       openModal,
       navigate,
-      apiPlaces,
-      apiCategories,
-      placesLoading,
-      placesError,
-      favoriteIds: activeFavoriteIds,
-      onToggleFavorite: handleToggleFavorite,
+      apiPlaces: flatPlaces,
+      apiCategories: categories,
+      registerPlaceDialog: (open) => {
+        placeDialogRef.current = open;
+      },
       onRecommend: handleRecommend,
     });
-  }, [
-    apiCategories,
-    apiPlaces,
-    activeFavoriteIds,
-    handleRecommend,
-    handleToggleFavorite,
-    navigate,
-    openModal,
-    placesError,
-    placesLoading,
-    user,
-  ]);
+  }, [categories, flatPlaces, handleRecommend, navigate, openModal, user]);
+
+  const showcases = {
+    categoriesState,
+    byCategory,
+    favoriteIds: activeFavoriteIds,
+    onToggleFavorite: handleToggleFavorite,
+    onInspect: (place) => placeDialogRef.current?.(place),
+    onRetryCategories: retryCategories,
+    onRetryCategory: retryCategory,
+  };
 
   return (
     <div className="home-page" style={{ overflowX: "clip" }}>
       <IconSprite />
       <main>
         <Hero />
-        <Destinos />
+        <Destinos showcases={showcases} />
         <SobreNos />
         <Roteiros />
         <Momentos />
