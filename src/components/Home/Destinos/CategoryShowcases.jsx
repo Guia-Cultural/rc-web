@@ -17,10 +17,10 @@ function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-function ShowcaseHeader({ category, theme, total, children }) {
+function ShowcaseHeader({ category, theme, total, titleId, children }) {
   return (
     <header className="vitrine__head">
-      <h4 className="vitrine__title">
+      <h4 className="vitrine__title" id={titleId}>
         <span className="vitrine__icon" aria-hidden="true">
           <LegacyIcon name={theme.icon} />
         </span>
@@ -146,14 +146,7 @@ function Showcase({ category, theme, entry, favoriteIds, onToggleFavorite, onIns
       aria-labelledby={titleId}
       data-category-id={category.id}
     >
-      <header className="vitrine__head">
-        <h4 className="vitrine__title" id={titleId}>
-          <span className="vitrine__icon" aria-hidden="true">
-            <LegacyIcon name={theme.icon} />
-          </span>
-          <span className="vitrine__name">{category.name}</span>
-          {total > 0 && <small className="vitrine__count">({total})</small>}
-        </h4>
+      <ShowcaseHeader category={category} theme={theme} total={total} titleId={titleId}>
         <div className="vitrine__actions">
           <Link className="vitrine__all" to={exploreUrl} aria-label={`Ver todos os locais de ${category.name}`}>
             Ver todos
@@ -180,7 +173,7 @@ function Showcase({ category, theme, entry, favoriteIds, onToggleFavorite, onIns
             </div>
           )}
         </div>
-      </header>
+      </ShowcaseHeader>
 
       <div className="vitrine__viewport">
         <ul

@@ -128,7 +128,9 @@ export function useHomeShowcases() {
   return {
     categoriesState,
     byCategory,
-    categories,
+    // Categorias para os cards/recomendações do script da Home: só depois das consultas terminarem
+    // (uma única reinicialização das interações, como antes das vitrines).
+    categories: settled ? categories : EMPTY_LIST,
     settled,
     flatPlaces,
     retryCategories,
