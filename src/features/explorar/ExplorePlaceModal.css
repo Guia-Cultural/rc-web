@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Modal de destino (Explorar) — valores originais da V2 (ModalDestinoExplorar.css).
+   Arquivo próprio: sobrepõe os valores de explorar.css só para o modal.
+   O comportamento responsivo (coluna única, botão fechar fixo, scroll interno)
+   continua em explorar.css e não é alterado aqui.
+   ========================================================================== */
+
+@keyframes exp-modal-spring {
+  from {
+    opacity: 0;
+    transform: scale(0.93) translateY(16px);
+  }
+}
+
+.exp-modal-backdrop {
+  background: rgba(14, 26, 61, 0.7);
+}
+
+.exp-modal-backdrop .exp-modal {
+  width: min(1040px, 94vw);
+  animation: exp-modal-spring 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.exp-modal-backdrop .exp-modal__media {
+  flex: 1 1 50%;
+}
+
+.exp-modal-backdrop .exp-modal__media::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent 45%, rgba(0, 0, 0, 0.2));
+}
+
+.exp-modal-backdrop .exp-modal__price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  font: 900 0.78rem var(--exp-body, "Nunito", sans-serif);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.exp-modal-backdrop .exp-modal__info {
+  flex: 1 1 50%;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.8rem;
+}
+
+.exp-modal-backdrop .exp-modal__close {
+  right: 1rem;
+  top: 1rem;
+  transition: rotate 0.42s var(--suave, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.exp-modal-backdrop .exp-modal__badges {
+  gap: 0.5rem;
+  padding-right: 3rem;
+}
+
+.exp-modal-backdrop .exp-modal__badges .exp-sh__badge {
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  font: 900 0.78rem var(--exp-body, "Nunito", sans-serif);
+}
+
+.exp-modal-backdrop .exp-modal__badges .exp-modal__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.exp-modal-backdrop .exp-modal__title {
+  font: 900 clamp(1.7rem, 3vw, 2.3rem) / 1.1 var(--exp-body, "Nunito", sans-serif);
+  letter-spacing: -1px;
+}
+
+.exp-modal-backdrop .exp-modal__loc {
+  gap: 0.35rem;
+  color: #ff7a1a;
+}
+
+.exp-modal-backdrop .exp-modal__cards {
+  gap: 0.6rem;
+}
+
+.exp-modal-backdrop .exp-modal__ib {
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  border-radius: 16px;
+}
+
+.exp-modal-backdrop .exp-modal__ib small {
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.exp-modal-backdrop .exp-modal__ib strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.exp-modal-backdrop .exp-modal__cta-stack {
+  gap: 0.6rem;
+}
+
+.exp-modal-backdrop .exp-modal__cta-stack .exp-btn {
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.exp-modal-backdrop .exp-modal__reviews {
+  padding-top: 1rem;
+  gap: 0.7rem;
+}
+
+.exp-modal-backdrop .exp-modal__reviews h4 {
+  font: 900 1.05rem var(--exp-body, "Nunito", sans-serif);
+}
+
+.exp-modal-backdrop .exp-review-item {
+  border-radius: 16px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.exp-modal-backdrop .exp-review-form select,
+.exp-modal-backdrop .exp-review-form textarea {
+  border-width: 2px;
+  font: 600 0.95rem var(--exp-body, "Nunito", sans-serif);
+  padding: 0.55rem 0.8rem;
+}
+
+@media (min-width: 861px) and (min-height: 561px) {
+  .exp-modal-backdrop .exp-modal__media {
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 860px), (max-height: 560px) {
+  .exp-modal-backdrop .exp-modal__info {
+    padding: 1.15rem 1rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-modal-backdrop .exp-modal {
+    animation: none;
+  }
+}
