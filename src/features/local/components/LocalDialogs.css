@@ -1,0 +1,19 @@
+/* Diálogos da página Local: o seletor "#app .btn" (cor do tema da página) vencia ".ldlg .btn".
+   Na V2 os botões dos diálogos são navy com texto branco e o ghost é branco; aqui a regra
+   volta a valer dentro de #app, sem mexer nos botões da página. */
+#app .ldlg .btn {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+#app .ldlg .btn.ghost {
+  background: #fff;
+  color: var(--navy);
+  border-color: #ddd;
+}
+
+#app .ldlg .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
