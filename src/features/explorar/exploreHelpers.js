@@ -78,23 +78,6 @@ export function resolveCategoryTheme(categoryName = "") {
   return CATEGORY_THEMES.historia;
 }
 
-export function groupPlacesIntoRails(places = []) {
-  const map = new Map();
-  for (const place of places) {
-    const label = place.categoryName || "Destaques Culturais";
-    if (!map.has(label)) {
-      map.set(label, {
-        name: label,
-        catId: place.catId || null,
-        theme: resolveCategoryTheme(label),
-        items: [],
-      });
-    }
-    map.get(label).items.push(place);
-  }
-  return Array.from(map.values()).filter((rail) => rail.items.length > 0);
-}
-
 // Preço desconhecido (ex.: restaurante ou hotel importado do OpenStreetMap) não é "Gratuito" nem "Pago"
 export const UNKNOWN_PRICE_LABEL = "Preço não informado";
 

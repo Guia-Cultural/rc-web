@@ -4,8 +4,8 @@ export const placesService = {
   getPublicPlaces(params = {}) {
     return apiRequest("/places", { params });
   },
-  getPagedPlaces(params = {}) {
-    return apiRequest("/places/paged", { params });
+  getPagedPlaces(params = {}, { signal } = {}) {
+    return apiRequest("/places/paged", { params, signal });
   },
   getMyPlaces() {
     return apiRequest("/places/my");

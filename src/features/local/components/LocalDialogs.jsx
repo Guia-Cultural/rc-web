@@ -10,6 +10,7 @@ import {
   validatePlacePhotos,
 } from "../../../utils/placePhotos";
 import { REPORT_REASONS } from "../../../services/reportsService";
+import "./LocalDialogs.css";
 
 function DialogShell({ title, icon, children, onClose, wide = false }) {
   const dialogRef = useRef(null);
@@ -22,6 +23,8 @@ function DialogShell({ title, icon, children, onClose, wide = false }) {
     } else {
       dlg.setAttribute("open", "");
     }
+    // showModal() foca o primeiro controle (o botão fechar); como na V2, o primeiro campo recebe o foco
+    dlg.querySelector("[data-autofocus]")?.focus();
     return () => {
       if (dlg.open && typeof dlg.close === "function") {
         dlg.close();
@@ -160,6 +163,7 @@ function PlaceDialog({ categories = [], onClose, onCreate }) {
           <label className="full">
             Nome do local
             <input
+              data-autofocus
               required
               maxLength={150}
               value={form.name}
@@ -689,7 +693,7 @@ function ReportDialog({ place, onClose, onSubmit }) {
         <div className="pgrid">
           <label className="full">
             Motivo
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
+            <select data-autofocus value={reason} onChange={(e) => setReason(e.target.value)}>
               {REPORT_REASONS.map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -699,7 +703,13 @@ function ReportDialog({ place, onClose, onSubmit }) {
           </label>
           <label className="full">
             Detalhes (opcional, até 500 caracteres)
-            <textarea maxLength={500} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
+            <textarea
+              maxLength={500}
+              rows={4}
+              placeholder="Explique o que encontrou"
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+            />
           </label>
         </div>
         {error && <p role="alert" style={{ color: "var(--rc-danger)", fontWeight: 700 }}>{error}</p>}

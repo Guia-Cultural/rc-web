@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import LegacyIcon from "../../components/common/LegacyIcon";
 import SmartPlaceImage from "../../components/common/SmartPlaceImage";
 import { useBodyScrollLock } from "../../hooks/useBodyScrollLock";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import { feedbacksService } from "../../services/feedbacksService";
 import { formatRatingSummary, formatScoreBR, reviewAuthorBadge } from "../../utils/labels";
 import { formatPlacePrice, priceKind, resolveCategoryTheme } from "./exploreHelpers";
 import { getExploreFallbackImage, getPlaceGalleryUrls } from "./exploreMedia";
+import "./ExplorePlaceModal.css";
 
 export default function ExplorePlaceModal({
   place,
@@ -28,8 +30,10 @@ export default function ExplorePlaceModal({
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
   const reviewsRef = useRef(null);
+  const modalRef = useRef(null);
 
   useBodyScrollLock(Boolean(place));
+  useModalFocus(modalRef, Boolean(place));
 
   useEffect(() => {
     if (!place) return undefined;
@@ -104,6 +108,7 @@ export default function ExplorePlaceModal({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        ref={modalRef}
         className="exp-modal"
         style={{ "--c": theme.color, "--cs": theme.soft, "--cb": theme.badge }}
       >
